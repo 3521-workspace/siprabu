@@ -994,6 +994,11 @@ async function getPaketFullById(paketId) {
   tahaps.forEach(t => {
     if (t.tahap_data_json && typeof t.tahap_data_json === 'string') {
       try { t.tahap_data = JSON.parse(t.tahap_data_json); } catch (e) { t.tahap_data = {}; }
+    } else if (t.catatan_tahap && typeof t.catatan_tahap === 'string' && t.catatan_tahap.includes('<!--TAHAP_DATA:')) {
+      try {
+        const m = t.catatan_tahap.match(/<!--TAHAP_DATA:(.*?)-->/s);
+        if (m) t.tahap_data = JSON.parse(m[1]);
+      } catch (e) { t.tahap_data = {}; }
     } else if (!t.tahap_data) {
       t.tahap_data = {};
     }
@@ -1300,77 +1305,168 @@ async function savePaket(data) {
         finalStatus = 'Draft';
       }
 
-      // Auto-healing skema: pastikan kolom tahap_data_json tersedia di pbj_paket_tahap (khususnya server produksi)
+      // Auto-healing & resilient skema: periksa keberadaan kolom tahap_data_json di pbj_paket_tahap
+      let hasTahapDataJson = false;
       try {
-        await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL");
-      } catch (e) {}
+        const [chkCol] = await pool.query("SHOW COLUMNS FROM pbj_paket_tahap LIKE 'tahap_data_json'");
+        if (chkCol && chkCol.length > 0) {
+          hasTahapDataJson = true;
+        } else {
+          try {
+            await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL");
+            hasTahapDataJson = true;
+          } catch (eAlt) {
+            hasTahapDataJson = false;
+          }
+        }
+      } catch (eCheck) {
+        hasTahapDataJson = false;
+      }
 
-      await pool.query(
-        `INSERT INTO pbj_paket_tahap (paket_id, no_tahap, fase, nama_tahap, nomor_dokumen, tanggal_dokumen, status_tahap, link_drive_dokumen, catatan_tahap, no_reviu_dpp, no_ba_nego, no_bahp, no_ba_reviu_ppk, no_sppbj, no_ba_pam, no_undangan_pam, no_kontrak, no_spp, no_ba_spl, no_laporan_pengendalian, no_ba_komisioning, no_baphp, no_bast, no_permohonan, tgl_permohonan, no_kuitansi, tgl_kuitansi, no_bap, tgl_bap, no_spp_ls, no_bast_kpa, no_skkp, tahap_data_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           nomor_dokumen = VALUES(nomor_dokumen),
-           tanggal_dokumen = VALUES(tanggal_dokumen),
-           status_tahap = VALUES(status_tahap),
-           link_drive_dokumen = VALUES(link_drive_dokumen),
-           catatan_tahap = VALUES(catatan_tahap),
-           no_reviu_dpp = VALUES(no_reviu_dpp),
-           no_ba_nego = VALUES(no_ba_nego),
-           no_bahp = VALUES(no_bahp),
-           no_ba_reviu_ppk = VALUES(no_ba_reviu_ppk),
-           no_sppbj = VALUES(no_sppbj),
-           no_ba_pam = VALUES(no_ba_pam),
-           no_undangan_pam = VALUES(no_undangan_pam),
-           no_kontrak = VALUES(no_kontrak),
-           no_spp = VALUES(no_spp),
-           no_ba_spl = VALUES(no_ba_spl),
-           no_laporan_pengendalian = VALUES(no_laporan_pengendalian),
-           no_ba_komisioning = VALUES(no_ba_komisioning),
-           no_baphp = VALUES(no_baphp),
-           no_bast = VALUES(no_bast),
-           no_permohonan = VALUES(no_permohonan),
-           tgl_permohonan = VALUES(tgl_permohonan),
-           no_kuitansi = VALUES(no_kuitansi),
-           tgl_kuitansi = VALUES(tgl_kuitansi),
-           no_bap = VALUES(no_bap),
-           tgl_bap = VALUES(tgl_bap),
-           no_spp_ls = VALUES(no_spp_ls),
-           no_bast_kpa = VALUES(no_bast_kpa),
-           no_skkp = VALUES(no_skkp),
-           tahap_data_json = VALUES(tahap_data_json)`,
-        [
-          data.id, stageNo, Number(su.fase || 1), su.nama_tahap || existingStage.nama_tahap || '',
-          su.nomor_dokumen || existingStage.nomor_dokumen || '',
-          su.tanggal_dokumen || existingStage.tanggal_dokumen || '',
-          finalStatus,
-          driveLink,
-          su.catatan_tahap || existingStage.catatan_tahap || '',
-          su.no_reviu_dpp || existingStage.no_reviu_dpp || null,
-          su.no_ba_nego || existingStage.no_ba_nego || null,
-          su.no_bahp || existingStage.no_bahp || null,
-          su.no_ba_reviu_ppk || existingStage.no_ba_reviu_ppk || null,
-          su.no_sppbj || existingStage.no_sppbj || p.no_sppbj || null,
-          su.no_ba_pam || existingStage.no_ba_pam || p.no_ba_pam || null,
-          su.no_undangan_pam || existingStage.no_undangan_pam || p.no_undangan_pam || null,
-          su.no_kontrak || existingStage.no_kontrak || p.no_kontrak || null,
-          su.no_spp || existingStage.no_spp || p.no_spp || null,
-          su.no_ba_spl || existingStage.no_ba_spl || p.no_ba_spl || null,
-          su.no_laporan_pengendalian || existingStage.no_laporan_pengendalian || p.no_laporan_pengendalian || null,
-          su.no_ba_komisioning || existingStage.no_ba_komisioning || p.no_ba_komisioning || null,
-          su.no_baphp || existingStage.no_baphp || p.no_baphp || null,
-          su.no_bast || existingStage.no_bast || p.no_bast || null,
-          su.no_permohonan || existingStage.no_permohonan || null,
-          su.tgl_permohonan || existingStage.tgl_permohonan || null,
-          su.no_kuitansi || existingStage.no_kuitansi || null,
-          su.tgl_kuitansi || existingStage.tgl_kuitansi || null,
-          su.no_bap || existingStage.no_bap || p.no_bap || null,
-          su.tgl_bap || existingStage.tgl_bap || p.tgl_bap || null,
-          su.no_spp_ls || existingStage.no_spp_ls || p.no_spp_ls || null,
-          su.no_bast_kpa || existingStage.no_bast_kpa || p.no_bast_kpa || null,
-          su.no_skkp || existingStage.no_skkp || p.no_skkp || null,
-          su.tahap_data_json || (su.tahap_data ? JSON.stringify(su.tahap_data) : (existingStage.tahap_data_json || null))
-        ]
-      );
+      const rawTahapDataJson = su.tahap_data_json || (su.tahap_data ? JSON.stringify(su.tahap_data) : (existingStage.tahap_data_json || null));
+
+      let finalCatatanTahap = su.catatan_tahap || existingStage.catatan_tahap || '';
+      // Fallback cerdas: jika database belum memiliki kolom fisik tahap_data_json (misal permission ALTER terbatas di server hosting),
+      // simpan cadangan payload JSON di dalam catatan_tahap dengan tag tersembunyi agar data tidak hilang dan tidak crash!
+      if (!hasTahapDataJson && rawTahapDataJson) {
+        finalCatatanTahap = finalCatatanTahap.replace(/<!--TAHAP_DATA:.*?-->/gs, '').trim();
+        finalCatatanTahap = (finalCatatanTahap ? finalCatatanTahap + '\n' : '') + `<!--TAHAP_DATA:${rawTahapDataJson}-->`;
+      }
+
+      if (hasTahapDataJson) {
+        await pool.query(
+          `INSERT INTO pbj_paket_tahap (paket_id, no_tahap, fase, nama_tahap, nomor_dokumen, tanggal_dokumen, status_tahap, link_drive_dokumen, catatan_tahap, no_reviu_dpp, no_ba_nego, no_bahp, no_ba_reviu_ppk, no_sppbj, no_ba_pam, no_undangan_pam, no_kontrak, no_spp, no_ba_spl, no_laporan_pengendalian, no_ba_komisioning, no_baphp, no_bast, no_permohonan, tgl_permohonan, no_kuitansi, tgl_kuitansi, no_bap, tgl_bap, no_spp_ls, no_bast_kpa, no_skkp, tahap_data_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             nomor_dokumen = VALUES(nomor_dokumen),
+             tanggal_dokumen = VALUES(tanggal_dokumen),
+             status_tahap = VALUES(status_tahap),
+             link_drive_dokumen = VALUES(link_drive_dokumen),
+             catatan_tahap = VALUES(catatan_tahap),
+             no_reviu_dpp = VALUES(no_reviu_dpp),
+             no_ba_nego = VALUES(no_ba_nego),
+             no_bahp = VALUES(no_bahp),
+             no_ba_reviu_ppk = VALUES(no_ba_reviu_ppk),
+             no_sppbj = VALUES(no_sppbj),
+             no_ba_pam = VALUES(no_ba_pam),
+             no_undangan_pam = VALUES(no_undangan_pam),
+             no_kontrak = VALUES(no_kontrak),
+             no_spp = VALUES(no_spp),
+             no_ba_spl = VALUES(no_ba_spl),
+             no_laporan_pengendalian = VALUES(no_laporan_pengendalian),
+             no_ba_komisioning = VALUES(no_ba_komisioning),
+             no_baphp = VALUES(no_baphp),
+             no_bast = VALUES(no_bast),
+             no_permohonan = VALUES(no_permohonan),
+             tgl_permohonan = VALUES(tgl_permohonan),
+             no_kuitansi = VALUES(no_kuitansi),
+             tgl_kuitansi = VALUES(tgl_kuitansi),
+             no_bap = VALUES(no_bap),
+             tgl_bap = VALUES(tgl_bap),
+             no_spp_ls = VALUES(no_spp_ls),
+             no_bast_kpa = VALUES(no_bast_kpa),
+             no_skkp = VALUES(no_skkp),
+             tahap_data_json = VALUES(tahap_data_json)`,
+          [
+            data.id, stageNo, Number(su.fase || 1), su.nama_tahap || existingStage.nama_tahap || '',
+            su.nomor_dokumen || existingStage.nomor_dokumen || '',
+            su.tanggal_dokumen || existingStage.tanggal_dokumen || '',
+            finalStatus,
+            driveLink,
+            finalCatatanTahap,
+            su.no_reviu_dpp || existingStage.no_reviu_dpp || null,
+            su.no_ba_nego || existingStage.no_ba_nego || null,
+            su.no_bahp || existingStage.no_bahp || null,
+            su.no_ba_reviu_ppk || existingStage.no_ba_reviu_ppk || null,
+            su.no_sppbj || existingStage.no_sppbj || p.no_sppbj || null,
+            su.no_ba_pam || existingStage.no_ba_pam || p.no_ba_pam || null,
+            su.no_undangan_pam || existingStage.no_undangan_pam || p.no_undangan_pam || null,
+            su.no_kontrak || existingStage.no_kontrak || p.no_kontrak || null,
+            su.no_spp || existingStage.no_spp || p.no_spp || null,
+            su.no_ba_spl || existingStage.no_ba_spl || p.no_ba_spl || null,
+            su.no_laporan_pengendalian || existingStage.no_laporan_pengendalian || p.no_laporan_pengendalian || null,
+            su.no_ba_komisioning || existingStage.no_ba_komisioning || p.no_ba_komisioning || null,
+            su.no_baphp || existingStage.no_baphp || p.no_baphp || null,
+            su.no_bast || existingStage.no_bast || p.no_bast || null,
+            su.no_permohonan || existingStage.no_permohonan || null,
+            su.tgl_permohonan || existingStage.tgl_permohonan || null,
+            su.no_kuitansi || existingStage.no_kuitansi || null,
+            su.tgl_kuitansi || existingStage.tgl_kuitansi || null,
+            su.no_bap || existingStage.no_bap || p.no_bap || null,
+            su.tgl_bap || existingStage.tgl_bap || p.tgl_bap || null,
+            su.no_spp_ls || existingStage.no_spp_ls || p.no_spp_ls || null,
+            su.no_bast_kpa || existingStage.no_bast_kpa || p.no_bast_kpa || null,
+            su.no_skkp || existingStage.no_skkp || p.no_skkp || null,
+            rawTahapDataJson
+          ]
+        );
+      } else {
+        // Skema lama tanpa kolom fisik tahap_data_json (kompatibel penuh dengan production tanpa error Unknown Column)
+        await pool.query(
+          `INSERT INTO pbj_paket_tahap (paket_id, no_tahap, fase, nama_tahap, nomor_dokumen, tanggal_dokumen, status_tahap, link_drive_dokumen, catatan_tahap, no_reviu_dpp, no_ba_nego, no_bahp, no_ba_reviu_ppk, no_sppbj, no_ba_pam, no_undangan_pam, no_kontrak, no_spp, no_ba_spl, no_laporan_pengendalian, no_ba_komisioning, no_baphp, no_bast, no_permohonan, tgl_permohonan, no_kuitansi, tgl_kuitansi, no_bap, tgl_bap, no_spp_ls, no_bast_kpa, no_skkp)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             nomor_dokumen = VALUES(nomor_dokumen),
+             tanggal_dokumen = VALUES(tanggal_dokumen),
+             status_tahap = VALUES(status_tahap),
+             link_drive_dokumen = VALUES(link_drive_dokumen),
+             catatan_tahap = VALUES(catatan_tahap),
+             no_reviu_dpp = VALUES(no_reviu_dpp),
+             no_ba_nego = VALUES(no_ba_nego),
+             no_bahp = VALUES(no_bahp),
+             no_ba_reviu_ppk = VALUES(no_ba_reviu_ppk),
+             no_sppbj = VALUES(no_sppbj),
+             no_ba_pam = VALUES(no_ba_pam),
+             no_undangan_pam = VALUES(no_undangan_pam),
+             no_kontrak = VALUES(no_kontrak),
+             no_spp = VALUES(no_spp),
+             no_ba_spl = VALUES(no_ba_spl),
+             no_laporan_pengendalian = VALUES(no_laporan_pengendalian),
+             no_ba_komisioning = VALUES(no_ba_komisioning),
+             no_baphp = VALUES(no_baphp),
+             no_bast = VALUES(no_bast),
+             no_permohonan = VALUES(no_permohonan),
+             tgl_permohonan = VALUES(tgl_permohonan),
+             no_kuitansi = VALUES(no_kuitansi),
+             tgl_kuitansi = VALUES(tgl_kuitansi),
+             no_bap = VALUES(no_bap),
+             tgl_bap = VALUES(tgl_bap),
+             no_spp_ls = VALUES(no_spp_ls),
+             no_bast_kpa = VALUES(no_bast_kpa),
+             no_skkp = VALUES(no_skkp)`,
+          [
+            data.id, stageNo, Number(su.fase || 1), su.nama_tahap || existingStage.nama_tahap || '',
+            su.nomor_dokumen || existingStage.nomor_dokumen || '',
+            su.tanggal_dokumen || existingStage.tanggal_dokumen || '',
+            finalStatus,
+            driveLink,
+            finalCatatanTahap,
+            su.no_reviu_dpp || existingStage.no_reviu_dpp || null,
+            su.no_ba_nego || existingStage.no_ba_nego || null,
+            su.no_bahp || existingStage.no_bahp || null,
+            su.no_ba_reviu_ppk || existingStage.no_ba_reviu_ppk || null,
+            su.no_sppbj || existingStage.no_sppbj || p.no_sppbj || null,
+            su.no_ba_pam || existingStage.no_ba_pam || p.no_ba_pam || null,
+            su.no_undangan_pam || existingStage.no_undangan_pam || p.no_undangan_pam || null,
+            su.no_kontrak || existingStage.no_kontrak || p.no_kontrak || null,
+            su.no_spp || existingStage.no_spp || p.no_spp || null,
+            su.no_ba_spl || existingStage.no_ba_spl || p.no_ba_spl || null,
+            su.no_laporan_pengendalian || existingStage.no_laporan_pengendalian || p.no_laporan_pengendalian || null,
+            su.no_ba_komisioning || existingStage.no_ba_komisioning || p.no_ba_komisioning || null,
+            su.no_baphp || existingStage.no_baphp || p.no_baphp || null,
+            su.no_bast || existingStage.no_bast || p.no_bast || null,
+            su.no_permohonan || existingStage.no_permohonan || null,
+            su.tgl_permohonan || existingStage.tgl_permohonan || null,
+            su.no_kuitansi || existingStage.no_kuitansi || null,
+            su.tgl_kuitansi || existingStage.tgl_kuitansi || null,
+            su.no_bap || existingStage.no_bap || p.no_bap || null,
+            su.tgl_bap || existingStage.tgl_bap || p.tgl_bap || null,
+            su.no_spp_ls || existingStage.no_spp_ls || p.no_spp_ls || null,
+            su.no_bast_kpa || existingStage.no_bast_kpa || p.no_bast_kpa || null,
+            su.no_skkp || existingStage.no_skkp || p.no_skkp || null
+          ]
+        );
+      }
 
       // JIKA STATUS SELESAI: OTOMATIS BUKA TAHAP BERIKUTNYA & SINKRONKAN TAHAP AKTIF SERTA STATUS PAKET
       if (finalStatus === 'Selesai' && stageNo < 18) {
