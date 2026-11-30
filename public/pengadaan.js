@@ -11364,6 +11364,24 @@ window.onPamPresetCatatanChange = function(val) {
   }
 };
 
+function formatSubbagPengusulHtml(paket) {
+  if (!paket) return '-';
+  const isMulti = !!(paket.is_multi_subbag || (Array.isArray(paket.subbags) && paket.subbags.length > 1) || (Array.isArray(paket.multi_pengusul_json) && paket.multi_pengusul_json.length > 1) || String(paket.pic_subbag || '').includes(','));
+  const list = (Array.isArray(paket.subbags) && paket.subbags.length)
+    ? paket.subbags
+    : (Array.isArray(paket.multi_pengusul_json) && paket.multi_pengusul_json.length
+        ? paket.multi_pengusul_json
+        : String(paket.pic_subbag || 'KUL').split(',').map(s => ({ subbag: s.trim() })));
+  if (isMulti) {
+    return `<div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:2px;">
+      <span class="cakra-badge cakra-badge-indigo" style="font-size:9.5px; font-weight:800; padding:2px 6px;">Konsolidasi Multi-Subbag</span>
+      ${list.map(s => `<span class="cakra-badge cakra-badge-primary" style="font-size:9.5px; font-weight:700; padding:2px 6px;">Subbag ${cakraEsc(s.subbag)}</span>`).join('')}
+    </div>`;
+  }
+  return `<span style="font-weight:700; color:#1e40af;">Subbag ${cakraEsc(paket.pic_subbag || 'KUL')}</span>`;
+}
+window.formatSubbagPengusulHtml = formatSubbagPengusulHtml;
+
 function generateUniversalModalFields(num, paket, activeTRow) {
   switch (num) {
     case 2:
@@ -11388,7 +11406,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             <div><b>Nama Paket:</b> <span style="color:#0f172a;">${cakraEsc(paket.nama_paket || 'Pengadaan Perangkat Server dan Jaringan Komputer')}</span></div>
             <div><b>Pagu Anggaran:</b> <span style="color:#15803d; font-weight:700;">${cakraFmtRp(paguT2)}</span></div>
             <div><b>MAK Belanja:</b> <span class="cakra-mono">${cakraEsc(paket.kode_akun_mak || '532111')}</span> (${cakraEsc(paket.nama_akun_mak || 'Belanja Modal Peralatan')})</div>
-            <div><b>Subbag Pengusul:</b> <span>${cakraEsc(paket.pic_subbag || 'KUL')}</span></div>
+            <div><b>Subbag Pengusul:</b> ${formatSubbagPengusulHtml(paket)}</div>
           </div>
         </div>
 
@@ -11529,6 +11547,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             <div><b>Nama Paket:</b> <span style="color:#0f172a;">${cakraEsc(paket.nama_paket || 'Pengadaan Perangkat Server dan Jaringan Komputer')}</span></div>
             <div><b>Pagu Anggaran:</b> <span style="color:#15803d; font-weight:700;">${cakraFmtRp(paket.nilai_pagu || 145000000)}</span></div>
             <div><b>MAK Belanja:</b> <span class="cakra-mono">${cakraEsc(paket.kode_akun_mak || '532111')}</span> (${cakraEsc(paket.nama_akun_mak || 'Belanja Modal')})</div>
+            <div><b>Subbag Pengusul:</b> ${formatSubbagPengusulHtml(paket)}</div>
             <div><b>Metode Terpilih:</b> <span>${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')} (${cakraEsc(paket.jenis_pengadaan || 'Barang')})</span></div>
           </div>
         </div>

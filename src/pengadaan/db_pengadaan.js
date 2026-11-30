@@ -523,6 +523,52 @@ async function ensurePaketMissingColumns(pool) {
   } catch (e) {
     console.warn('[DB-MIGRATE-WARN] Gagal migrasi Tahap 18:', e.message);
   }
+
+  // Migrasi otomatis sinkronisasi Konsolidasi Multi-Subbag Tahap 1 (Subbag RENDATIN & Subbag KUL)
+  try {
+    const multiPengusulSeed = [
+      {
+        subbag: 'RENDATIN',
+        nama_subbag: 'Perencanaan, Data dan Informasi',
+        no_nota: '001/ND.RENDATIN/KPU-Kab-014.329781/V/2026',
+        tgl_nota: '2026-05-04',
+        perihal: 'Usulan Kebutuhan Pengadaan Perangkat PC Server Database Operasional KPU Kabupaten Ngawi'
+      },
+      {
+        subbag: 'KUL',
+        nama_subbag: 'Keuangan, Umum dan Logistik',
+        no_nota: '001/ND.KUL/KPU-Kab-014.329781/V/2026',
+        tgl_nota: '2026-05-04',
+        perihal: 'Usulan Kebutuhan Pengadaan Perangkat PC Workstation Operasional Pengolah Data SIDALIH'
+      }
+    ];
+
+    await pool.query(`
+      UPDATE pbj_paket
+      SET is_multi_subbag = 1,
+          pic_subbag = 'RENDATIN, KUL',
+          multi_pengusul_json = ?,
+          no_nota_dinas_pengusul = '001/ND.RENDATIN/KPU-Kab-014.329781/V/2026; 001/ND.KUL/KPU-Kab-014.329781/V/2026',
+          perihal_nota_dinas = 'Konsolidasi Kebutuhan Pengadaan Perangkat Pengolah Data dan PC Server Operasional (Subbag RENDATIN & Subbag KUL)'
+      WHERE id = 1
+    `, [JSON.stringify(multiPengusulSeed)]);
+
+    await pool.query(`
+      UPDATE pbj_paket_item
+      SET pic_subbag_pengguna = 'RENDATIN'
+      WHERE paket_id = 1 AND urutan = 1
+    `);
+
+    await pool.query(`
+      UPDATE pbj_paket_item
+      SET pic_subbag_pengguna = 'KUL'
+      WHERE paket_id = 1 AND urutan = 2
+    `);
+
+    console.log('[DB-MIGRATE] Skenario Multi-Subbag Tahap 1 (RENDATIN & KUL) Paket 1 berhasil disinkronkan ke DB.');
+  } catch (e) {
+    console.warn('[DB-MIGRATE-WARN] Gagal migrasi Multi-Subbag:', e.message);
+  }
 }
 
 
@@ -928,6 +974,9 @@ async function getPaketFullById(paketId) {
     }
   } else if (!paket.multi_pengusul_json) {
     paket.multi_pengusul_json = [];
+  }
+  if (!paket.subbags || !paket.subbags.length) {
+    paket.subbags = paket.multi_pengusul_json;
   }
 
   const [items] = await pool.query('SELECT * FROM pbj_paket_item WHERE paket_id = ? ORDER BY urutan ASC, id ASC', [paketId]);
