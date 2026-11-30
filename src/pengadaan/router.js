@@ -122,7 +122,8 @@ async function handleCakraApiRequest(req, res, pathname, query = {}) {
         "ALTER TABLE pbj_paket_tahap ADD COLUMN no_bap VARCHAR(191) DEFAULT NULL",
         "ALTER TABLE pbj_paket_tahap ADD COLUMN no_spp_ls VARCHAR(191) DEFAULT NULL",
         "ALTER TABLE pbj_paket_tahap ADD COLUMN no_bast_kpa VARCHAR(191) DEFAULT NULL",
-        "ALTER TABLE pbj_paket_tahap ADD COLUMN no_skkp TEXT NULL"
+        "ALTER TABLE pbj_paket_tahap ADD COLUMN no_skkp TEXT NULL",
+        "ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL"
       ];
       const results = [];
       for (const q of alterQueries) {
@@ -151,16 +152,17 @@ async function handleCakraApiRequest(req, res, pathname, query = {}) {
         getKbliList()
       ]);
 
-      // Self-healing: jika migrasi Tahap 16, 17, atau 18 belum tertulis di DB (misal di server online belum restart), jalankan on-the-fly
-      if (!settings['sync_tahap16_bast_denda_v2'] || !settings['sync_tahap17_pembayaran_v1'] || !settings['sync_tahap18_sikap_skkp_v1']) {
-        try {
-          const pool = getCakraPool();
+      // Self-healing: jika migrasi skema atau kolom belum tertulis di DB (misal di server online belum restart), jalankan on-the-fly
+      try {
+        const pool = getCakraPool();
+        await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL").catch(() => {});
+        if (!settings['sync_tahap16_bast_denda_v2'] || !settings['sync_tahap17_pembayaran_v1'] || !settings['sync_tahap18_sikap_skkp_v1'] || !settings['sync_tahap01_multi_subbag_v1']) {
           await ensurePaketMissingColumns(pool);
           settings = await getSettingsMap();
           pakets = await getPaketList();
-        } catch (e) {
-          console.warn('[BOOTSTRAP-MIGRATE-WARN]', e.message);
         }
+      } catch (e) {
+        console.warn('[BOOTSTRAP-MIGRATE-WARN]', e.message);
       }
 
       let totalPagu = 0;

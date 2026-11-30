@@ -292,7 +292,8 @@ async function ensurePaketMissingColumns(pool) {
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_bap VARCHAR(191) DEFAULT NULL",
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_spp_ls VARCHAR(191) DEFAULT NULL",
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_bast_kpa VARCHAR(191) DEFAULT NULL",
-    "ALTER TABLE pbj_paket_tahap ADD COLUMN no_skkp TEXT NULL"
+    "ALTER TABLE pbj_paket_tahap ADD COLUMN no_skkp TEXT NULL",
+    "ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL"
   ];
 
   try {
@@ -1298,6 +1299,11 @@ async function savePaket(data) {
       if (finalStatus === 'Selesai' && (!driveLink || driveLink.length < 5)) {
         finalStatus = 'Draft';
       }
+
+      // Auto-healing skema: pastikan kolom tahap_data_json tersedia di pbj_paket_tahap (khususnya server produksi)
+      try {
+        await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL");
+      } catch (e) {}
 
       await pool.query(
         `INSERT INTO pbj_paket_tahap (paket_id, no_tahap, fase, nama_tahap, nomor_dokumen, tanggal_dokumen, status_tahap, link_drive_dokumen, catatan_tahap, no_reviu_dpp, no_ba_nego, no_bahp, no_ba_reviu_ppk, no_sppbj, no_ba_pam, no_undangan_pam, no_kontrak, no_spp, no_ba_spl, no_laporan_pengendalian, no_ba_komisioning, no_baphp, no_bast, no_permohonan, tgl_permohonan, no_kuitansi, tgl_kuitansi, no_bap, tgl_bap, no_spp_ls, no_bast_kpa, no_skkp, tahap_data_json)
