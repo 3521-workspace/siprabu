@@ -15478,15 +15478,14 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
     }
     const activePId = res?.data?.id || res?.data?.paket?.id || paket.id;
     closeModalTahapUniversal();
-    await initCakraApp();
-    await openPaketInCockpit(activePId, targetStageToOpen, false);
-    if (typeof renderCockpitCenterWorkspace === 'function') {
-      renderCockpitCenterWorkspace();
-    }
     if (isSelesaiAction) {
       cakraNotify('🎉 Tahap ' + num + ' (' + activeDef.nama + ') Resmi Selesai & Terkunci! Membuka Tahap ' + targetStageToOpen + '.', 'success');
     } else {
       cakraNotify('💾 Draf data Tahap ' + num + ' berhasil disimpan! Seluruh isian tersimpan aman.', 'success');
+    }
+    await openPaketInCockpit(activePId, targetStageToOpen, false);
+    if (typeof renderCockpitCenterWorkspace === 'function') {
+      renderCockpitCenterWorkspace();
     }
   } catch (err) {
     cakraNotify('❌ Gagal menyimpan data Tahap ' + num + ': ' + err.message, 'error');
@@ -15536,7 +15535,6 @@ async function finishUniversalStageAndAdvance(stageNo) {
 
   try {
     await cakraApiPost('/api/cakra/paket', payload);
-    await initCakraApp();
     cakraNotify('🎉 Tahap ' + num + ' (' + activeDef.nama + ') Resmi Selesai! Berkas sah tersimpan di Google Drive. Membuka Tahap ' + nextStage + '.', 'success');
     await openPaketInCockpit(paket.id, nextStage, false);
   } catch (err) {
