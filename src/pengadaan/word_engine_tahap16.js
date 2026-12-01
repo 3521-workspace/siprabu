@@ -40,7 +40,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc, oldBuilders
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 01: BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN (BAPHP) — TAHAP 16')
+      default: buildRunningHeader('BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN (BAPHP)')
     },
     footers: { default: footer, first: footer },
     children: oldBuilders.baphpChildren
@@ -53,7 +53,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc, oldBuilders
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 02: BERITA ACARA SERAH TERIMA (BAST) — TAHAP 16')
+      default: buildRunningHeader('BERITA ACARA SERAH TERIMA PEKERJAAN (BAST)')
     },
     footers: { default: footer, first: footer },
     children: oldBuilders.bastChildren
@@ -66,7 +66,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc, oldBuilders
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 03: PERMOHONAN PEMBAYARAN & KUITANSI — TAHAP 16')
+      default: buildRunningHeader('SURAT PERMOHONAN PEMBAYARAN & KUITANSI')
     },
     footers: { default: footer, first: footer },
     children: [
@@ -83,7 +83,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc, oldBuilders
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 04: BERITA ACARA PEMBAYARAN (BAP) — TAHAP 16')
+      default: buildRunningHeader('BERITA ACARA PEMBAYARAN (BAP)')
     },
     footers: { default: footer, first: footer },
     children: [
@@ -101,7 +101,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc, oldBuilders
         titlePage: true
       },
       headers: {
-        default: buildRunningHeader('LAMPIRAN KHUSUS: SURAT TANDA TERIMA BARANG SEMENTARA (STTBS) — TAHAP 16')
+        default: buildRunningHeader('LAMPIRAN: SURAT TANDA TERIMA BARANG SEMENTARA (STTBS)')
       },
       footers: { default: footer, first: footer },
       children: oldBuilders.sttbsChildren

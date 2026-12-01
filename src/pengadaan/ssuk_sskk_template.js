@@ -635,7 +635,7 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
 
   const namaPenyedia = !isDraftStage7 && penyedia && (penyedia.nama_perusahaan || penyedia.nama_badan_usaha)
     ? (penyedia.nama_perusahaan || penyedia.nama_badan_usaha)
-    : (isDraftStage7 ? '[DRAFT — Diisi Nama Badan Usaha Penyedia Terpilih setelah Tahap 9]' : 'CV. GRAFIKA PRATAMA NGAWI');
+    : (isDraftStage7 ? '[DRAFT — Diisi Nama Badan Usaha Penyedia Terpilih setelah Penetapan Penyedia]' : 'CV. GRAFIKA PRATAMA NGAWI');
   const namaDirektur = !isDraftStage7 && penyedia && penyedia.nama_direktur
     ? `${penyedia.nama_direktur} (${penyedia.jabatan_penandatangan || 'Direktur'})`
     : (isDraftStage7 ? '[DRAFT — Diisi Nama Direktur / Wakil Sah Penyedia Terpilih]' : 'HENDRA SURYAWAN (Direktur)');
@@ -644,10 +644,10 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     : (isDraftStage7 ? '[DRAFT — Diisi Alamat Kantor Penyedia Terpilih]' : 'Jl. PB Sudirman No. 112, Margomulyo, Ngawi');
   const namaBank = !isDraftStage7 && (paket.nama_bank_penyedia || (penyedia && penyedia.nama_bank))
     ? (paket.nama_bank_penyedia || penyedia.nama_bank)
-    : (isDraftStage7 ? '[DRAFT — Diisi Nama Bank Umum Penyedia pada Tahap 12]' : 'Bank Jatim Cabang Ngawi');
+    : (isDraftStage7 ? '[DRAFT — Diisi Nama Bank Umum Penyedia saat Rapat Persiapan Penandatanganan Kontrak]' : 'Bank Jatim Cabang Ngawi');
   const noRek = !isDraftStage7 && (paket.no_rekening_penyedia || (penyedia && (penyedia.nomor_rekening || penyedia.no_rekening)))
     ? (paket.no_rekening_penyedia || penyedia.nomor_rekening || penyedia.no_rekening)
-    : (isDraftStage7 ? '[DRAFT — Diisi Nomor Rekening Bank Penyedia pada Tahap 12]' : '014-229-8711');
+    : (isDraftStage7 ? '[DRAFT — Diisi Nomor Rekening Bank Penyedia saat Rapat Persiapan Penandatanganan Kontrak]' : '014-229-8711');
   const atasNamaRek = !isDraftStage7 && (paket.atas_nama_rekening_penyedia || (penyedia && (penyedia.atas_nama_rekening || penyedia.nama_perusahaan)))
     ? (paket.atas_nama_rekening_penyedia || penyedia.atas_nama_rekening || penyedia.nama_perusahaan)
     : (isDraftStage7 ? '[DRAFT — Diisi Nama Pemilik Rekening Badan Usaha Penyedia]' : 'CV. GRAFIKA PRATAMA NGAWI');
@@ -656,41 +656,41 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     : (isDraftStage7 ? '[DRAFT — Diisi NPWP Penyedia Terpilih]' : '01.445.882.9-646.000');
 
   const nilaiPembayaranStr = isDraftStage7
-    ? `[DRAFT — Nilai Kontrak Final diisi setelah Negosiasi Tahap 9 & Penandatanganan Kontrak Tahap 13; Batas Tertinggi HPS: ${formatRupiah(hpsBasis)}]`
+    ? `[DRAFT — Nilai Kontrak Final diisi setelah Negosiasi dan Penandatanganan Kontrak; Batas Tertinggi HPS: ${formatRupiah(hpsBasis)}]`
     : `${formatRupiah(nilaiKontrakFinal)} (${terbilangRupiah(nilaiKontrakFinal)})`;
 
   return [
     [
       'A. Pengertian',
-      `1. Pengguna Anggaran adalah Pejabat pemegang kewenangan penggunaan anggaran pada : Komisi Pemilihan Umum Republik Indonesia.\n2. Tempat Tujuan Akhir adalah : ${lokasiStr}.`
+      `1. Pejabat Penandatangan Kontrak adalah Pejabat Pembuat Komitmen (PPK) pada Satuan Kerja ${settings.nama_satker || 'Komisi Pemilihan Umum Kabupaten Ngawi'} berdasarkan pelimpahan kewenangan Kuasa Pengguna Anggaran (KPA).\n2. Tempat Tujuan Akhir / Pengiriman adalah ${lokasiStr}.`
     ],
     [
       'B. Korespondensi',
-      `Alamat Para Pihak sebagai berikut:\nSatuan Kerja PPK : ${settings.nama_satker || 'Komisi Pemilihan Umum Kabupaten Ngawi'}\nNama : ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'}\nAlamat Kantor : ${settings.alamat_satker || 'Jl. Untung Suropati No. 48, Ngawi'}\nTelepon : (0351) 743832\ne-mail : kab_ngawi@kpu.go.id\n\nPenyedia : ${namaPenyedia}\nNama Wakil Sah : ${namaDirektur}\nAlamat : ${alamatPenyedia}`
+      `Alamat Para Pihak sebagai berikut:\nSatuan Kerja PPK: ${settings.nama_satker || 'Komisi Pemilihan Umum Kabupaten Ngawi'}\nNama: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'}\nAlamat Kantor: ${settings.alamat_satker || 'Jl. Untung Suropati No. 48, Ngawi'}\nTelepon: (0351) 743832\ne-mail: kab_ngawi@kpu.go.id\n\nPenyedia: ${namaPenyedia}\nNama Wakil Sah: ${namaDirektur}\nAlamat: ${alamatPenyedia}`
     ],
     [
       'C. Wakil Sah Para Pihak',
-      `Wakil Sah Para Pihak sebagai berikut:\nUntuk PPK : ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (NIP. ${ppk.nip || '19840101 200912 1 001'})\nUntuk Penyedia : ${namaDirektur}\nUntuk Paket Pekerjaan : ${(paket.nama_paket || '-').toUpperCase()}\nPengawas Pekerjaan : ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (PPK KPU Kabupaten Ngawi dibantu Tim Teknis/Pengelola BMN).`
+      `Wakil Sah Para Pihak sebagai berikut:\nUntuk PPK: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (NIP. ${ppk.nip || '19840101 200912 1 001'})\nUntuk Penyedia: ${namaDirektur}\nUntuk Paket Pekerjaan: ${(paket.nama_paket || '-').toUpperCase()}\nPengawas Pekerjaan: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (PPK KPU Kabupaten Ngawi dibantu Tim Teknis/Pengelola BMN).`
     ],
     [
       'D. Jenis Kontrak',
-      `1. Kontrak berdasarkan cara pembayaran : Kontrak ${jenis} (Pasal 27 Perpres Nomor 46 Tahun 2025).\n2. Kontrak berdasarkan pembebanan Tahun Anggaran : Tahun Tunggal (TA ${paket.tahun_anggaran || '2026'}).\n3. Kontrak berdasarkan sumber pendanaan : ${paket.sumber_dana || 'APBN DIPA'} Satker KPU Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'} (MAK ${paket.kode_akun_mak || '532111'} — ${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'}).\n4. Kontrak berdasarkan jenis pekerjaan tunggal yaitu : ${(paket.nama_paket || '-').toUpperCase()}.`
+      `1. Kontrak berdasarkan cara pembayaran: Kontrak ${jenis} (Pasal 27 Perpres Nomor 46 Tahun 2025).\n2. Kontrak berdasarkan pembebanan Tahun Anggaran: Tahun Tunggal (TA ${paket.tahun_anggaran || '2026'}).\n3. Kontrak berdasarkan sumber pendanaan: ${paket.sumber_dana || 'APBN DIPA'} Satker KPU Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'} (MAK ${paket.kode_akun_mak || '532111'} — ${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'}).\n4. Kontrak berdasarkan jenis pekerjaan tunggal yaitu: ${(paket.nama_paket || '-').toUpperCase()}.`
     ],
     [
       'E. Tanggal Berlaku Kontrak',
       isDraftStage7
-        ? `Kontrak mulai berlaku efektif terhitung sejak tanggal penandatanganan ${bentuk} oleh Para Pihak pada Tahap 13.`
+        ? `Kontrak mulai berlaku efektif terhitung sejak tanggal penandatanganan ${bentuk} oleh Para Pihak.`
         : `Kontrak mulai berlaku efektif terhitung sejak tanggal penandatanganan ${bentuk} oleh Para Pihak pada tanggal ${formatTanggalIndo(paket.tgl_kontrak || paket.tgl_mulai_kerja || '2026-05-27')}.`
     ],
     [
       'F. Jadwal Pelaksanaan Pekerjaan',
       isDraftStage7
-        ? `Penyedia harus menyelesaikan pekerjaan selama : ${slaHari} (${slaTerbilang}) Hari Kalender terhitung dimulai dari tanggal efektif ${bentuk}.`
-        : `Penyedia harus menyelesaikan pekerjaan selama : ${slaHari} (${slaTerbilang}) Hari Kalender terhitung terhitung mulai tanggal ${formatTanggalIndo(paket.tgl_mulai_kerja || '2026-05-27')} sampai dengan tanggal ${formatTanggalIndo(paket.tgl_selesai_kontrak || '2026-06-09')}.`
+        ? `Penyedia harus menyelesaikan pekerjaan selama ${slaHari} (${slaTerbilang}) Hari Kalender terhitung sejak tanggal efektif ${bentuk}.`
+        : `Penyedia harus menyelesaikan pekerjaan selama ${slaHari} (${slaTerbilang}) Hari Kalender terhitung mulai tanggal ${formatTanggalIndo(paket.tgl_mulai_kerja || '2026-05-27')} sampai dengan tanggal ${formatTanggalIndo(paket.tgl_selesai_kontrak || '2026-06-09')}.`
     ],
     [
       'G. Serah Terima',
-      `Serah terima barang/pekerjaan dilakukan pada Tempat Tujuan Akhir di : ${lokasiStr}.`
+      `Serah terima barang/pekerjaan dilakukan pada Tempat Tujuan Akhir di ${lokasiStr}.`
     ],
     [
       'H. Pemenuhan Kekurangan / Garansi Cacat Mutu',
@@ -714,11 +714,11 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'M. Tindakan Penyedia yang Mensyaratkan Persetujuan PPK',
-      'Tindakan lain oleh Penyedia yang memerlukan persetujuan tertulis terlebih dahulu dari PPK adalah : Perubahan jadwal pengiriman, penyesuaian tipe/seri komponen yang setara/lebih tinggi, dan penggunaan Dokumen Kontrak untuk keperluan lain.'
+      'Tindakan lain oleh Penyedia yang memerlukan persetujuan tertulis terlebih dahulu dari PPK adalah perubahan jadwal pengiriman, penyesuaian tipe/seri komponen yang setara/lebih tinggi, dan penggunaan Dokumen Kontrak untuk keperluan lain.'
     ],
     [
       'N. Kepemilikan Dokumen',
-      'Penyedia diperbolehkan menggunakan salinan dokumen dari pekerjaan pengadaan ini dengan pembatasan sebagai berikut : Harus seizin tertulis dari PPK KPU Kabupaten Ngawi.'
+      'Penyedia diperbolehkan menggunakan salinan dokumen dari pekerjaan pengadaan ini dengan pembatasan harus seizin tertulis dari PPK KPU Kabupaten Ngawi.'
     ],
     [
       'O. Fasilitas',
@@ -736,15 +736,15 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'R. Sistem Pembayaran',
-      `Pembayaran pekerjaan dilakukan dengan cara : ${caraBayar}.`
+      `Pembayaran pekerjaan dilakukan dengan cara ${caraBayar}.`
     ],
     [
       'S. Pembayaran Pekerjaan',
-      `PPK berkewajiban untuk melakukan Pembayaran kepada Penyedia sesuai dengan ketentuan ${bentuk} sebesar ${nilaiPembayaranStr}, sudah termasuk pajak PPN ${paket.tarif_ppn ?? 11}% dan dipungut ${paket.jenis_pph || 'PPh Pasal 22 (1,5%)'} sesuai ketentuan perpajakan APBN.\n\nDengan mekanisme pembayaran melalui Transfer SPM-LS KPPN ke Rekening Penyedia:\nNama Bank : ${namaBank}\nNomor Rekening : ${noRek}\nAtas Nama : ${atasNamaRek}\nNPWP : ${npwpPenyedia}\n\nDokumen penunjang yang dipersyaratkan untuk mengajukan tagihan pembayaran prestasi pekerjaan : Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Uji Fungsi, Berita Acara Serah Terima (BAST), Sertifikat Garansi Resmi & Daftar Serial Number BMN, Rekening Koran, dan NPWP.`
+      `PPK berkewajiban untuk melakukan Pembayaran kepada Penyedia sesuai dengan ketentuan ${bentuk} sebesar ${nilaiPembayaranStr}, sudah termasuk pajak PPN ${paket.tarif_ppn ?? 11}% dan dipungut ${paket.jenis_pph || 'PPh Pasal 22 (1,5%)'} sesuai ketentuan perpajakan APBN.\n\nDengan mekanisme pembayaran melalui Transfer SPM-LS KPPN ke Rekening Penyedia:\nNama Bank: ${namaBank}\nNomor Rekening: ${noRek}\nAtas Nama: ${atasNamaRek}\nNPWP: ${npwpPenyedia}\n\nDokumen penunjang yang dipersyaratkan untuk mengajukan tagihan pembayaran prestasi pekerjaan: Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Uji Fungsi, Berita Acara Serah Terima (BAST), Sertifikat Garansi Resmi & Daftar Serial Number BMN, Rekening Koran, dan NPWP.`
     ],
     [
       'T. Denda dan Ganti Rugi',
-      `Besarnya denda keterlambatan penyelesaian pekerjaan sebesar 1/1000 (satu perseribu / 1‰) untuk setiap Hari Kalender keterlambatan dengan basis pengenaan : ${basisDenda} (sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025).`
+      `Besarnya denda keterlambatan penyelesaian pekerjaan sebesar 1/1000 (satu perseribu / 1‰) untuk setiap Hari Kalender keterlambatan dengan basis pengenaan ${basisDenda} (sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025).`
     ],
     [
       'U. Metode Pengepakan',

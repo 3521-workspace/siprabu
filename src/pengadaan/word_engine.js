@@ -683,7 +683,7 @@ function buildBlokTandaTangan(kiri, kanan, kota, tanggalStr) {
  * - Jika ditandatangani 1 Pejabat (`pihakKiri` null): Kotak Paraf Mandiri (1 kolom PPK).
  */
 function buildFooterKotakParaf(pihakKiri, pihakKanan, def, tahapRow, paket) {
-  const docLabel = `Dokumen Tahap ${String(def.no).padStart(2, '0')} (${def.kode}) — No: ${tahapRow.nomor_dokumen || '-'}`;
+  const docLabel = `${def.nama} (${def.kode}) — No: ${tahapRow.nomor_dokumen || '-'}`;
   const paketLabel = `${paket.kode_paket_internal || 'PBJ'} | ${paket.nama_paket || ''}`.slice(0, 78);
 
   if (pihakKiri) {
@@ -970,7 +970,7 @@ function buildStageSpecificSections(stageNo, ctx, tahapRow, keu) {
         pNumbered('2.', `Cara Pengadaan: Ditetapkan dilaksanakan melalui ${paket.cara_pengadaan} berpedoman pada ketentuan Pasal 18 Peraturan Presiden Nomor 16 Tahun 2018 jo. Peraturan Presiden Nomor 46 Tahun 2025, karena komoditas barang yang dibutuhkan diproduksi dan didistribusikan oleh Pelaku Usaha berbadan hukum/badan usaha yang kompeten.`, { level: 1 }),
         pNumbered('3.', `Metode Pemilihan Penyedia: Ditetapkan menggunakan ${paket.metode_pemilihan} (${paket.fitur_spse || 'Katalog Elektronik Versi 6'}) berpedoman pada Pasal 38 ayat (1) huruf a dan Pasal 38 ayat (2) Peraturan Presiden Nomor 16 Tahun 2018 jo. Peraturan Presiden Nomor 46 Tahun 2025 serta Keputusan Kepala LKPP Nomor 177 Tahun 2024. Pelaksana pemilihan ditetapkan Pejabat Pengadaan Satker KPU Kabupaten Ngawi karena nilai paket pengadaan s.d. Rp 200.000.000,00 (Dua Ratus Juta Rupiah).`, { level: 1 }),
         pNumbered('4.', `Bentuk Kontrak: Ditetapkan berupa ${paket.bentuk_kontrak || 'Surat Pesanan'} dengan Jenis Kontrak ${paket.jenis_kontrak || 'Lumsum'}, mengacu pada ketentuan Pasal 27 Perpres PBJ sebagai instrumen perikatan resmi untuk transaksi E-Purchasing pada Katalog Elektronik.`, { level: 1 }),
-        pNumbered('5.', `Kertas Kerja Penetapan Harga: Ditetapkan menyusun ${paket.jenis_kertas_harga || 'HPS'} (karena Pagu Anggaran ${formatRupiah(paket.nilai_pagu)} > Rp 100 Juta, wajib menyusun HPS resmi pada Tahap 6).`, { level: 1 }),
+        pNumbered('5.', `Kertas Kerja Penetapan Harga: Ditetapkan menyusun ${paket.jenis_kertas_harga || 'HPS'} (karena Pagu Anggaran ${formatRupiah(paket.nilai_pagu)} > Rp 100 Juta, wajib menyusun HPS resmi pada persiapan pengadaan).`, { level: 1 }),
         pNumbered('6.', `Pemaketan Pengadaan: Dilakukan secara cermat dan bertanggung jawab dengan berorientasi pada keluaran/output, ketersediaan pelaku usaha terdaftar di Katalog Elektronik, komitmen pengutamaan Produk Dalam Negeri (PDN), alokasi Usaha Mikro, Kecil, dan Koperasi (UMK-Koperasi), serta ditegaskan TIDAK MEMECAH PENGADAAN untuk menghindari Tender/Seleksi atau merekayasa batas kewenangan pengadaan.`, { level: 1 })
       );
       break;
@@ -1321,7 +1321,7 @@ function buildStage1Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
 
   const headerDefault = new Header({
     children: [
-      pText('SI-PRABU v3.0 – Dokumen Resmi Tahap 1: Identifikasi Kebutuhan & Disposisi KPA | KPU Ngawi', {
+      pText('KPU Kabupaten Ngawi — Dokumen Perencanaan Pengadaan: Identifikasi Kebutuhan & Disposisi KPA', {
         italic: true,
         size: 15,
         color: '64748B',
@@ -1782,7 +1782,7 @@ function buildStage1Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     children: [
       ...buildKopSuratKpu(settings),
       pText('FORMULIR IDENTIFIKASI KEBUTUHAN BARANG/JASA PEMERINTAH', { bold: true, size: 20, align: AlignmentType.CENTER, before: 12, after: 3, keepWithNext: true }),
-      pText('TAHAP 1 (FASE I: PERENCANAAN PENGADAAN) – REGULASI PERPRES NO. 46/2025', { size: 15.5, align: AlignmentType.CENTER, color: '1E3A8A', before: 0, after: 3, keepWithNext: true }),
+      pText('PERENCANAAN PENGADAAN BARANG/JASA — PERPRES NO. 16/2018 JO. PERPRES NO. 46/2025', { size: 15.5, align: AlignmentType.CENTER, color: '1E3A8A', before: 0, after: 3, keepWithNext: true }),
       pText(`Nomor: ${noIdk}`, { size: 16, align: AlignmentType.CENTER, color: '475569', before: 0, after: 35, keepWithNext: true }),
       pText(`${hariTanggalIdk.kalimatFormal}, yang bertanda tangan di bawah ini telah melakukan identifikasi kebutuhan pengadaan barang/jasa sebagai berikut:`, { size: 15.5, before: 0, after: 6 }),
       new Table({
@@ -1836,8 +1836,8 @@ function buildStage1Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               new TableCell({
                 borders: BORDER_TABLE,
                 children: (items && items.length)
-                  ? items.map(it => pText(`• ${it.volume || 1} ${it.satuan || 'Unit'} ${it.uraian_item || ''}${it.pic_subbag_pengguna ? ` [Alokasi: Subbag ${it.pic_subbag_pengguna}]` : ''} (Sesuai KAK Tahap 4).`, { size: 14.5, before: 1, after: 1 }))
-                  : [pText('• 1 Unit Server & 3 Unit Workstation (Rincian teknis pada Dokumen KAK Tahap 4).', { size: 14.5, before: 1, after: 1 })]
+                  ? items.map(it => pText(`• ${it.volume || 1} ${it.satuan || 'Unit'} ${it.uraian_item || ''}${it.pic_subbag_pengguna ? ` [Alokasi: Subbag ${it.pic_subbag_pengguna}]` : ''} (Sesuai KAK & Spesifikasi Teknis).`, { size: 14.5, before: 1, after: 1 }))
+                  : [pText('• 1 Unit Server & 3 Unit Workstation (Rincian teknis pada Dokumen KAK & Spesifikasi Teknis).', { size: 14.5, before: 1, after: 1 })]
               })
             ]
           }),
@@ -1922,7 +1922,7 @@ function buildStage2Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       before: 30,
       after: 8
     }),
-    pText('DOKUMEN TAHAP 02 (FASE I: PERENCANAAN PENGADAAN) — REGULASI PERPRES NO. 46/2025', {
+    pText('PERENCANAAN PENGADAAN BARANG/JASA — PERPRES NO. 16/2018 JO. PERPRES NO. 46/2025', {
       size: 16,
       align: AlignmentType.CENTER,
       color: '1E3A8A',
@@ -1993,7 +1993,7 @@ function buildStage2Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     pNumbered('2.', `Cara Pengadaan: Ditetapkan dilaksanakan melalui ${paket.cara_pengadaan || 'Penyedia'} berpedoman pada ketentuan Pasal 18 Perpres 16/2018 jo. Perpres 46/2025.`, { level: 1, size: 16.5, before: 0, after: 4 }),
     pNumbered('3.', `Metode Pemilihan Penyedia: Ditetapkan menggunakan ${paket.metode_pemilihan || 'E-Purchasing'} (${paket.fitur_spse || 'Katalog Elektronik LKPP v6'}) berpedoman pada ketentuan Pasal 38 ayat (1) huruf a dan ayat (2) Perpres PBJ serta Kepka LKPP No. 177/2024. Pelaksana pemilihan adalah Pejabat Pengadaan Satker KPU Kabupaten Ngawi karena nilai paket s.d. Rp 200.000.000,00.`, { level: 1, size: 16.5, before: 0, after: 4 }),
     pNumbered('4.', `Bentuk Kontrak & Bukti Transaksi: Ditetapkan menggunakan ${paket.bentuk_kontrak || 'Surat Pesanan'} dengan Jenis Kontrak: ${paket.jenis_kontrak || 'Lumsum'} (Pasal 27 & 28 Perpres PBJ).`, { level: 1, size: 16.5, before: 0, after: 4 }),
-    pNumbered('5.', `Kertas Kerja Harga: Ditetapkan menyusun ${paket.jenis_kertas_harga || 'HPS'} (karena Pagu Anggaran ${formatRupiah(paket.nilai_pagu)} > Rp 100 Juta, wajib menyusun HPS resmi pada Tahap 6).`, { level: 1, size: 16.5, before: 0, after: 4 }),
+    pNumbered('5.', `Kertas Kerja Harga: Ditetapkan menyusun ${paket.jenis_kertas_harga || 'HPS'} (karena Pagu Anggaran ${formatRupiah(paket.nilai_pagu)} > Rp 100 Juta, wajib menyusun HPS resmi pada persiapan pengadaan).`, { level: 1, size: 16.5, before: 0, after: 4 }),
     pNumbered('6.', `Pemaketan Pengadaan: Berorientasi pada keluaran (output), kepatuhan alokasi kuota minimal 40% anggaran belanja untuk Produk Usaha Mikro, Usaha Kecil & Koperasi (UMK) sesuai Pasal 65 Perpres 46/2025, komitmen TKDN/PDN, serta dipastikan tidak memecah paket pengadaan untuk menghindari kewajiban Tender terbuka.`, { level: 1, size: 16.5, before: 0, after: 4 }),
     pNumbered('7.', `Landasan Kepatuhan & Integritas: Pelaksanaan tahapan ini mematuhi Pakta Integritas PBJ, bebas dari benturan kepentingan (conflict of interest), dan berpedoman pada Perpres 16/2018 jo. Perpres 46/2025.`, { level: 1, size: 16.5, before: 0, after: 14 }),
     pText('Demikian Berita Acara Penetapan Jenis, Cara Pengadaan, dan Pemaketan ini dibuat dan ditetapkan dengan sebenarnya dalam rangkap secukupnya untuk dipergunakan sebagai pedoman pelaksanaan tahapan pengadaan selanjutnya.', { before: 14, after: 40, size: 16.5 }),
@@ -2032,7 +2032,7 @@ function buildStage2Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       headers: {
         default: new Header({
           children: [
-            pText('SI-PRABU v3.0 — Dokumen Resmi Tahap 2: BA Penetapan Jenis, Cara Pengadaan & Pemaketan | KPU Ngawi', {
+            pText('KPU Kabupaten Ngawi — BA Penetapan Jenis, Cara Pengadaan & Pemaketan', {
               italic: true,
               size: 16,
               color: '64748B',
@@ -2145,9 +2145,11 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     ? `Aset Tetap Intrakomptabel — Modul Aset Tetap SAKTI (MAK ${paket.kode_akun_mak || '532111'} / PMK 181/PMK.06/2016 jo. PMK 47/2021)`
     : `Barang Persediaan / Ekstrakomptabel — Modul Persediaan SAKTI (MAK ${paket.kode_akun_mak || '521811'})`);
   const penanggungJawabBmn = t4.penanggung_jawab_bmn || 'Pengelola BMN / Subbagian Keuangan, Umum, dan Logistik (KUL) Satker KPU Kabupaten Ngawi';
-  const syaratDokumenBmn = t4.syarat_dokumen_bmn || (isBelanjaModal
-    ? 'Penyedia wajib menyerahkan daftar Nomor Seri Pabrik (Serial Number) per unit, kartu/sertifikat garansi resmi, buku petunjuk operasional, dan faktur pajak resmi guna keperluan verifikasi pencatatan NUP pada Aplikasi SAKTI Modul Aset Tetap (Kodefikasi 3.10.01.02.xxx). Penerbitan dokumen distribusi internal ke unit pengguna (BAST Pemakaian BMN / DBR / KIR) dilaksanakan pada Tahap 17 setelah barang diterima sah melalui BAST dan dicatatkan pada SAKTI.'
-    : 'Penyedia wajib menyerahkan daftar rincian volume barang, faktur pajak resmi, dan dokumen serah terima untuk dicatatkan pada Aplikasi SAKTI Modul Persediaan. Pengeluaran barang ke unit pengguna melalui Surat Bukti Barang Keluar (SBBK) Persediaan dilaksanakan pada Tahap 17 pasca-serah terima fisik.');
+  const syaratDokumenBmn = (t4.syarat_dokumen_bmn || (isBelanjaModal
+    ? 'Penyedia wajib menyerahkan daftar Nomor Seri Pabrik (Serial Number) per unit, kartu/sertifikat garansi resmi, buku petunjuk operasional, dan faktur pajak resmi guna keperluan verifikasi pencatatan NUP pada Aplikasi SAKTI Modul Aset Tetap (Kodefikasi 3.10.01.02.xxx). Penerbitan dokumen distribusi internal ke unit pengguna (BAST Pemakaian BMN / DBR / KIR) dilaksanakan setelah barang diterima sah melalui BAST dan dicatatkan pada SAKTI.'
+    : 'Penyedia wajib menyerahkan daftar rincian volume barang, faktur pajak resmi, dan dokumen serah terima untuk dicatatkan pada Aplikasi SAKTI Modul Persediaan. Pengeluaran barang ke unit pengguna melalui Surat Bukti Barang Keluar (SBBK) Persediaan dilaksanakan pasca-serah terima fisik.'))
+    .replace(/\s*\(Tahap\s+\d+\)/gi, '')
+    .replace(/\s*pada\s+Tahap\s+\d+\b/gi, '');
 
   // Helper Penomoran Hierarkis Baku Daftar Isi (Word Native Outline Level 0 & 1, Minimal 11pt Cambria, Justify)
   const pBab = (roman, title) => new Paragraph({
@@ -2228,7 +2230,7 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       before: 30,
       after: 8
     }),
-    pText('DOKUMEN TAHAP 04 (FASE II: PERSIAPAN PENGADAAN) — PERPRES NO. 46/2025 & PERLEM LKPP NO. 3/2026', {
+    pText('PERSIAPAN PENGADAAN BARANG/JASA — PERPRES NO. 16/2018 JO. PERPRES NO. 46/2025 & PERLEM LKPP NO. 3/2026', {
       size: 15.5,
       align: AlignmentType.CENTER,
       color: '1E3A8A',
@@ -2296,10 +2298,10 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
         pLabelValue('Unit / Subbagian Pengusul', subbagLabel),
         pLabelValue('Kode RUP / ID SiRUP LKPP', `${paket.kode_rup || '-'} (Terumumkan pada SiRUP LKPP)`),
         pLabelValue('Sumber Dana & Mata Anggaran (MAK)', `APBN DIPA Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'} TA ${paket.tahun_anggaran || '2026'} | MAK ${paket.kode_akun_mak || '532111'} (${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'})`),
-        pLabelValue('Nilai Pagu Anggaran DIPA', `${formatRupiah(paket.nilai_pagu)} (${terbilangRupiah(paket.nilai_pagu)}) — Catatan: HPS ditetapkan pada Tahap 06`),
+        pLabelValue('Nilai Pagu Anggaran DIPA', `${formatRupiah(paket.nilai_pagu)} (${terbilangRupiah(paket.nilai_pagu)}) — Catatan: HPS ditetapkan tersendiri oleh PPK`),
         pLabelValue('Jenis, Cara & Metode Pengadaan', `${paket.jenis_pengadaan || 'Barang'} — ${paket.cara_pengadaan || 'Penyedia'} / ${paket.metode_pemilihan || 'E-Purchasing'} (${paket.fitur_spse || 'Katalog Elektronik v6'})`),
         pLabelValue('Bentuk & Jenis Kontrak', `${paket.bentuk_kontrak || 'Surat Pesanan'} (${paket.jenis_kontrak || 'Lumsum'})`),
-        pLabelValue('Pelaksana Pemilihan Penyedia', `${paket.pelaksana_pemilihan || 'Pejabat Pengadaan'} ${settings.nama_satker || 'KPU Kabupaten Ngawi'} (Penyedia dipilih pada Tahap 09)`)
+        pLabelValue('Pelaksana Pemilihan Penyedia', `${paket.pelaksana_pemilihan || 'Pejabat Pengadaan'} ${settings.nama_satker || 'KPU Kabupaten Ngawi'} (Penyedia ditetapkan pasca-pemilihan)`)
       ]
     })
   );
@@ -2450,7 +2452,7 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     pBody(`Seluruh pihak yang terlibat dalam penyusunan dan pelaksanaan KAK serta Spesifikasi Teknis ini terikat pada Pakta Integritas PBJ, bebas dari benturan kepentingan (conflict of interest), serta bertanggung jawab secara formal dan materiil atas kebenaran spesifikasi teknis yang tidak mengarah pada merek/penyedia tertentu secara tidak wajar kecuali yang diperkenankan Pasal 19 ayat (2) Perpres PBJ.`),
     pSubBab('8.2', 'Penutup dan Pengesahan Pejabat Pembuat Komitmen (PPK)'),
     pBody(
-      `Demikian Kerangka Acuan Kerja (KAK) dan Spesifikasi Teknis ini ditetapkan pada ${hariTanggalKak.kalimatFormal} untuk dipergunakan sebagai acuan resmi penyusunan Analisa Pasar (Tahap 05), penetapan HPS (Tahap 06), penyusunan Rancangan Kontrak (Tahap 07), serta proses pemilihan penyedia pada Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'}.`,
+      `Demikian Kerangka Acuan Kerja (KAK) dan Spesifikasi Teknis ini ditetapkan pada tanggal ${tglKakStr} untuk dipergunakan sebagai acuan resmi penyusunan Analisa Pasar, penetapan HPS, penyusunan Rancangan Kontrak, serta proses pemilihan penyedia pada Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'}.`,
       { keepNext: true, keepLines: true, after: 80 }
     ),
     new Table({
@@ -2497,7 +2499,7 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               spacing: { before: 0, after: 30 },
               children: [
                 new TextRun({
-                  text: `Dokumen Tahap 04 (KAK & Spesifikasi Teknis) — No: ${noKak}`,
+                  text: `Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis — No: ${noKak}`,
                   size: 15,
                   color: '64748B',
                   font: 'Cambria',
@@ -2515,7 +2517,7 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               alignment: AlignmentType.RIGHT,
               spacing: { before: 30, after: 0 },
               children: [
-                new TextRun({ text: 'SI-PRABU KPU Ngawi | KAK & Spesifikasi Teknis (Tahap 04) — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ text: 'KPU Kabupaten Ngawi | KAK & Spesifikasi Teknis — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ children: [PageNumber.CURRENT], size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ text: ' dari ', size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 15, color: '64748B', font: 'Cambria' })
@@ -2529,7 +2531,7 @@ function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               alignment: AlignmentType.RIGHT,
               spacing: { before: 30, after: 0 },
               children: [
-                new TextRun({ text: 'SI-PRABU KPU Ngawi | KAK & Spesifikasi Teknis (Tahap 04) — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ text: 'KPU Kabupaten Ngawi | KAK & Spesifikasi Teknis — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ children: [PageNumber.CURRENT], size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ text: ' dari ', size: 15, color: '64748B', font: 'Cambria' }),
                 new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 15, color: '64748B', font: 'Cambria' })
@@ -2568,8 +2570,8 @@ function buildStage6Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     ? 'BERITA ACARA PENETAPAN REFERENSI HARGA E-PURCHASING'
     : 'BERITA ACARA PENETAPAN HARGA PERKIRAAN SENDIRI (HPS)';
   const subJudul = isRefHarga
-    ? 'DOKUMEN TAHAP 06 (FASE II: PERSIAPAN PENGADAAN) — REGULASI PASAL 8 & 9 PERATURAN LKPP NOMOR 2 TAHUN 2026'
-    : 'DOKUMEN TAHAP 06 (FASE II: PERSIAPAN PENGADAAN) — REGULASI PASAL 26 PERPRES 46/2025 & PERLEM LKPP 3/2026';
+    ? 'PERSIAPAN PENGADAAN BARANG/JASA — PASAL 8 & 9 PERATURAN LKPP NOMOR 2 TAHUN 2026'
+    : 'PERSIAPAN PENGADAAN BARANG/JASA — PASAL 26 PERPRES 46/2025 & PERLEM LKPP 3/2026';
   const noHps = tahapRow.nomor_dokumen || `006/HPS/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
   const tglHpsStr = formatTanggalIndo(tahapRow.tanggal_dokumen || '2026-05-18');
   const hariTanggalHps = formatHariTanggalBeritaAcara(tahapRow.tanggal_dokumen || '2026-05-18');
@@ -2808,7 +2810,7 @@ function buildStage6Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               spacing: { before: 0, after: 30 },
               children: [
                 new TextRun({
-                  text: `Dokumen Tahap 06 (${isRefHarga ? 'BA-REF' : 'BA-HPS'}) - No: ${noHps}`,
+                  text: `${isRefHarga ? 'Berita Acara Referensi Harga (BA-REF)' : 'Berita Acara Penetapan HPS (BA-HPS)'} — No: ${noHps}`,
                   size: 15,
                   color: '64748B',
                   font: 'Cambria',
@@ -2860,7 +2862,7 @@ function buildStage5Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       before: 30,
       after: 8
     }),
-    pText('DOKUMEN TAHAP 05 (FASE II: PERSIAPAN PENGADAAN) — REGULASI PERPRES 46/2025 & PASAL 8 PERLEM LKPP 2/2026', {
+    pText('PERSIAPAN PENGADAAN BARANG/JASA — PERPRES 46/2025 & PASAL 8 PERLEM LKPP 2/2026', {
       size: 15,
       align: AlignmentType.CENTER,
       color: '1E3A8A',
@@ -3224,7 +3226,7 @@ function buildStage5Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
               spacing: { before: 0, after: 30 },
               children: [
                 new TextRun({
-                  text: `Dokumen Tahap 05 (BA-AP) - No: ${noAp}`,
+                  text: `Berita Acara Analisa Pasar (BA-AP) — No: ${noAp}`,
                   size: 15,
                   color: '64748B',
                   font: 'Cambria',
@@ -3261,35 +3263,49 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
   const bentuk = paket.bentuk_kontrak || 'Surat Pesanan';
   const jenis = paket.jenis_kontrak || 'Lumsum';
   const noRk = tahapRow.nomor_dokumen || `007/RK/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
-  const tglRkStr = formatTanggalIndo(tahapRow.tanggal_dokumen || '2026-05-18');
-  const hariTanggalRk = formatHariTanggalBeritaAcara(tahapRow.tanggal_dokumen || '2026-05-18');
+  const tglRkStr = formatTanggalIndo(tahapRow.tanggal_dokumen || '2026-05-20');
+  const hariTanggalRk = formatHariTanggalBeritaAcara(tahapRow.tanggal_dokumen || '2026-05-20');
   const isKonstruksi = String(paket.jenis_pengadaan || '').includes('Konstruksi');
 
   const hpsBasis = Number(paket.nilai_hps || paket.nilai_pagu || 0);
   const dppEst = Math.round(hpsBasis / (1 + (Number(paket.tarif_ppn ?? 11) / 100)));
-  const dendaHariEst = Math.round(dppEst / 1000);
   const umPersen = Number(paket.persen_uang_muka ?? 0);
   const umNominal = Math.round((hpsBasis * umPersen) / 100);
   const caraBayar = paket.cara_pembayaran || 'Sekaligus (100% melalui SPM-LS setelah BAST 100%)';
-  const basisDenda = paket.basis_denda || '1 permil per hari dari Harga Kontrak sebelum PPN (DPP)';
-  const garansiStr = paket.ketentuan_garansi || (isKonstruksi
-    ? `Masa Pemeliharaan Konstruksi 180 Hari Kalender (6 Bulan) — Retensi / Jaminan Pemeliharaan 5% (${formatRupiah(keu.nilaiRetensi5Persen)})`
-    : 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%');
-  const sengketaStr = paket.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP';
-  const wajibJaminan = Number(paket.wajib_jaminan_pelaksanaan ?? 0) === 1;
   const slaHari = Number(paket.masa_pelaksanaan_hari || 14);
   const slaTerbilang = terbilangRupiah(slaHari).replace(/\s*rupiah$/i, '').toLowerCase();
   const lokasiStr = paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi';
 
-  const makeHeader = (label) => new Header({
+  const CELL_PAD = { top: 80, bottom: 80, left: 100, right: 100 };
+  const CELL_PAD_COMPACT = { top: 45, bottom: 45, left: 60, right: 60 };
+  const CELL_PAD_CLAUSE_L = { top: 75, bottom: 75, left: 60, right: 110 };
+  const CELL_PAD_CLAUSE_R = { top: 75, bottom: 75, left: 90, right: 60 };
+
+  const pSecHead = (code, title) => new Paragraph({
+    outlineLevel: 1,
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: 150, after: 65, line: 268 },
+    indent: { left: 420, hanging: 420 },
+    tabStops: [{ type: TabStopType.LEFT, position: 420 }],
+    border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1', space: 3 } },
+    children: [
+      new TextRun({ text: `${code}\t`, bold: true, size: 24, font: 'Cambria', color: '1E3A8A' }),
+      new TextRun({ text: title.toUpperCase(), bold: true, size: 24, font: 'Cambria', color: '1E3A8A' })
+    ]
+  });
+
+  const makeHeader = (shortLabel) => new Header({
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 0, after: 30 },
+        spacing: { before: 0, after: 40 },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'E2E8F0', space: 4 } },
         children: [
           new TextRun({
-            text: `${label} | No: ${noRk}`,
-            size: 15,
+            text: `${shortLabel}  |  No: ${noRk}`,
+            size: 22,
             color: '64748B',
             font: 'Cambria',
             italics: true
@@ -3299,17 +3315,18 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     ]
   });
 
-  const makeFooter = (prefixText = '') => new Footer({
+  const makeFooter = (shortPrefix = '') => new Footer({
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 30, after: 0 },
+        spacing: { before: 40, after: 0 },
+        border: { top: { style: BorderStyle.SINGLE, size: 4, color: 'E2E8F0', space: 4 } },
         children: [
-          ...(prefixText ? [new TextRun({ text: `${prefixText}  —  `, size: 15, color: '64748B', font: 'Cambria', italics: true })] : []),
-          new TextRun({ text: 'Halaman ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ text: ' dari ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: '64748B', font: 'Cambria' })
+          ...(shortPrefix ? [new TextRun({ text: `${shortPrefix} — `, size: 22, color: '64748B', font: 'Cambria', italics: true })] : []),
+          new TextRun({ text: 'Hal. ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.CURRENT], size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ text: ' / ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 22, color: '64748B', font: 'Cambria' })
         ]
       })
     ]
@@ -3317,21 +3334,22 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
 
   const buildPpkSingleSignature = (captionAtas = 'Ditetapkan di Ngawi') => new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: BORDER_NONE,
     rows: [
       new TableRow({
         cantSplit: true,
         children: [
-          new TableCell({ borders: BORDER_NONE, width: { size: 52, type: WidthType.PERCENTAGE }, children: [pText(' ')] }),
+          new TableCell({ borders: BORDER_NONE, width: { size: 46, type: WidthType.PERCENTAGE }, children: [pText(' ', { size: 22 })] }),
           new TableCell({
             borders: BORDER_NONE,
-            width: { size: 48, type: WidthType.PERCENTAGE },
+            width: { size: 54, type: WidthType.PERCENTAGE },
             children: [
-              pText(captionAtas, { align: AlignmentType.CENTER, size: 16, before: 0, after: 2, keepNext: true }),
-              pText(`Pada tanggal ${tglRkStr}`, { align: AlignmentType.CENTER, size: 16, before: 0, after: 2, keepNext: true }),
-              pText('Pejabat Pembuat Komitmen (PPK)', { bold: true, align: AlignmentType.CENTER, size: 16, before: 0, after: 2, keepNext: true }),
-              pText('KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 16, before: 0, after: 210, keepNext: true }),
-              pText(`( ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} )`, { bold: true, align: AlignmentType.CENTER, size: 16, before: 0, after: 2, keepNext: true }),
-              pText(`NIP. ${ppk.nip || '19840101 200912 1 001'}`, { align: AlignmentType.CENTER, size: 15, before: 0, after: 0 })
+              pText(captionAtas, { align: AlignmentType.CENTER, size: 22, before: 20, after: 10, keepNext: true }),
+              pText(`Pada tanggal ${tglRkStr}`, { align: AlignmentType.CENTER, size: 22, before: 0, after: 30, keepNext: true }),
+              pText('PEJABAT PEMBUAT KOMITMEN (PPK)', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 10, keepNext: true }),
+              pText((settings.nama_satker || 'KPU KABUPATEN NGAWI').toUpperCase(), { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText(`( ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} )`, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 10, keepNext: true }),
+              pText(`NIP. ${ppk.nip || '19840101 200912 1 001'}`, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           })
         ]
@@ -3339,74 +3357,53 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     ]
   });
 
+  const makeKvRow = (label, val, valOpts = {}) => new TableRow({
+    cantSplit: true,
+    children: [
+      new TableCell({ borders: BORDER_NONE, margins: CELL_PAD_COMPACT, width: { size: 32, type: WidthType.PERCENTAGE }, children: [pText(label, { bold: true, size: 22, before: 10, after: 10, line: 250 })] }),
+      new TableCell({ borders: BORDER_NONE, margins: CELL_PAD_COMPACT, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { bold: true, size: 22, align: AlignmentType.CENTER, before: 10, after: 10, line: 250 })] }),
+      new TableCell({ borders: BORDER_NONE, margins: CELL_PAD_COMPACT, width: { size: 65, type: WidthType.PERCENTAGE }, children: [pText(val, { size: 22, before: 10, after: 10, line: 250, ...valOpts })] })
+    ]
+  });
+
   // =========================================================================
-  // DOKUMEN 1: BERITA ACARA PENETAPAN RANCANGAN KONTRAK, SSUK, DAN SSKK (1 HALAMAN UTUH)
+  // DOKUMEN 1: BERITA ACARA PENETAPAN RANCANGAN KONTRAK, SSUK, DAN SSKK
   // =========================================================================
   const doc1Children = [
     ...buildKopSuratKpu(settings),
-    pText(`BERITA ACARA PENETAPAN RANCANGAN KONTRAK (${bentuk.toUpperCase()}), SSUK, DAN SSKK`, {
-      bold: true, size: 20, align: AlignmentType.CENTER, before: 20, after: 6
+    new Paragraph({
+      outlineLevel: 0,
+      alignment: AlignmentType.CENTER,
+      keepNext: true,
+      spacing: { before: 40, after: 20, line: 268 },
+      children: [new TextRun({ text: `BERITA ACARA PENETAPAN RANCANGAN KONTRAK (${bentuk.toUpperCase()}), SSUK, DAN SSKK`, bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
     }),
-    pText('DOKUMEN TAHAP 07 (FASE II: PERSIAPAN PENGADAAN OLEH PPK) — PASAL 11 & PASAL 25 PERPRES 46/2025 JO. PERLEM LKPP 2/2026 & 3/2026', {
-      size: 13.5, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 12
+    pText('PERSIAPAN PENGADAAN OLEH PPK — PERPRES 46/2025 JO. PERLEM LKPP 2/2026 & 3/2026', {
+      size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 25, keepNext: true
     }),
     pText(`Nomor: ${noRk}`, {
-      size: 16.5, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 18
+      size: 22, align: AlignmentType.CENTER, color: '334155', bold: true, before: 0, after: 90
     }),
     pText(`${hariTanggalRk.kalimatFormal}, bertempat di Kantor Komisi Pemilihan Umum Kabupaten Ngawi, Jalan Untung Suropati Nomor 48 Ngawi, Pejabat Pembuat Komitmen (PPK) Satuan Kerja KPU Kabupaten Ngawi melaksanakan penyusunan dan penetapan Rancangan Kontrak (${bentuk} — ${jenis}), Syarat-Syarat Umum Kontrak (SSUK), dan Syarat-Syarat Khusus Kontrak (SSKK) sebagai dokumen persiapan pengadaan yang mengikat untuk paket pekerjaan berikut:`, {
-      size: 15.5, before: 6, after: 14
+      size: 22, before: 20, after: 70
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_NONE, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('1. Nama Paket Pekerjaan', { bold: true, size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 67, type: WidthType.PERCENTAGE }, children: [pText(paket.nama_paket || '-', { bold: true, size: 15.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_NONE, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('2. Kode Paket & Kode RUP SiRUP', { bold: true, size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 67, type: WidthType.PERCENTAGE }, children: [pText(`${paket.kode_paket_internal || 'PBJ-2026-001'} | Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}`, { size: 15.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_NONE, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('3. Pagu DIPA & Nilai Batas HPS', { bold: true, size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 67, type: WidthType.PERCENTAGE }, children: [pText(`MAK ${paket.kode_akun_mak || '532111'} | Pagu: ${formatRupiah(paket.nilai_pagu)} | ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(hpsBasis)}`, { bold: true, color: '1E3A8A', size: 15.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_NONE, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('4. Bentuk & Jenis Perikatan', { bold: true, size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 67, type: WidthType.PERCENTAGE }, children: [pText(`${bentuk} — Kontrak ${jenis} (Metode: ${paket.metode_pemilihan || 'E-Purchasing'})`, { bold: true, size: 15.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_NONE, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('5. Identitas Calon Penyedia', { bold: true, size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 3, type: WidthType.PERCENTAGE }, children: [pText(':', { size: 15.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_NONE, width: { size: 67, type: WidthType.PERCENTAGE }, children: [pText('[DRAFT — AKAN DIISI SETELAH PEMILIHAN PENYEDIA PADA TAHAP 9 & TTD TAHAP 13]', { bold: true, color: 'B45309', size: 15, before: 1, after: 1 })] })
-          ]
-        })
+        makeKvRow('1. Nama Paket Pekerjaan', paket.nama_paket || '-', { bold: true }),
+        makeKvRow('2. Kode Paket & Kode RUP', `${paket.kode_paket_internal || 'PBJ-2026-001'} | Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}`),
+        makeKvRow('3. Pagu DIPA & Nilai HPS', `MAK ${paket.kode_akun_mak || '532111'} | Pagu: ${formatRupiah(paket.nilai_pagu)} | ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(hpsBasis)}`, { bold: true, color: '1E3A8A' }),
+        makeKvRow('4. Bentuk & Jenis Perikatan', `${bentuk} — Kontrak ${jenis} (Metode: ${paket.metode_pemilihan || 'E-Purchasing'})`, { bold: true }),
+        makeKvRow('5. Identitas Calon Penyedia', '[DRAFT — AKAN DIISI SETELAH PENETAPAN PENYEDIA & PENANDATANGANAN KONTRAK]', { bold: true, color: 'B45309' })
       ]
     }),
-    pText('A. LANDASAN YURIDIS PENETAPAN RANCANGAN KONTRAK OLEH PPK', { bold: true, size: 16.5, color: '1E3A8A', before: 16, after: 8 }),
-    pNumbered('1.', 'Pasal 11 ayat (1) huruf c dan Pasal 25 huruf c Peraturan Presiden Nomor 16 Tahun 2018 sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025 mewajibkan PPK menyusun dan menetapkan Rancangan Kontrak sebagai bagian dari Dokumen Persiapan Pengadaan (DPP) sebelum diserahkan kepada Pejabat Pengadaan / Pokja Pemilihan pada Tahap 8.', { size: 15, before: 2, after: 4 }),
-    pNumbered('2.', `Pemilihan Bentuk Perikatan "${bentuk}" dengan Jenis Kontrak "${jenis}" telah sesuai dengan ketentuan Pasal 27, Pasal 28, Pasal 29, dan Pasal 78 Perpres Nomor 46 Tahun 2025 jo. Peraturan LKPP Nomor 2 Tahun 2026 dan Peraturan LKPP Nomor 3 Tahun 2026.`, { size: 15, before: 2, after: 4 }),
-    pNumbered('3.', 'Pada tahap persiapan pengadaan ini (Tahap 7), identitas badan usaha penyedia, nomor rekening bank penyedia, serta nilai kontrak hasil negosiasi belum dicantumkan guna menjamin objektivitas pemilihan dan mencegah benturan kepentingan.', { size: 15, before: 2, after: 10 }),
+    pSecHead('A.', 'LANDASAN YURIDIS PENETAPAN RANCANGAN KONTRAK OLEH PPK'),
+    pNumbered('1.', 'Pasal 11 ayat (1) huruf c dan Pasal 25 huruf c Peraturan Presiden Nomor 16 Tahun 2018 sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025 mewajibkan PPK menyusun dan menetapkan Rancangan Kontrak sebagai bagian dari Dokumen Persiapan Pengadaan (DPP) sebelum diserahkan kepada Pejabat Pengadaan / Pokja Pemilihan.', { size: 22, before: 30, after: 55 }),
+    pNumbered('2.', `Pemilihan Bentuk Perikatan "${bentuk}" dengan Jenis Kontrak "${jenis}" telah sesuai dengan ketentuan Pasal 27, Pasal 28, Pasal 29, dan Pasal 78 Perpres Nomor 46 Tahun 2025 jo. Peraturan LKPP Nomor 2 Tahun 2026 dan Peraturan LKPP Nomor 3 Tahun 2026.`, { size: 22, before: 20, after: 55 }),
+    pNumbered('3.', 'Pada persiapan pengadaan ini, identitas badan usaha penyedia, nomor rekening bank penyedia, serta nilai kontrak hasil negosiasi belum dicantumkan guna menjamin objektivitas pemilihan dan mencegah benturan kepentingan.', { size: 22, before: 20, after: 70 }),
 
-    pText('B. KOMPONEN DOKUMEN RANCANGAN KONTRAK YANG DITETAPKAN DAN DISAHKAN PPK', { bold: true, size: 16.5, color: '1E3A8A', before: 12, after: 8 }),
+    pSecHead('B.', 'KOMPONEN DOKUMEN RANCANGAN KONTRAK YANG DITETAPKAN PPK'),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       rows: [
@@ -3414,65 +3411,65 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           tableHeader: true,
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 34, type: WidthType.PERCENTAGE }, children: [pText('Nama Dokumen Bagian Rancangan Kontrak', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 60, type: WidthType.PERCENTAGE }, children: [pText('Substansi Pokok & Status Pengesahan PPK', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 7, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 35, type: WidthType.PERCENTAGE }, children: [pText('Nama Dokumen Bagian Rancangan Kontrak', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 58, type: WidthType.PERCENTAGE }, children: [pText('Substansi Pokok & Status Pengesahan PPK', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('1', { align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Berita Acara Penetapan Rancangan Kontrak (Dokumen I)', { bold: true, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Lembar pengesahan penetapan Rancangan ${bentuk}, SSUK, dan SSKK oleh PPK Nomor: ${noRk}.`, { size: 14.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('1', { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('Berita Acara Penetapan Rancangan Kontrak (Dokumen I)', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Lembar pengesahan penetapan Rancangan ${bentuk}, SSUK, dan SSKK oleh PPK Nomor: ${noRk}.`, { size: 22, before: 10, after: 10 })] })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('2', { align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Rancangan Naskah ${bentuk} & Daftar Kuantitas (Dokumen II)`, { bold: true, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Format naskah perikatan Kontrak ${jenis} lengkap dengan Rancangan Daftar Kuantitas dan Spesifikasi Teknis (tanpa harga kontrak & tanpa nama rekanan).`, { size: 14.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('2', { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Rancangan Naskah ${bentuk} & Daftar Kuantitas (Dokumen II / Lampiran I)`, { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Format naskah perikatan Kontrak ${jenis} lengkap dengan Rancangan Daftar Kuantitas dan Spesifikasi Teknis (tanpa harga kontrak & tanpa nama rekanan).`, { size: 22, before: 10, after: 10 })] })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('3', { align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('BAB I. Syarat-Syarat Umum Kontrak / SSUK (Dokumen III)', { bold: true, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Memuat 67 (enam puluh tujuh) Klausul Lengkap SSUK (Bagian A s.d. Bagian E: Klausul 1 Definisi s.d. Klausul 67 Itikad Baik) dengan format 2 kolom berdampingan baku KPU Kabupaten Ngawi.', { size: 14.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('3', { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('BAB I. Syarat-Syarat Umum Kontrak / SSUK (Dokumen III / Lampiran II)', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('Memuat 67 (enam puluh tujuh) Klausul Lengkap SSUK (Bagian A s.d. Bagian E: Klausul 1 Definisi s.d. Klausul 67 Itikad Baik) dengan format 2 kolom baku KPU Kabupaten Ngawi.', { size: 22, before: 10, after: 10 })] })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('4', { align: AlignmentType.CENTER, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('BAB II. Syarat-Syarat Khusus Kontrak / SSKK (Dokumen IV)', { bold: true, size: 14.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Memuat 25 (dua puluh lima) Klausul Spesifik SSKK (Huruf A s.d. Huruf Y: Pengertian, Korespondensi, Wakil Sah, Jenis Kontrak, SLA ${slaHari} Hari, Serah Terima, Garansi, Pembayaran ${caraBayar}, Uang Muka ${umPersen}%, Denda 1‰ DPP, Pengepakan, Pengiriman, s.d. Penyesuaian Harga).`, { size: 14.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('4', { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('BAB II. Syarat-Syarat Khusus Kontrak / SSKK (Dokumen IV / Lampiran III)', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Memuat 25 (dua puluh lima) Klausul Spesifik SSKK (Huruf A s.d. Huruf Y: Pengertian, Korespondensi, Wakil Sah, SLA ${slaHari} Hari, Garansi, Pembayaran ${caraBayar}, Uang Muka ${umPersen}%, Denda 1‰ DPP, hingga Penyesuaian Harga).`, { size: 22, before: 10, after: 10 })] })
           ]
         })
       ]
     }),
-    pText('Demikian Berita Acara Penetapan Rancangan Kontrak, SSUK, dan SSKK ini ditetapkan secara sah oleh Pejabat Pembuat Komitmen (PPK) beserta ke-3 (tiga) dokumen lampiran yang menjadi satu kesatuan tak terpisahkan untuk diserahkan dalam Dokumen Persiapan Pengadaan (DPP) pada Tahap 8.', {
-      size: 15, before: 14, after: 18, keepNext: true
+    pText('Demikian Berita Acara Penetapan Rancangan Kontrak, SSUK, dan SSKK ini ditetapkan secara sah oleh Pejabat Pembuat Komitmen (PPK) beserta ke-3 (tiga) dokumen lampiran yang menjadi satu kesatuan tak terpisahkan untuk diserahkan sebagai bagian dari Dokumen Persiapan Pengadaan (DPP).', {
+      size: 22, before: 120, after: 100, keepNext: true, keepLines: true
     }),
     buildPpkSingleSignature('Ditetapkan di Ngawi')
   ];
 
   // =========================================================================
-  // DOKUMEN 2: RANCANGAN NASKAH PERIKATAN / SURAT PESANAN (DRAFT TANPA NAMA REKANAN & HARGA)
+  // DOKUMEN 2: RANCANGAN NASKAH PERIKATAN / SURAT PESANAN (DRAFT)
   // =========================================================================
   const itemRowsDraft = [
     new TableRow({
       tableHeader: true,
       cantSplit: true,
       children: [
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 44, type: WidthType.PERCENTAGE }, children: [pText('Uraian Barang/Jasa & Spesifikasi Teknis yang Dipesan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 8, type: WidthType.PERCENTAGE }, children: [pText('Vol', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText('Satuan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 16, type: WidthType.PERCENTAGE }, children: [pText('Harga Satuan Kontrak (Rp)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 16, type: WidthType.PERCENTAGE }, children: [pText('Total Harga Kontrak (Rp)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 14.5 })] })
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 42, type: WidthType.PERCENTAGE }, children: [pText('Uraian Barang/Jasa & Spesifikasi Teknis', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 8, type: WidthType.PERCENTAGE }, children: [pText('Vol', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText('Satuan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 17, type: WidthType.PERCENTAGE }, children: [pText('Harga Satuan Kontrak (Rp)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 17, type: WidthType.PERCENTAGE }, children: [pText('Total Harga Kontrak (Rp)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] })
       ]
     })
   ];
@@ -3482,15 +3479,20 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       new TableRow({
         cantSplit: true,
         children: [
-          new TableCell({ borders: BORDER_TABLE, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 14.5 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 44, type: WidthType.PERCENTAGE }, children: [
-            pText(it.uraian_item || '-', { bold: true, size: 14.5, after: 2 }),
-            pText(`Spesifikasi Teknis: ${it.spesifikasi_teknis || '-'}`, { size: 13.5, color: '475569' })
-          ] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 8, type: WidthType.PERCENTAGE }, children: [pText(String(it.volume || 1), { align: AlignmentType.CENTER, size: 14.5 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText(it.satuan || 'Unit', { align: AlignmentType.CENTER, size: 14.5 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 16, type: WidthType.PERCENTAGE }, children: [pText('[Diisi Pasca Negosiasi Tahap 9]', { italic: true, color: '64748B', align: AlignmentType.CENTER, size: 13.5 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 16, type: WidthType.PERCENTAGE }, children: [pText('[Diisi Pasca Negosiasi Tahap 9]', { italic: true, color: '64748B', align: AlignmentType.CENTER, size: 13.5 })] })
+          new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({
+            borders: BORDER_TABLE,
+            margins: CELL_PAD,
+            width: { size: 42, type: WidthType.PERCENTAGE },
+            children: [
+              pText(it.uraian_item || '-', { bold: true, size: 22, before: 10, after: 30 }),
+              pText(`Spesifikasi Teknis: ${it.spesifikasi_teknis || '-'}`, { size: 22, color: '334155', before: 0, after: 10 })
+            ]
+          }),
+          new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, width: { size: 8, type: WidthType.PERCENTAGE }, children: [pText(String(it.volume || 1), { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText(it.satuan || 'Unit', { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, width: { size: 17, type: WidthType.PERCENTAGE }, children: [pText('[Diisi Pasca Negosiasi]', { italic: true, color: '64748B', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, width: { size: 17, type: WidthType.PERCENTAGE }, children: [pText('[Diisi Pasca Negosiasi]', { italic: true, color: '64748B', align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] })
         ]
       })
     );
@@ -3500,94 +3502,100 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     new TableRow({
       cantSplit: true,
       children: [
-        new TableCell({ borders: BORDER_TABLE, columnSpan: 4, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText(`TOTAL NILAI KONTRAK (${jenis.toUpperCase()} — TERMASUK PPN ${paket.tarif_ppn ?? 11}% & ONGKOS KIRIM FRANCO SATKER)`, { bold: true, align: AlignmentType.RIGHT, size: 14.5 })] }),
-        new TableCell({ borders: BORDER_TABLE, columnSpan: 2, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, children: [pText('[DIISI NILAI KONTRAK FINAL PADA TAHAP 13]', { bold: true, color: 'B45309', align: AlignmentType.CENTER, size: 14 })] })
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, columnSpan: 4, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText(`TOTAL NILAI KONTRAK (${jenis.toUpperCase()} — TERMASUK PPN ${paket.tarif_ppn ?? 11}% & ONGKOS KIRIM FRANCO SATKER)`, { bold: true, align: AlignmentType.RIGHT, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, columnSpan: 2, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, children: [pText('[DIISI NILAI KONTRAK FINAL SAAT PENANDATANGANAN]', { bold: true, color: 'B45309', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
       ]
     })
   );
 
   const doc2Children = [
     ...buildKopSuratKpu(settings),
-    pText(`[ RANCANGAN / DRAFT NASKAH PERIKATAN — LAMPIRAN I DOKUMEN PERSIAPAN PENGADAAN TAHAP 07 ]`, {
-      bold: true, size: 14, align: AlignmentType.CENTER, color: 'B45309', before: 10, after: 6
+    pText('[ RANCANGAN / DRAFT NASKAH PERIKATAN — LAMPIRAN I DOKUMEN PERSIAPAN PENGADAAN ]', {
+      bold: true, size: 22, align: AlignmentType.CENTER, color: 'B45309', before: 20, after: 20, keepNext: true
     }),
-    pText(`RANCANGAN ${bentuk.toUpperCase()} (${(paket.metode_pemilihan || 'E-PURCHASING').toUpperCase()})`, {
-      bold: true, size: 20, align: AlignmentType.CENTER, before: 0, after: 4
+    new Paragraph({
+      outlineLevel: 0,
+      alignment: AlignmentType.CENTER,
+      keepNext: true,
+      spacing: { before: 10, after: 20, line: 268 },
+      children: [new TextRun({ text: `RANCANGAN ${bentuk.toUpperCase()} (${(paket.metode_pemilihan || 'E-PURCHASING').toUpperCase()})`, bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
     }),
     pText(`PAKET PEKERJAAN: ${(paket.nama_paket || '-').toUpperCase()}`, {
-      bold: true, size: 15.5, align: AlignmentType.CENTER, color: '1E3A8A', before: 0, after: 4
+      bold: true, size: 22, align: AlignmentType.CENTER, color: '1E3A8A', before: 0, after: 15, keepNext: true
     }),
-    pText(`Nomor Rancangan: ${noRk}  |  Nomor Kontrak Final: [Diisi pada Tahap 13]`, {
-      size: 15, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 18
+    pText(`Nomor Rancangan: ${noRk}  |  Nomor Kontrak Final: [Diisi saat Penandatanganan Kontrak]`, {
+      size: 22, align: AlignmentType.CENTER, color: '334155', bold: true, before: 0, after: 80
     }),
-    pText(`Pada hari ini [Diisi Hari & Tanggal Penandatanganan Kontrak pada Tahap 13], bertempat di Kantor Komisi Pemilihan Umum Kabupaten Ngawi, kami yang bertanda tangan di bawah ini:`, {
-      size: 15, before: 4, after: 10
+    pText('Pada hari ini [Diisi Hari & Tanggal Penandatanganan Kontrak], bertempat di Kantor Komisi Pemilihan Umum Kabupaten Ngawi, kami yang bertanda tangan di bawah ini:', {
+      size: 22, before: 20, after: 60
     }),
+    // Para Pihak dalam format resmi vertikal bersih (tabel layout tanpa garis)
+    pText('I. PIHAK KESATU (PEJABAT PEMBUAT KOMITMEN)', { bold: true, size: 22, color: '1E3A8A', before: 40, after: 25, keepNext: true }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 50, type: WidthType.PERCENTAGE }, children: [
-              pText('I. PIHAK KESATU (PEJABAT PEMBUAT KOMITMEN)', { bold: true, size: 14.5, color: '1E3A8A', before: 2, after: 4 }),
-              pText(`Nama Pejabat : ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'}`, { bold: true, size: 14.5, before: 1, after: 1 }),
-              pText(`NIP : ${ppk.nip || '19840101 200912 1 001'}`, { size: 14, before: 1, after: 1 }),
-              pText(`Jabatan : Pejabat Pembuat Komitmen (PPK) KPU Kabupaten Ngawi`, { size: 14, before: 1, after: 1 }),
-              pText(`Alamat Satker : Jl. Untung Suropati No. 48 Ngawi`, { size: 14, before: 1, after: 1 }),
-              pText('Bertindak untuk dan atas nama Negara Republik Indonesia c.q. Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi, selanjutnya disebut PIHAK KESATU (PPK).', { italic: true, size: 13.5, color: '334155', before: 4, after: 2 })
-            ] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'FFFBEB', type: ShadingType.CLEAR }, width: { size: 50, type: WidthType.PERCENTAGE }, children: [
-              pText('II. PIHAK KEDUA (PENYEDIA BARANG/JASA)', { bold: true, size: 14.5, color: 'B45309', before: 2, after: 4 }),
-              pText('Nama Perusahaan : [DRAFT — Diisi Pasca Pemilihan Tahap 9]', { bold: true, size: 14.5, color: '92400E', before: 1, after: 1 }),
-              pText('Nama Wakil Sah : [DRAFT — Diisi Nama Direktur / Kuasa Sah]', { size: 14, before: 1, after: 1 }),
-              pText('Jabatan & Akta/NIB : [DRAFT — Diisi Jabatan & NIB Penyedia]', { size: 14, before: 1, after: 1 }),
-              pText('NPWP & Rekening : [DRAFT — Diisi NPWP & No. Rekening Bank]', { size: 14, before: 1, after: 1 }),
-              pText('Bertindak untuk dan atas nama badan usaha Penyedia Pelaksana Pekerjaan tersebut di atas, selanjutnya disebut PIHAK KEDUA (PENYEDIA).', { italic: true, size: 13.5, color: '334155', before: 4, after: 2 })
-            ] })
-          ]
-        })
+        makeKvRow('Nama Pejabat', ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN', { bold: true }),
+        makeKvRow('NIP', ppk.nip || '19840101 200912 1 001'),
+        makeKvRow('Jabatan', `Pejabat Pembuat Komitmen (PPK) ${settings.nama_satker || 'KPU Kabupaten Ngawi'}`),
+        makeKvRow('Alamat Satker', settings.alamat_satker || 'Jl. Untung Suropati No. 48 Ngawi')
       ]
     }),
-    pText('Dengan ini PIHAK KESATU dan PIHAK KEDUA sepakat untuk mengikatkan diri dalam Perikatan Pengadaan Barang/Jasa Pemerintah dengan ketentuan pokok dan rincian daftar kuantitas sebagai berikut:', {
-      size: 15, before: 12, after: 10
+    pText('Bertindak untuk dan atas nama Negara Republik Indonesia c.q. Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi, selanjutnya disebut PIHAK KESATU (PPK).', { italic: true, size: 22, color: '334155', before: 25, after: 60 }),
+
+    pText('II. PIHAK KEDUA (PENYEDIA BARANG/JASA)', { bold: true, size: 22, color: 'B45309', before: 30, after: 25, keepNext: true }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
+      rows: [
+        makeKvRow('Nama Perusahaan', '[DRAFT — Diisi setelah Penetapan Penyedia Terpilih]', { bold: true, color: '92400E' }),
+        makeKvRow('Nama Wakil Sah', '[DRAFT — Diisi Nama Direktur / Kuasa Sah]', { color: '92400E' }),
+        makeKvRow('Jabatan & Akta/NIB', '[DRAFT — Diisi Jabatan & NIB Penyedia]', { color: '92400E' }),
+        makeKvRow('NPWP & Rekening Bank', '[DRAFT — Diisi NPWP & Nomor Rekening Bank]', { color: '92400E' })
+      ]
     }),
-    pText('A. DAFTAR KUANTITAS DAN SPESIFIKASI TEKNIS BARANG/JASA YANG DIPESAN', { bold: true, size: 16, color: '1E3A8A', before: 6, after: 8 }),
+    pText('Bertindak untuk dan atas nama badan usaha Penyedia Pelaksana Pekerjaan tersebut di atas, selanjutnya disebut PIHAK KEDUA (PENYEDIA).', { italic: true, size: 22, color: '334155', before: 25, after: 70 }),
+
+    pText('Dengan ini PIHAK KESATU dan PIHAK KEDUA sepakat untuk mengikatkan diri dalam Perikatan Pengadaan Barang/Jasa Pemerintah dengan ketentuan pokok dan rincian daftar kuantitas sebagai berikut:', {
+      size: 22, before: 30, after: 60
+    }),
+    pSecHead('A.', 'DAFTAR KUANTITAS DAN SPESIFIKASI TEKNIS BARANG/JASA YANG DIPESAN'),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       rows: itemRowsDraft
     }),
-    pText('B. KETENTUAN POKOK PERIKATAN DALAM RANCANGAN KONTRAK INI', { bold: true, size: 16, color: '1E3A8A', before: 16, after: 8 }),
-    pNumbered('1.', `Jenis dan Sifat Perikatan: Perikatan ini menggunakan Bentuk "${bentuk}" dengan Jenis Kontrak "${jenis}" sesuai Pasal 27 dan Pasal 28 Perpres Nomor 46 Tahun 2025, di mana seluruh risiko biaya pengiriman, asuransi ekspedisi, instalasi, uji fungsi, dan pajak ditanggung sepenuhnya oleh PIHAK KEDUA.`, { size: 14.5, before: 2, after: 4 }),
-    pNumbered('2.', `Jangka Waktu Pelaksanaan (SLA) & Tempat Penyerahan: PIHAK KEDUA wajib menyerahkan seluruh barang dalam keadaan 100% baru, orisinil, dan berfungsi baik selambat-lambatnya dalam waktu ${slaHari} (${slaTerbilang}) Hari Kalender sejak diterbitkannya ${bentuk}, diserahkan Franco ${lokasiStr}.`, { size: 14.5, before: 2, after: 4 }),
-    pNumbered('3.', `Cara Pembayaran & Kebijakan Uang Muka: Pembayaran dilakukan secara ${caraBayar}. Kebijakan Uang Muka ditetapkan sebesar ${umPersen}% (${umPersen === 0 ? 'Tanpa Uang Muka' : `Estimasi ${formatRupiah(umNominal)} dengan Jaminan Uang Muka 100%`}).`, { size: 14.5, before: 2, after: 4 }),
-    pNumbered('4.', `Sanksi Denda Keterlambatan: Apabila PIHAK KEDUA terlambat menyerahkan pekerjaan melampaui batas waktu SLA, dikenakan denda keterlambatan sebesar 1‰ (satu permil) per hari kalender keterlambatan dari nilai DPP sebelum PPN sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025.`, { size: 14.5, before: 2, after: 4 }),
-    pNumbered('5.', 'Keterikatan pada SSUK dan SSKK: Seluruh ketentuan detail mengenai hak, kewajiban, garansi purna jual, keadaan kahar, pemutusan kontrak, dan penyelesaian sengketa tunduk sepenuhnya pada Dokumen Syarat-Syarat Umum Kontrak (SSUK) dan Syarat-Syarat Khusus Kontrak (SSKK) yang menjadi bagian tak terpisahkan dari naskah perikatan ini.', { size: 14.5, before: 2, after: 14, keepNext: true }),
+    pSecHead('B.', 'KETENTUAN POKOK PERIKATAN DALAM RANCANGAN KONTRAK INI'),
+    pNumbered('1.', `Jenis dan Sifat Perikatan: Perikatan ini menggunakan Bentuk "${bentuk}" dengan Jenis Kontrak "${jenis}" sesuai Pasal 27 dan Pasal 28 Perpres Nomor 46 Tahun 2025, di mana seluruh risiko biaya pengiriman, asuransi ekspedisi, instalasi, uji fungsi, dan pajak ditanggung sepenuhnya oleh PIHAK KEDUA.`, { size: 22, before: 30, after: 50 }),
+    pNumbered('2.', `Jangka Waktu Pelaksanaan (SLA) & Tempat Penyerahan: PIHAK KEDUA wajib menyerahkan seluruh barang dalam keadaan 100% baru, orisinil, dan berfungsi baik selambat-lambatnya dalam waktu ${slaHari} (${slaTerbilang}) Hari Kalender sejak diterbitkannya ${bentuk}, diserahkan Franco ${lokasiStr}.`, { size: 22, before: 20, after: 50 }),
+    pNumbered('3.', `Cara Pembayaran & Kebijakan Uang Muka: Pembayaran dilakukan secara ${caraBayar}. Kebijakan Uang Muka ditetapkan sebesar ${umPersen}% (${umPersen === 0 ? 'Tanpa Uang Muka' : `Estimasi ${formatRupiah(umNominal)} dengan Jaminan Uang Muka 100%`}).`, { size: 22, before: 20, after: 50 }),
+    pNumbered('4.', 'Sanksi Denda Keterlambatan: Apabila PIHAK KEDUA terlambat menyerahkan pekerjaan melampaui batas waktu SLA, dikenakan denda keterlambatan sebesar 1‰ (satu permil) per hari kalender keterlambatan dari nilai DPP sebelum PPN sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025.', { size: 22, before: 20, after: 50 }),
+    pNumbered('5.', 'Keterikatan pada SSUK dan SSKK: Seluruh ketentuan detail mengenai hak, kewajiban, garansi purna jual, keadaan kahar, pemutusan kontrak, dan penyelesaian sengketa tunduk sepenuhnya pada Dokumen Syarat-Syarat Umum Kontrak (SSUK) dan Syarat-Syarat Khusus Kontrak (SSKK) yang menjadi bagian tak terpisahkan dari naskah perikatan ini.', { size: 22, before: 20, after: 110, keepNext: true, keepLines: true }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
         new TableRow({
           cantSplit: true,
           children: [
             new TableCell({
               borders: BORDER_NONE,
-              width: { size: 50, type: WidthType.PERCENTAGE },
+              width: { size: 48, type: WidthType.PERCENTAGE },
               children: [
-                pText('PIHAK KEDUA (PENYEDIA)', { bold: true, align: AlignmentType.CENTER, size: 15.5, before: 0, after: 2, keepNext: true }),
-                pText('[Nama Perusahaan Penyedia Terpilih]', { align: AlignmentType.CENTER, size: 15, color: 'B45309', before: 0, after: 200, keepNext: true }),
-                pText('( [DRAFT — DITANDATANGANI PADA TAHAP 13] )', { bold: true, align: AlignmentType.CENTER, size: 14.5, color: 'B45309', before: 0, after: 2, keepNext: true }),
-                pText('Jabatan: Direktur / Wakil Sah Penyedia', { align: AlignmentType.CENTER, size: 14.5, color: '64748B', before: 0, after: 0 })
+                pText('PIHAK KEDUA (PENYEDIA)', { bold: true, align: AlignmentType.CENTER, size: 22, before: 20, after: 10, keepNext: true }),
+                pText('[Nama Perusahaan Penyedia Terpilih]', { align: AlignmentType.CENTER, size: 22, color: 'B45309', before: 0, after: 560, keepNext: true }),
+                pText('( [DRAFT — PENYEDIA TERPILIH] )', { bold: true, align: AlignmentType.CENTER, size: 22, color: 'B45309', before: 0, after: 10, keepNext: true }),
+                pText('Direktur / Wakil Sah Penyedia', { align: AlignmentType.CENTER, size: 22, color: '475569', before: 0, after: 0 })
               ]
             }),
             new TableCell({
               borders: BORDER_NONE,
-              width: { size: 50, type: WidthType.PERCENTAGE },
+              width: { size: 52, type: WidthType.PERCENTAGE },
               children: [
-                pText(`Ditetapkan Rancangannya di Ngawi, ${tglRkStr}`, { align: AlignmentType.CENTER, size: 15.5, before: 0, after: 2, keepNext: true }),
-                pText('PIHAK KESATU — PEJABAT PEMBUAT KOMITMEN (PPK)', { bold: true, align: AlignmentType.CENTER, size: 15.5, before: 0, after: 2, keepNext: true }),
-                pText('KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 15.5, before: 0, after: 180, keepNext: true }),
-                pText(`( ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} )`, { bold: true, align: AlignmentType.CENTER, size: 15.5, before: 0, after: 2, keepNext: true }),
-                pText(`NIP. ${ppk.nip || '19840101 200912 1 001'}`, { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 0 })
+                pText(`Ditetapkan Rancangannya di Ngawi, ${tglRkStr}`, { align: AlignmentType.CENTER, size: 22, before: 20, after: 10, keepNext: true }),
+                pText('PIHAK KESATU — PPK', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 10, keepNext: true }),
+                pText((settings.nama_satker || 'KPU KABUPATEN NGAWI').toUpperCase(), { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 480, keepNext: true }),
+                pText(`( ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} )`, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 10, keepNext: true }),
+                pText(`NIP. ${ppk.nip || '19840101 200912 1 001'}`, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
               ]
             })
           ]
@@ -3597,16 +3605,97 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
   ];
 
   // =========================================================================
-  // DOKUMEN 3: BAB I. SYARAT-SYARAT UMUM KONTRAK (SSUK) — 67 KLAUSUL LENGKAP (FORMAT 2 KOLOM BAKU KPU NGAWI)
+  // DOKUMEN 3: BAB I. SYARAT-SYARAT UMUM KONTRAK (SSUK) — 67 KLAUSUL BAKU
+  // Format 2 Kolom Elegan Tanpa Garis Kotak Luar (Hanya Garis Pemisah Tipis)
   // =========================================================================
   const BORDER_SSUK_ROW = {
-    top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-    bottom: { style: BorderStyle.SINGLE, size: 2, color: 'E2E8F0' },
-    left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-    right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+    top: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+    bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+    left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+    right: { style: BorderStyle.NONE, size: 0, color: 'auto' }
   };
 
-  const ssukTableRows = [];
+  const BORDER_SSUK_SECTION = {
+    top: { style: BorderStyle.SINGLE, size: 6, color: '93C5FD' },
+    bottom: { style: BorderStyle.SINGLE, size: 6, color: '93C5FD' },
+    left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+    right: { style: BorderStyle.NONE, size: 0, color: 'auto' }
+  };
+
+  // Helper format isi baris SSUK/SSKK (deteksi sub-poin a./b./1./2. agar hanging indent lurus!)
+  const renderClauseLines = (subNo, rawText, isLastItem) => {
+    const out = [];
+    const lines = String(rawText || '').split('\n');
+    lines.forEach((rawLine, lineIdx) => {
+      const lineStr = rawLine.trim();
+      const isLast = isLastItem && lineIdx === lines.length - 1;
+      if (!lineStr) return;
+
+      if (lineIdx === 0 && subNo) {
+        out.push(
+          pNumbered(subNo, lineStr, {
+            level: 1,
+            hanging: 480,
+            left: 480,
+            size: 22,
+            before: 25,
+            after: isLast ? 55 : 25
+          })
+        );
+      } else {
+        const subMatch = lineStr.match(/^([a-z]\.|[0-9]+\.|[0-9]+\))\s+(.+)$/);
+        if (subMatch) {
+          const baseIndent = subNo ? 840 : 420;
+          out.push(
+            pNumbered(subMatch[1], subMatch[2], {
+              level: 1,
+              hanging: 360,
+              left: baseIndent,
+              size: 22,
+              before: 18,
+              after: isLast ? 55 : 20
+            })
+          );
+        } else {
+          out.push(
+            pText(lineStr, {
+              size: 22,
+              bold: lineStr.includes('[DRAFT'),
+              color: lineStr.includes('[DRAFT') ? 'B45309' : '0F172A',
+              indent: subNo ? { left: 480 } : undefined,
+              before: 20,
+              after: isLast ? 55 : 25
+            })
+          );
+        }
+      }
+    });
+    return out;
+  };
+
+  const ssukTableRows = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        new TableCell({
+          borders: BORDER_NONE,
+          margins: CELL_PAD,
+          shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
+          width: { size: 28, type: WidthType.PERCENTAGE },
+          children: [pText('PASAL / POKOK PENGATURAN', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
+        }),
+        new TableCell({
+          borders: BORDER_NONE,
+          margins: CELL_PAD,
+          shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
+          width: { size: 72, type: WidthType.PERCENTAGE },
+          children: [pText('URAIAN KETENTUAN SYARAT-SYARAT UMUM KONTRAK (SSUK)', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
+        })
+      ]
+    })
+  ];
+
   SSUK_67_ROWS.forEach((row) => {
     if (row.section) {
       ssukTableRows.push(
@@ -3614,17 +3703,18 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           cantSplit: true,
           children: [
             new TableCell({
-              borders: BORDER_NONE,
+              borders: BORDER_SSUK_SECTION,
+              margins: { top: 90, bottom: 90, left: 100, right: 100 },
               columnSpan: 2,
               shading: { fill: 'EFF6FF', type: ShadingType.CLEAR },
               children: [
-                pText(row.section, {
-                  bold: true,
-                  size: 16,
-                  color: '1E3A8A',
-                  before: 10,
-                  after: 6,
-                  keepNext: true
+                new Paragraph({
+                  outlineLevel: 1,
+                  alignment: AlignmentType.JUSTIFY,
+                  keepNext: true,
+                  keepLines: true,
+                  spacing: { before: 20, after: 20, line: 268 },
+                  children: [new TextRun({ text: row.section, bold: true, size: 23, font: 'Cambria', color: '1E3A8A' })]
                 })
               ]
             })
@@ -3640,15 +3730,17 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           cantSplit: true,
           children: [
             new TableCell({
-              borders: BORDER_NONE,
+              borders: BORDER_SSUK_ROW,
+              margins: { top: 75, bottom: 55, left: 80, right: 80 },
               columnSpan: 2,
+              shading: { fill: 'F8FAFC', type: ShadingType.CLEAR },
               children: [
                 pText(row.subsection, {
                   bold: true,
-                  size: 15,
-                  color: '2E5496',
-                  before: 8,
-                  after: 4,
+                  size: 22,
+                  color: '1E40AF',
+                  before: 10,
+                  after: 10,
                   keepNext: true
                 })
               ]
@@ -3661,31 +3753,8 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
 
     const rightCellChildren = [];
     (row.items || []).forEach(([subNo, subText], idx) => {
-      const lines = String(subText || '').split('\n');
-      lines.forEach((lineStr, lineIdx) => {
-        const isLast = idx === row.items.length - 1 && lineIdx === lines.length - 1;
-        if (lineIdx === 0 && subNo) {
-          rightCellChildren.push(
-            pNumbered(subNo, lineStr, {
-              level: 1,
-              hanging: 420,
-              left: 420,
-              size: 14,
-              before: 2,
-              after: isLast ? 6 : 2
-            })
-          );
-        } else {
-          rightCellChildren.push(
-            pText(lineStr, {
-              size: 14,
-              indent: subNo ? { left: 420 } : undefined,
-              before: 1,
-              after: isLast ? 6 : 2
-            })
-          );
-        }
-      });
+      const isLast = idx === row.items.length - 1;
+      rightCellChildren.push(...renderClauseLines(subNo, subText, isLast));
     });
 
     ssukTableRows.push(
@@ -3694,18 +3763,21 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
         children: [
           new TableCell({
             borders: BORDER_SSUK_ROW,
+            margins: CELL_PAD_CLAUSE_L,
             width: { size: 28, type: WidthType.PERCENTAGE },
             children: [
               new Paragraph({
-                spacing: { before: 40, after: 40, line: 250 },
-                indent: { left: 320, hanging: 320 },
+                alignment: AlignmentType.JUSTIFY,
+                spacing: { before: 25, after: 45, line: 260 },
+                indent: { left: 400, hanging: 400 },
+                tabStops: [{ type: TabStopType.LEFT, position: 400 }],
                 children: [
                   new TextRun({
                     text: `${row.no}\t${row.title}`,
                     bold: true,
-                    size: 14.5,
+                    size: 22,
                     font: 'Cambria',
-                    color: '2E5496'
+                    color: '1E3A8A'
                   })
                 ]
               })
@@ -3713,8 +3785,9 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           }),
           new TableCell({
             borders: BORDER_SSUK_ROW,
+            margins: CELL_PAD_CLAUSE_R,
             width: { size: 72, type: WidthType.PERCENTAGE },
-            children: rightCellChildren.length ? rightCellChildren : [pText('-', { size: 14 })]
+            children: rightCellChildren.length ? rightCellChildren : [pText('-', { size: 22 })]
           })
         ]
       })
@@ -3723,27 +3796,32 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
 
   const doc3Children = [
     ...buildKopSuratKpu(settings),
-    pText('BAB I. SYARAT-SYARAT UMUM KONTRAK (SSUK)', {
-      bold: true, size: 20, align: AlignmentType.CENTER, before: 16, after: 6
+    new Paragraph({
+      outlineLevel: 0,
+      alignment: AlignmentType.CENTER,
+      keepNext: true,
+      spacing: { before: 40, after: 20, line: 268 },
+      children: [new TextRun({ text: 'BAB I. SYARAT-SYARAT UMUM KONTRAK (SSUK)', bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
     }),
-    pText(`STANDAR KETENTUAN UMUM PERIKATAN PENGADAAN BARANG/JASA KPU KABUPATEN NGAWI (67 KLAUSUL BAKU)`, {
-      size: 13.5, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 6
+    pText('STANDAR KETENTUAN UMUM PERIKATAN PENGADAAN BARANG/JASA KPU KABUPATEN NGAWI (67 KLAUSUL BAKU)', {
+      size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 20, keepNext: true
     }),
     pText(`Lampiran II Berita Acara Penetapan Rancangan Kontrak Nomor: ${noRk}  |  Paket: ${paket.nama_paket || '-'}`, {
-      size: 14.5, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 14
+      size: 22, align: AlignmentType.CENTER, color: '334155', bold: true, before: 0, after: 80
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: ssukTableRows
     }),
     pText('Demikian Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK) yang terdiri atas 67 (enam puluh tujuh) Klausul ini ditetapkan oleh Pejabat Pembuat Komitmen (PPK) sebagai satu kesatuan yang tidak terpisahkan dari Rancangan Kontrak dan Syarat-Syarat Khusus Kontrak (SSKK).', {
-      size: 14.5, before: 14, after: 18, keepNext: true
+      size: 22, before: 120, after: 100, keepNext: true, keepLines: true
     }),
     buildPpkSingleSignature('Disahkan sebagai Dokumen SSUK di Ngawi')
   ];
 
   // =========================================================================
-  // DOKUMEN 4: BAB II. SYARAT-SYARAT KHUSUS KONTRAK (SSKK) — 25 KLAUSUL (HURUF A S.D. HURUF Y, FORMAT 2 KOLOM)
+  // DOKUMEN 4: BAB II. SYARAT-SYARAT KHUSUS KONTRAK (SSKK) — 25 KLAUSUL (A–Y)
   // =========================================================================
   const sskk25RowsData = buildSskk25Rows(ctx, {
     isDraftStage7: true,
@@ -3752,111 +3830,157 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     formatTanggalIndo
   });
 
-  const sskkTableRows = sskk25RowsData.map(([klausulLabel, isiKetentuan]) => {
-    const lines = String(isiKetentuan || '').split('\n');
-    const rightParas = lines.map((ln, idx) => pText(ln, {
-      size: 14,
-      bold: ln.includes('[DRAFT'),
-      color: ln.includes('[DRAFT') ? 'B45309' : '0F172A',
-      before: 2,
-      after: idx === lines.length - 1 ? 6 : 2
-    }));
-
-    return new TableRow({
+  const sskkTableRows = [
+    new TableRow({
+      tableHeader: true,
       cantSplit: true,
       children: [
         new TableCell({
-          borders: BORDER_SSUK_ROW,
-          width: { size: 28, type: WidthType.PERCENTAGE },
-          children: [
-            new Paragraph({
-              spacing: { before: 40, after: 40, line: 250 },
-              indent: { left: 320, hanging: 320 },
-              children: [
-                new TextRun({
-                  text: klausulLabel,
-                  bold: true,
-                  size: 14.5,
-                  font: 'Cambria',
-                  color: '2E5496'
-                })
-              ]
-            })
-          ]
+          borders: BORDER_NONE,
+          margins: CELL_PAD,
+          shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
+          width: { size: 30, type: WidthType.PERCENTAGE },
+          children: [pText('KLAUSUL SSKK (HURUF A–Y)', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
         }),
         new TableCell({
-          borders: BORDER_SSUK_ROW,
-          width: { size: 72, type: WidthType.PERCENTAGE },
-          children: rightParas
+          borders: BORDER_NONE,
+          margins: CELL_PAD,
+          shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
+          width: { size: 70, type: WidthType.PERCENTAGE },
+          children: [pText('PENGATURAN KHUSUS YANG MENGIKAT PAKET PENGADAAN', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
         })
       ]
-    });
+    })
+  ];
+
+  sskk25RowsData.forEach(([klausulLabel, isiKetentuan]) => {
+    const labelStr = String(klausulLabel || '').trim();
+    const labelMatch = labelStr.match(/^([A-Z]\.)\s+(.+)$/);
+    const leftText = labelMatch ? `${labelMatch[1]}\t${labelMatch[2]}` : labelStr;
+    const rightParas = renderClauseLines('', isiKetentuan, true);
+
+    sskkTableRows.push(
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({
+            borders: BORDER_SSUK_ROW,
+            margins: CELL_PAD_CLAUSE_L,
+            width: { size: 30, type: WidthType.PERCENTAGE },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFY,
+                spacing: { before: 25, after: 45, line: 260 },
+                indent: { left: 380, hanging: 380 },
+                tabStops: [{ type: TabStopType.LEFT, position: 380 }],
+                children: [
+                  new TextRun({
+                    text: leftText,
+                    bold: true,
+                    size: 22,
+                    font: 'Cambria',
+                    color: '1E3A8A'
+                  })
+                ]
+              })
+            ]
+          }),
+          new TableCell({
+            borders: BORDER_SSUK_ROW,
+            margins: CELL_PAD_CLAUSE_R,
+            width: { size: 70, type: WidthType.PERCENTAGE },
+            children: rightParas.length ? rightParas : [pText('-', { size: 22 })]
+          })
+        ]
+      })
+    );
   });
 
   const doc4Children = [
     ...buildKopSuratKpu(settings),
-    pText('BAB II. SYARAT-SYARAT KHUSUS KONTRAK (SSKK)', {
-      bold: true, size: 20, align: AlignmentType.CENTER, before: 16, after: 6
+    new Paragraph({
+      outlineLevel: 0,
+      alignment: AlignmentType.CENTER,
+      keepNext: true,
+      spacing: { before: 40, after: 20, line: 268 },
+      children: [new TextRun({ text: 'BAB II. SYARAT-SYARAT KHUSUS KONTRAK (SSKK)', bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
     }),
     pText('KETENTUAN SPESIFIK PENGIKAT SSUK (KLAUSUL HURUF A S.D. HURUF Y — FORMAT BAKU KPU KABUPATEN NGAWI)', {
-      size: 13.5, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 6
+      size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 20, keepNext: true
     }),
     pText(`Lampiran III Berita Acara Penetapan Rancangan Kontrak Nomor: ${noRk}  |  Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}`, {
-      size: 14.5, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 12
+      size: 22, align: AlignmentType.CENTER, color: '334155', bold: true, before: 0, after: 65
     }),
     pText(`Syarat-Syarat Khusus Kontrak (SSKK) ini merupakan bagian mutlak yang melengkapi, menjelaskan, dan/atau mengubah ketentuan pada pasal-pasal dalam BAB I. Syarat-Syarat Umum Kontrak (SSUK) untuk pelaksanaan Paket Pekerjaan "${paket.nama_paket || '-'}". Apabila terdapat perbedaan pengaturan antara SSUK dan SSKK ini, maka ketentuan dalam SSKK ini yang berlaku dan mengikat para pihak:`, {
-      size: 14, before: 2, after: 10
+      size: 22, before: 15, after: 75
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: sskkTableRows
     }),
     pText('Demikian Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK) (Klausul Huruf A s.d. Huruf Y) ini ditetapkan oleh Pejabat Pembuat Komitmen (PPK) Satuan Kerja KPU Kabupaten Ngawi untuk mengikat pelaksanaan kontrak dan dilampirkan dalam Dokumen Persiapan Pengadaan (DPP).', {
-      size: 14.5, before: 14, after: 18, keepNext: true
+      size: 22, before: 120, after: 100, keepNext: true, keepLines: true
     }),
     buildPpkSingleSignature('Ditetapkan sebagai Dokumen SSKK di Ngawi')
   ];
 
   const pageProps = {
     size: { width: 11906, height: 16838 },
-    margin: { top: 820, right: 860, bottom: 820, left: 860 }
+    margin: { top: 1080, right: 1050, bottom: 1000, left: 1180 }
   };
 
   return [
     {
       properties: {
         ...(isFirstStageInDoc ? {} : { type: SectionType.NEXT_PAGE }),
-        page: pageProps
+        page: pageProps,
+        titlePage: true
       },
-      headers: { default: makeHeader('Dokumen I Tahap 07: BA Penetapan Rancangan Kontrak, SSUK & SSKK') },
-      footers: { default: makeFooter('Dokumen I — BA Penetapan Rancangan Kontrak') },
+      headers: { default: makeHeader('Berita Acara Penetapan Rancangan Kontrak') },
+      footers: {
+        default: makeFooter('Dok. I — BA Penetapan Rancangan Kontrak'),
+        first: makeFooter('Dok. I — BA Penetapan Rancangan Kontrak')
+      },
       children: doc1Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
-        page: pageProps
+        page: pageProps,
+        titlePage: true
       },
-      headers: { default: makeHeader(`Dokumen II Tahap 07: Rancangan ${bentuk} (Draft Perikatan)`) },
-      footers: { default: makeFooter(`Dokumen II — Rancangan ${bentuk}`) },
+      headers: { default: makeHeader(`Rancangan ${bentuk} (Draft)`) },
+      footers: {
+        default: makeFooter(`Dok. II — Rancangan ${bentuk}`),
+        first: makeFooter(`Dok. II — Rancangan ${bentuk}`)
+      },
       children: doc2Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
-        page: pageProps
+        page: pageProps,
+        titlePage: true
       },
-      headers: { default: makeHeader('Dokumen III Tahap 07: Syarat-Syarat Umum Kontrak (SSUK)') },
-      footers: { default: makeFooter('Dokumen III — Syarat-Syarat Umum Kontrak (SSUK)') },
+      headers: { default: makeHeader('BAB I. Syarat-Syarat Umum Kontrak (SSUK)') },
+      footers: {
+        default: makeFooter('Dok. III — BAB I SSUK'),
+        first: makeFooter('Dok. III — BAB I SSUK')
+      },
       children: doc3Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
-        page: pageProps
+        page: pageProps,
+        titlePage: true
       },
-      headers: { default: makeHeader('Dokumen IV Tahap 07: Syarat-Syarat Khusus Kontrak (SSKK)') },
-      footers: { default: makeFooter('Dokumen IV — Syarat-Syarat Khusus Kontrak (SSKK)') },
+      headers: { default: makeHeader('BAB II. Syarat-Syarat Khusus Kontrak (SSKK)') },
+      footers: {
+        default: makeFooter('Dok. IV — BAB II SSKK'),
+        first: makeFooter('Dok. IV — BAB II SSKK')
+      },
       children: doc4Children
     }
   ];
@@ -3870,7 +3994,7 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const tglDppStr = formatTanggalIndo(tglDppRaw);
   const hariTanggalDpp = formatHariTanggalBeritaAcara(tglDppRaw);
   const tempatReviu = paket.tempat_reviu_dpp || 'Kantor Komisi Pemilihan Umum Kabupaten Ngawi, Jalan Untung Suropati Nomor 48 Ngawi';
-  const kesimpulanReviu = paket.kesimpulan_reviu_dpp || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Tahap 9)';
+  const kesimpulanReviu = (paket.kesimpulan_reviu_dpp || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Penyedia)').replace(/\s*Tahap\s*\d+/gi, '');
 
   const pelaksana = paket.pelaksana_pemilihan || 'Pejabat Pengadaan';
   const metode = paket.metode_pemilihan || 'E-Purchasing';
@@ -3909,7 +4033,9 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const kpaNama = (kpa && kpa.nama_lengkap) || 'BUDI RAHAYU';
 
   let ppNama = (pejabatPengadaan && pejabatPengadaan.nama_lengkap) || 'INDRAYU FATIKA MAHARDIKA';
-  let ppNip = (pejabatPengadaan && pejabatPengadaan.nip) || '19950817 202012 2 003';
+  let ppNip = (pejabatPengadaan && pejabatPengadaan.nip && pejabatPengadaan.nip !== '-')
+    ? pejabatPengadaan.nip
+    : 'SK KPA KPU Kabupaten Ngawi';
   let ppJabatan = 'Pejabat Pengadaan Barang/Jasa';
   let ppPeranTitle = 'PIHAK KEDUA (YANG MENERIMA & MEREVIU DPP)';
   let ppTtdLabel = 'PEJABAT PENGADAAN BARANG/JASA';
@@ -3928,15 +4054,105 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     ppTtdLabel = 'PEJABAT PEMBUAT KOMITMEN (PPK MANDIRI)';
   }
 
+  const CELL_PAD = { top: 75, bottom: 75, left: 105, right: 105 };
+  const CELL_PAD_KV = { top: 32, bottom: 32, left: 30, right: 30 };
+  const BORDER_DATA = {
+    top: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    bottom: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    left: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    right: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' }
+  };
+
+  const pDocTitle = (text) => new Paragraph({
+    outlineLevel: 0,
+    alignment: AlignmentType.CENTER,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: 140, after: 45, line: 260 },
+    children: [new TextRun({ text, bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
+  });
+
+  const pSecHead = (text, opts = {}) => new Paragraph({
+    outlineLevel: 1,
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: opts.before ?? 170, after: opts.after ?? 70, line: 260 },
+    children: [new TextRun({ text, bold: true, size: 24, font: 'Cambria', color: '1E3A8A' })]
+  });
+
+  const pBody8 = (text, opts = {}) => new Paragraph({
+    alignment: opts.align || AlignmentType.JUSTIFY,
+    keepNext: !!opts.keepNext,
+    keepLines: !!opts.keepLines,
+    spacing: { before: opts.before ?? 50, after: opts.after ?? 85, line: opts.line ?? 268 },
+    children: [new TextRun({ text, bold: !!opts.bold, italics: !!opts.italic, size: opts.size || 22, font: 'Cambria', color: opts.color || '1E293B' })]
+  });
+
+  const makeCellLines = (lines, opts = {}) => (Array.isArray(lines) ? lines : [lines]).map((line, i, arr) => new Paragraph({
+    alignment: opts.align || AlignmentType.JUSTIFY,
+    spacing: { before: i === 0 ? 15 : 10, after: i === arr.length - 1 ? 15 : 10, line: 252 },
+    children: [new TextRun({ text: String(line ?? ''), bold: !!opts.bold, italics: !!opts.italic, size: opts.size || 22, font: 'Cambria', color: opts.color || '1E293B' })]
+  }));
+
+  const makeKvRow = (label, value, valOpts = {}) => new TableRow({
+    cantSplit: true,
+    children: [
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 24, type: WidthType.PERCENTAGE },
+        children: [pText(label, { bold: true, size: 22, before: 10, after: 10, color: '1E293B' })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 3, type: WidthType.PERCENTAGE },
+        children: [pText(':', { bold: true, size: 22, align: AlignmentType.CENTER, before: 10, after: 10 })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 73, type: WidthType.PERCENTAGE },
+        children: [pText(value, { bold: !!valOpts.bold, italic: !!valOpts.italic, size: 22, before: 10, after: 10, color: valOpts.color || '1E293B' })]
+      })
+    ]
+  });
+
+  const makeSuratMetaRow = (label, value, isBoldVal = false) => new TableRow({
+    cantSplit: true,
+    children: [
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: { top: 22, bottom: 22, left: 0, right: 20 },
+        width: { size: 22, type: WidthType.PERCENTAGE },
+        children: [pText(label, { size: 22, before: 8, after: 8, color: '1E293B' })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: { top: 22, bottom: 22, left: 10, right: 10 },
+        width: { size: 4, type: WidthType.PERCENTAGE },
+        children: [pText(':', { size: 22, align: AlignmentType.CENTER, before: 8, after: 8, color: '1E293B' })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: { top: 22, bottom: 22, left: 20, right: 60 },
+        width: { size: 74, type: WidthType.PERCENTAGE },
+        children: [pText(value, { bold: isBoldVal, size: 22, before: 8, after: 8, color: '1E293B', line: 252 })]
+      })
+    ]
+  });
+
   const makeHeader = (label, docNo = noDpp) => new Header({
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 0, after: 30 },
+        spacing: { before: 0, after: 60 },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 } },
         children: [
           new TextRun({
-            text: `${label} | No: ${docNo}`,
-            size: 15,
+            text: `${label}  |  No: ${docNo}`,
+            size: 22,
             color: '64748B',
             font: 'Cambria',
             italics: true
@@ -3950,13 +4166,14 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 30, after: 0 },
+        spacing: { before: 60, after: 0 },
+        border: { top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 } },
         children: [
-          ...(prefixText ? [new TextRun({ text: `${prefixText}  —  `, size: 15, color: '64748B', font: 'Cambria', italics: true })] : []),
-          new TextRun({ text: 'Halaman ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ text: ' dari ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: '64748B', font: 'Cambria' })
+          ...(prefixText ? [new TextRun({ text: `${prefixText}  —  `, size: 22, color: '64748B', font: 'Cambria', italics: true })] : []),
+          new TextRun({ text: 'Halaman ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.CURRENT], size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ text: ' dari ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 22, color: '64748B', font: 'Cambria' })
         ]
       })
     ]
@@ -3972,30 +4189,33 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
 
   const buildDualSignatureStage8 = (leftTitle1, leftTitle2, rightTitle1, rightTitle2) => new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: BORDER_NONE,
     rows: [
       new TableRow({
         cantSplit: true,
         children: [
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 60, right: 120 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText(leftTitle1, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(leftTitle2, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 180, keepNext: true }),
-              pText(`( ${ppNama} )`, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? `NIP. ${ppNip}` : ppNip) : 'Satuan Kerja KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 13, before: 0, after: 0 })
+              pText(leftTitle1, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(leftTitle2, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText(`( ${ppNama} )`, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? `NIP. ${ppNip}` : ppNip) : 'Satuan Kerja KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           }),
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 120, right: 60 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText(rightTitle1, { align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(rightTitle2, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText('KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 180, keepNext: true }),
-              pText(`( ${ppkNama} )`, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(`NIP. ${ppkNip}`, { align: AlignmentType.CENTER, size: 14, before: 0, after: 0 })
+              pText(rightTitle1, { align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(rightTitle2, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText(`( ${ppkNama} )`, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(`NIP. ${ppkNip}`, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           })
         ]
@@ -4008,145 +4228,131 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // =========================================================================
   const doc1Children = [
     ...buildKopSuratKpu(settings),
+    new Paragraph({
+      outlineLevel: 0,
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 100, after: 80 },
+      children: [new TextRun({ text: `Ngawi, ${tglDppStr}`, size: 22, font: 'Cambria', color: '1E293B' })]
+    }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
         new TableRow({
           cantSplit: true,
           children: [
             new TableCell({
               borders: BORDER_NONE,
+              margins: { top: 0, bottom: 0, left: 0, right: 120 },
               width: { size: 62, type: WidthType.PERCENTAGE },
               children: [
-                pText(`Nomor    : ${noSuratPengantar}`, { size: 15, before: 2, after: 2 }),
-                pText('Sifat       : Penting / Terbatas (Rincian HPS Rahasia)', { size: 15, before: 1, after: 2 }),
-                pText('Lampiran : 1 (Satu) Bundel Berkas Dokumen Persiapan Pengadaan (DPP)', { size: 15, before: 1, after: 2 }),
-                pText(`Hal         : Penyerahan Dokumen Persiapan Pengadaan (DPP) dan Permintaan Pelaksanaan Pemilihan Penyedia (${metode})`, { bold: true, size: 15, before: 1, after: 4 })
+                new Table({
+                  width: { size: 100, type: WidthType.PERCENTAGE },
+                  borders: BORDER_NONE,
+                  rows: [
+                    makeSuratMetaRow('Nomor', noSuratPengantar, false),
+                    makeSuratMetaRow('Sifat', 'Penting / Terbatas (Rincian HPS Rahasia)', false),
+                    makeSuratMetaRow('Lampiran', '1 (Satu) Bundel Dokumen Persiapan Pengadaan (DPP)', false),
+                    makeSuratMetaRow('Hal', `Penyerahan Dokumen Persiapan Pengadaan (DPP) dan Permintaan Pelaksanaan Pemilihan Penyedia (${metode})`, true)
+                  ]
+                })
               ]
             }),
             new TableCell({
               borders: BORDER_NONE,
+              margins: { top: 0, bottom: 0, left: 160, right: 0 },
               width: { size: 38, type: WidthType.PERCENTAGE },
               children: [
-                pText(`Ngawi, ${tglDppStr}`, { align: AlignmentType.RIGHT, size: 15, before: 2, after: 6 }),
-                pText('Kepada Yth.:', { size: 15, before: 2, after: 1 }),
-                pText(`${pelaksana} Barang/Jasa`, { bold: true, size: 15, before: 1, after: 1 }),
-                pText('Satuan Kerja KPU Kabupaten Ngawi', { bold: true, size: 15, before: 1, after: 1 }),
-                pText(`(${ppNama})`, { size: 14.5, color: '1E3A8A', bold: true, before: 1, after: 1 }),
-                pText('di — NGAWI', { bold: true, size: 15, before: 2, after: 2 })
+                pText('Kepada Yth.', { size: 22, before: 20, after: 15 }),
+                pText(`${pelaksana} Barang/Jasa`, { bold: true, size: 22, before: 10, after: 15 }),
+                pText('KPU Kabupaten Ngawi', { bold: true, size: 22, before: 10, after: 15 }),
+                pText(`(${ppNama})`, { bold: true, size: 22, color: '1E3A8A', before: 10, after: 30 }),
+                pText('di — Ngawi', { bold: true, size: 22, before: 10, after: 15 })
               ]
             })
           ]
         })
       ]
     }),
-    pText(`Menindaklanjuti telah terumumkannya Rencana Umum Pengadaan (RUP) pada aplikasi SiRUP LKPP serta telah ditetapkannya seluruh komponen Dokumen Persiapan Pengadaan (DPP) oleh Pejabat Pembuat Komitmen (PPK) sesuai Pasal 11 ayat (1) dan Pasal 25 Peraturan Presiden Nomor 16 Tahun 2018 jo. Peraturan Presiden Nomor 46 Tahun 2025, Peraturan LKPP Nomor 2 Tahun 2026, serta Peraturan LKPP Nomor 3 Tahun 2026, bersama ini PPK menyerahkan 1 (satu) bundel lengkap Dokumen Persiapan Pengadaan (DPP) kepada ${pelaksana} untuk dilaksanakan proses Pemilihan Penyedia dengan rincian sebagai berikut:`, {
-      size: 14.5, before: 8, after: 8
+    pBody8(`Menindaklanjuti telah terumumkannya Rencana Umum Pengadaan (RUP) pada aplikasi SiRUP LKPP serta telah ditetapkannya seluruh komponen Dokumen Persiapan Pengadaan (DPP) oleh Pejabat Pembuat Komitmen (PPK) sesuai Pasal 11 ayat (1) dan Pasal 25 Peraturan Presiden Nomor 16 Tahun 2018 sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025, Peraturan LKPP Nomor 2 Tahun 2026, serta Peraturan LKPP Nomor 3 Tahun 2026, bersama ini PPK menyerahkan 1 (satu) bundel lengkap Dokumen Persiapan Pengadaan (DPP) kepada ${pelaksana} untuk dilaksanakan proses Pemilihan Penyedia dengan rincian sebagai berikut:`, {
+      before: 140, after: 90
     }),
-    pText('A. IDENTITAS PAKET PEKERJAAN & PARAMETER POKOK PERSIAPAN PENGADAAN', { bold: true, size: 15.5, color: '1E3A8A', before: 4, after: 4 }),
+    pSecHead('A. IDENTITAS PAKET PEKERJAAN & PARAMETER POKOK PERSIAPAN PENGADAAN', { before: 110, after: 65 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('1. Nama Paket & Kode RUP', { bold: true, size: 14, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, width: { size: 72, type: WidthType.PERCENTAGE }, children: [pText(`${paket.nama_paket || '-'}  |  Kode RUP SiRUP: ${paket.kode_rup || 'RUP-2026-657811-01'} (Status: Terumumkan)`, { bold: true, size: 14, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('1. Nama Paket & Kode RUP', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines([paket.nama_paket || '-', `Kode RUP SiRUP: ${paket.kode_rup || 'RUP-2026-657811-01'} (Status: Terumumkan)`], { bold: true }) })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('2. MAK & Pagu Anggaran DIPA', { bold: true, size: 14, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, width: { size: 72, type: WidthType.PERCENTAGE }, children: [pText(`MAK ${paket.kode_akun_mak || '532111'} (${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'})  |  Pagu DIPA: ${formatRupiah(paguBasis)}`, { size: 14, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('2. MAK & Pagu Anggaran DIPA', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines([`MAK ${paket.kode_akun_mak || '532111'} (${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'})`, `Pagu DIPA: ${formatRupiah(paguBasis)}`]) })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('3. Nilai HPS / Referensi Harga', { bold: true, size: 14, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, width: { size: 72, type: WidthType.PERCENTAGE }, children: [pText(`${formatRupiah(hpsBasis)} (${terbilangRupiah(hpsBasis)}) — Efisiensi ${persenEfisiensiPagu}% di bawah Pagu DIPA`, { bold: true, color: '1E3A8A', size: 14, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('3. Nilai HPS / Referensi Harga', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines([`${formatRupiah(hpsBasis)} (${terbilangRupiah(hpsBasis)})`, `Efisiensi ${persenEfisiensiPagu}% di bawah Pagu DIPA`], { bold: true, color: '1E3A8A' }) })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('4. Metode & Bentuk Kontrak', { bold: true, size: 14, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, width: { size: 72, type: WidthType.PERCENTAGE }, children: [pText(`Metode: ${metode} (${paket.fitur_spse || 'Katalog Elektronik V6 - Negosiasi Harga'})  |  Bentuk: ${bentuk} (${jenis})`, { size: 14, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('4. Metode & Bentuk Kontrak', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines([`Metode: ${metode} (${paket.fitur_spse || 'Katalog Elektronik V6 - Negosiasi Harga'})`, `Bentuk Kontrak: ${bentuk} (${jenis})`]) })
           ]
         }),
         new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('5. SLA, Cara Bayar & Uang Muka', { bold: true, size: 14, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, width: { size: 72, type: WidthType.PERCENTAGE }, children: [pText(`SLA: ${slaHari} Hari Kalender  |  Cara Bayar: ${caraBayar}  |  Uang Muka: ${umPersen}% (${umPersen === 0 ? 'Tanpa Uang Muka' : 'Ber-Uang Muka'})`, { size: 14, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('5. SLA, Cara Bayar & Uang Muka', { bold: true, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines([`Masa Pelaksanaan (SLA): ${slaHari} Hari Kalender`, `Cara Bayar: ${caraBayar}`, `Uang Muka: ${umPersen}% (${umPersen === 0 ? 'Tanpa Uang Muka' : 'Ber-Uang Muka'})`]) })
           ]
         })
       ]
     }),
-    pText('B. DAFTAR INVENTARIS BERKAS DOKUMEN PERSIAPAN PENGADAAN (DPP) YANG DISERAHKAN PPK', { bold: true, size: 15.5, color: '1E3A8A', before: 8, after: 4 }),
+    pSecHead('B. DAFTAR INVENTARIS BERKAS DPP YANG DISERAHKAN PPK', { before: 170, after: 65 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 33, type: WidthType.PERCENTAGE }, children: [pText('Komponen Dokumen Persiapan Pengadaan (DPP)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 32, type: WidthType.PERCENTAGE }, children: [pText('Nomor & Tanggal Dokumen Sah', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Substansi Pokok & Dasar Regulasi', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 32, type: WidthType.PERCENTAGE }, children: [pText('Komponen Dokumen Persiapan Pengadaan (DPP)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Nomor & Tanggal Dokumen Sah', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 32, type: WidthType.PERCENTAGE }, children: [pText('Substansi Pokok & Dasar Regulasi', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
           ]
         }),
-        new TableRow({
+        ...[
+          ['1', 'Salinan Penetapan RUP KPA & Bukti Pengumuman SiRUP', [t3.nomor, `Tanggal: ${t3.tanggal}`], `Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} terumumkan oleh KPA (${kpaNama}) — Pasal 22 Perpres 46/2025.`],
+          ['2', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis', [t4.nomor, `Tanggal: ${t4.tanggal}`], `Rincian ${(items || []).length} item pekerjaan, spesifikasi teknis fungsional, jadwal SLA ${slaHari} HK, & kewajiban PDN/TKDN Pasal 66.`],
+          ['3', 'BA Analisa Pasar & Kertas Kerja Penilaian Katalog V6', [t5.nomor, `Tanggal: ${t5.tanggal}`], 'Survei komparasi 3 sumber harga pasar, ketersediaan stok etalase INAPROC, & afirmasi UMK Pasal 65.'],
+          ['4', `Dokumen Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Kertas Kerja Harga`, [t6.nomor, `Tanggal: ${t6.tanggal}`], `Total ${formatRupiah(hpsBasis)} (termasuk PPN 11% & ongkir Franco Satker) — Pasal 26 Perpres 46/2025.`],
+          ['5', `Rancangan ${bentuk}, BAB I SSUK (67 Klausul), & BAB II SSKK (Huruf A–Y)`, [t7.nomor, `Tanggal: ${t7.tanggal}`], `Draft ${bentuk} (${jenis}), SSUK 67 Klausul, & SSKK 25 Klausul (Denda 1‰ DPP PMK 84/2025).`]
+        ].map(([no, comp, noTglArr, substansi]) => new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('1', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Salinan Penetapan RUP KPA & Bukti Pengumuman SiRUP (Tahap 03)', { bold: true, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${t3.nomor}\nTanggal: ${t3.tanggal}`, { size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} terumumkan oleh KPA (${kpaNama}) — Pasal 22 Perpres 46/2025.`, { size: 13, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(comp, { bold: true }) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(noTglArr) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(substansi) })
           ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('2', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis (Tahap 04)', { bold: true, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${t4.nomor}\nTanggal: ${t4.tanggal}`, { size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Rincian ${(items || []).length} item pekerjaan, spesifikasi teknis fungsional, jadwal SLA ${slaHari} HK, & kewajiban PDN/TKDN Pasal 66.`, { size: 13, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('3', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('BA Analisa Pasar & Kertas Kerja Penilaian Katalog V6 (Tahap 05)', { bold: true, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${t5.nomor}\nTanggal: ${t5.tanggal}`, { size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Survei komparasi 3 sumber harga pasar, ketersediaan stok etalase INAPROC, & afirmasi UMK Pasal 65.', { size: 13, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('4', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Dokumen Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Kertas Kerja Harga (Tahap 06)`, { bold: true, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${t6.nomor}\nTanggal: ${t6.tanggal}`, { size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Total ${formatRupiah(hpsBasis)} (termasuk PPN 11% & ongkir Franco Satker) — Pasal 26 Perpres 46/2025.`, { size: 13, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('5', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Rancangan ${bentuk}, BAB I SSUK (67 Klausul), & BAB II SSKK (Huruf A–Y) (Tahap 07)`, { bold: true, size: 13.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${t7.nomor}\nTanggal: ${t7.tanggal}`, { size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Draft ${bentuk} (${jenis}), SSUK 67 Klausul, & SSKK 25 Klausul (Denda 1‰ DPP PMK 84/2025).`, { size: 13, before: 1, after: 1 })] })
-          ]
-        })
+        }))
       ]
     }),
-    pText(`Sehubungan dengan penyerahan berkas DPP tersebut di atas, kami meminta kepada ${pelaksana} untuk: (1) Melaksanakan Reviu Dokumen Persiapan Pengadaan (Reviu DPP) bersama PPK dan menuangkan hasilnya dalam Berita Acara Serah Terima dan Reviu DPP (BA-RDPP); serta (2) Segera melaksanakan proses Pemilihan Penyedia dan Negosiasi Teknis/Harga pada Tahap 09 sesuai ketentuan peraturan perundang-undangan. Demikian disampaikan, atas perhatian dan kerja samanya diucapkan terima kasih.`, {
-      size: 14, before: 8, after: 10, keepNext: true
+    pBody8(`Sehubungan dengan penyerahan berkas DPP tersebut di atas, kami meminta kepada ${pelaksana} untuk: (1) Melaksanakan Reviu Dokumen Persiapan Pengadaan (Reviu DPP) bersama PPK dan menuangkan hasilnya dalam Berita Acara Serah Terima dan Reviu DPP (BA-RDPP); serta (2) Segera melaksanakan proses Pemilihan Penyedia dan Negosiasi Teknis/Harga sesuai ketentuan peraturan perundang-undangan. Demikian disampaikan, atas perhatian dan kerja samanya diucapkan terima kasih.`, {
+      before: 140, after: 140, keepNext: true, keepLines: true
     }),
     buildDualSignatureStage8(
       'DITERIMA LENGKAP OLEH:',
@@ -4161,134 +4367,77 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // =========================================================================
   const doc2Children = [
     ...buildKopSuratKpu(settings),
-    pText('BERITA ACARA SERAH TERIMA DAN REVIU DOKUMEN PERSIAPAN PENGADAAN (BA-RDPP)', {
-      bold: true, size: 19, align: AlignmentType.CENTER, before: 12, after: 4
-    }),
-    pText('DOKUMEN TAHAP 08 (TITIK SERAH TERIMA FASE II PERSIAPAN PPK KE FASE III PEMILIHAN PENYEDIA) — PASAL 11, PASAL 12 & PASAL 25 PERPRES 46/2025 JO. PERLEM LKPP 2/2026 & 3/2026', {
-      size: 12.5, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 6
+    pDocTitle('BERITA ACARA SERAH TERIMA DAN REVIU DOKUMEN PERSIAPAN PENGADAAN (BA-RDPP)'),
+    pText('PASAL 11, PASAL 12 & PASAL 25 PERPRES NO. 46/2025 JO. PERLEM LKPP NO. 2/2026 & NO. 3/2026', {
+      size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 35, keepNext: true
     }),
     pText(`Nomor: ${noDpp}`, {
-      size: 15.5, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 10
+      size: 22, align: AlignmentType.CENTER, color: '334155', bold: true, before: 0, after: 130, keepNext: true
     }),
-    pText(`${hariTanggalDpp.kalimatFormal}, bertempat di ${tempatReviu}, kami yang bertanda tangan di bawah ini:`, {
-      size: 14, before: 2, after: 6
+    pBody8(`${hariTanggalDpp.kalimatFormal}, bertempat di ${tempatReviu}, kami yang bertanda tangan di bawah ini:`, {
+      before: 20, after: 80
     }),
+    pSecHead('I. PIHAK KESATU (YANG MENYERAHKAN DPP)', { before: 70, after: 35 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({
-              borders: BORDER_TABLE,
-              shading: { fill: 'F8FAFC', type: ShadingType.CLEAR },
-              width: { size: 50, type: WidthType.PERCENTAGE },
-              children: [
-                pText('I. PIHAK KESATU (YANG MENYERAHKAN DPP)', { bold: true, size: 13.5, color: '1E3A8A', before: 1, after: 2 }),
-                pText(`Nama    : ${ppkNama}  |  NIP. ${ppkNip}`, { bold: true, size: 13.5, before: 1, after: 1 }),
-                pText('Jabatan : Pejabat Pembuat Komitmen (PPK) KPU Kabupaten Ngawi', { size: 13, before: 1, after: 1 }),
-                pText('Bertindak selaku Pejabat yang menetapkan dan menyerahkan Dokumen Persiapan Pengadaan (DPP), selanjutnya disebut PIHAK KESATU (PPK).', { italic: true, size: 12.5, color: '334155', before: 2, after: 1 })
-              ]
-            }),
-            new TableCell({
-              borders: BORDER_TABLE,
-              shading: { fill: 'EFF6FF', type: ShadingType.CLEAR },
-              width: { size: 50, type: WidthType.PERCENTAGE },
-              children: [
-                pText('II. PIHAK KEDUA (YANG MENERIMA & MEREVIU DPP)', { bold: true, size: 13.5, color: '1E40AF', before: 1, after: 2 }),
-                pText(`Nama    : ${ppNama}  |  NIP. ${ppNip}`, { bold: true, size: 13.5, before: 1, after: 1 }),
-                pText(`Jabatan : ${pelaksana} Barang/Jasa KPU Kabupaten Ngawi`, { size: 13, before: 1, after: 1 }),
-                pText(`Bertindak selaku Pejabat yang menerima dan melaksanakan Reviu DPP untuk Pemilihan Penyedia (${metode}), selanjutnya disebut PIHAK KEDUA.`, { italic: true, size: 12.5, color: '334155', before: 2, after: 1 })
-              ]
-            })
-          ]
-        })
+        makeKvRow('Nama', ppkNama, { bold: true }),
+        makeKvRow('NIP', ppkNip),
+        makeKvRow('Jabatan', 'Pejabat Pembuat Komitmen (PPK) KPU Kabupaten Ngawi'),
+        makeKvRow('Kedudukan', 'Pejabat yang menetapkan dan menyerahkan Dokumen Persiapan Pengadaan (DPP), selanjutnya disebut PIHAK KESATU.', { italic: true, color: '334155' })
       ]
     }),
-    pText(`PIHAK KESATU dan PIHAK KEDUA telah melaksanakan serah terima dan Reviu Dokumen Persiapan Pengadaan (Reviu DPP) atas Paket Pekerjaan "${paket.nama_paket || '-'}" (Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}, Pagu DIPA: ${formatRupiah(paguBasis)}, Nilai ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(hpsBasis)}) dengan hasil pemeriksaan 7 (tujuh) aspek regulasi sebagai berikut:`, {
-      size: 13.5, before: 6, after: 6
+    pSecHead('II. PIHAK KEDUA (YANG MENERIMA & MEREVIU DPP)', { before: 90, after: 35 }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
+      rows: [
+        makeKvRow('Nama', ppNama, { bold: true }),
+        makeKvRow('NIP / SK', ppNip),
+        makeKvRow('Jabatan', `${pelaksana} Barang/Jasa ${leftUnitLabel}`),
+        makeKvRow('Kedudukan', `Pejabat yang menerima dan melaksanakan Reviu DPP untuk Pemilihan Penyedia (${metode}), selanjutnya disebut PIHAK KEDUA.`, { italic: true, color: '334155' })
+      ]
+    }),
+    pBody8(`PIHAK KESATU dan PIHAK KEDUA telah melaksanakan serah terima dan Reviu Dokumen Persiapan Pengadaan (Reviu DPP) atas Paket Pekerjaan "${paket.nama_paket || '-'}" (Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}, Pagu DIPA: ${formatRupiah(paguBasis)}, Nilai ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(hpsBasis)}) dengan hasil pemeriksaan 7 (tujuh) aspek regulasi sebagai berikut:`, {
+      before: 120, after: 80
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 25, type: WidthType.PERCENTAGE }, children: [pText('Aspek Dokumen Persiapan Pengadaan (DPP) yang Direviu', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 52, type: WidthType.PERCENTAGE }, children: [pText('Uraian Pemeriksaan Kepatuhan & Substansi Teknis/Hukum', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 18, type: WidthType.PERCENTAGE }, children: [pText('Hasil Reviu & Status', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 24, type: WidthType.PERCENTAGE }, children: [pText('Aspek DPP yang Direviu', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 52, type: WidthType.PERCENTAGE }, children: [pText('Uraian Pemeriksaan Kepatuhan & Substansi Teknis/Hukum', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 19, type: WidthType.PERCENTAGE }, children: [pText('Status Reviu', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
           ]
         }),
-        new TableRow({
+        ...[
+          ['1', ['KAK & Spesifikasi Teknis', '(Dokumen Persiapan PPK)'], `Dokumen No. ${t4.nomor} telah memuat spesifikasi kinerja/fungsional ${(items || []).length} item secara jelas, terukur, memenuhi kewajiban PDN/TKDN Pasal 66 Perpres 46/2025, dan tidak mengarah pada penghambatan persaingan.`, ['[✓] LENGKAP &', 'MEMENUHI SYARAT']],
+          ['2', ['HPS / Referensi Harga PPK', '(Dokumen Penetapan Harga)'], `Dokumen No. ${t6.nomor} senilai ${formatRupiah(hpsBasis)} berada di bawah Pagu DIPA (${formatRupiah(paguBasis)}), disusun dari 3 sumber harga pasar sah (BA Analisa Pasar), berlaku ≤ 28 hari kerja, termasuk PPN 11% & ongkir Franco Satker, serta dijaga kerahasiaannya (Pasal 26).`, ['[✓] WAJAR, SAH &', 'TERJAGA RAHASIA']],
+          ['3', ['Rancangan Kontrak,', 'SSUK 67 Klausul & SSKK A–Y'], `Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, Garansi 1 Tahun, serta Denda 1‰ dari nilai DPP sebelum PPN sesuai PMK 84/2025.`, ['[✓] LENGKAP &', 'SESUAI REGULASI']],
+          ['4', ['Anggaran DIPA & Status', 'RUP SiRUP (Perencanaan)'], `Anggaran tersedia pada DIPA KPU Kab. Ngawi TA 2026 MAK ${paket.kode_akun_mak || '532111'} (tidak diblokir) dan Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} telah berstatus Terumumkan di SiRUP LKPP.`, ['[✓] TERSEDIA &', 'TERUMUMKAN']],
+          ['5', ['Kesiapan Etalase Katalog V6', '/ Metode Pemilihan'], `Produk tayang aktif pada Katalog Elektronik V6 (INAPROC) sesuai BA Analisa Pasar No. ${t5.nomor}; siap diproses melalui negosiasi harga & teknis baik skenario Penyedia Tunggal maupun Multi-Order.`, ['[✓] SIAP TAYANG &', 'DAPAT DIPILIH']],
+          ['6', ['Waktu Penggunaan &', 'Jadwal Pelaksanaan (SLA)'], `Alokasi waktu pemilihan penyedia dan masa pelaksanaan pengiriman/instalasi selama ${slaHari} Hari Kalender mencukupi dan selaras dengan jadwal pemanfaatan barang Satker.`, ['[✓] JADWAL &', 'WAKTU MEMADAI']],
+          ['7', ['Analisis Pasar & Afirmasi', 'UMK-Koperasi (Pasal 65)'], `Paket senilai ${formatRupiah(paguBasis)} (≤ Rp 15 Miliar) telah memprioritaskan pelaku usaha kualifikasi Usaha Kecil / Mikro / Koperasi sesuai amanat Pasal 65 Perpres 46/2025.`, ['[✓] PATUH AFIRMASI', 'UMK PASAL 65']]
+        ].map(([no, aspekArr, uraian, statusArr]) => new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('1', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('KAK & Spesifikasi Teknis\n(Output Tahap 04)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Dokumen No. ${t4.nomor} telah memuat spesifikasi kinerja/fungsional ${(items || []).length} item secara jelas, terukur, memenuhi kewajiban PDN/TKDN Pasal 66 Perpres 46/2025, dan tidak mengarah pada penghambatan persaingan.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] LENGKAP &\nMEMENUHI SYARAT', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(aspekArr, { bold: true }) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(uraian) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: makeCellLines(statusArr, { bold: true, color: '166534', align: AlignmentType.CENTER }) })
           ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('2', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('HPS / Referensi Harga PPK\n(Output Tahap 06)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Dokumen No. ${t6.nomor} senilai ${formatRupiah(hpsBasis)} berada di bawah Pagu DIPA (${formatRupiah(paguBasis)}), disusun dari 3 sumber harga pasar sah (Tahap 5), berlaku ≤ 28 hari kerja, termasuk PPN 11% & ongkir Franco Satker, serta dijaga kerahasiaannya (Pasal 26).`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] WAJAR, SAH &\nTERJAGA RAHASIA', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('3', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Rancangan Kontrak, SSUK 67 Klausul & SSKK A–Y (Tahap 07)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, Garansi 1 Tahun, serta Denda 1‰ dari nilai DPP sebelum PPN sesuai PMK 84/2025.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] LENGKAP &\nSESUAI REGULASI', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('4', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Anggaran DIPA & Status RUP SiRUP (Tahap 01–03)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Anggaran tersedia pada DIPA KPU Kab. Ngawi TA 2026 MAK ${paket.kode_akun_mak || '532111'} (tidak diblokir) dan Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} telah berstatus Terumumkan di SiRUP LKPP.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] TERSEDIA &\nTERUMUMKAN', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('5', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Kesiapan Etalase Katalog V6 / Metode Pemilihan', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Produk tayang aktif pada Katalog Elektronik V6 (INAPROC) sesuai BA Analisa Pasar No. ${t5.nomor}; siap diproses melalui negosiasi harga & teknis baik skenario Penyedia Tunggal maupun Multi-Order.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] SIAP TAYANG &\nDAPAT DIPILIH', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('6', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Waktu Penggunaan & Jadwal Pelaksanaan (SLA)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Alokasi waktu pemilihan penyedia (Tahap 09) dan masa pelaksanaan pengiriman/instalasi selama ${slaHari} Hari Kalender mencukupi dan selaras dengan jadwal pemanfaatan barang Satker.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] JADWAL &\nWAKTU MEMADAI', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('7', { align: AlignmentType.CENTER, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Analisis Pasar & Afirmasi UMK-Koperasi (Pasal 65)', { bold: true, size: 13, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Paket senilai ${formatRupiah(paguBasis)} (≤ Rp 15 Miliar) telah memprioritaskan pelaku usaha kualifikasi Usaha Kecil / Mikro / Koperasi sesuai amanat Pasal 65 Perpres 46/2025.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] PATUH AFIRMASI\nUMK PASAL 65', { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] })
-          ]
-        })
+        }))
       ]
     }),
-    pText('KESIMPULAN DAN REKOMENDASI BERSAMA HASIL REVIU DOKUMEN PERSIAPAN PENGADAAN (DPP):', { bold: true, size: 14.5, color: '1E3A8A', before: 8, after: 3, keepNext: true }),
-    pText(`Berdasarkan hasil reviu atas ke-7 (tujuh) aspek di atas, PIHAK KESATU (PPK) dan PIHAK KEDUA (${pelaksana}) bersepakat menyatakan bahwa Dokumen Persiapan Pengadaan (DPP) Paket Pekerjaan "${paket.nama_paket || '-'}" telah berstatus: [ ${kesimpulanReviu.toUpperCase()} ], dan DAPAT SEGERA DILANJUTKAN KE TAHAP 09 (PELAKSANAAN PEMILIHAN PENYEDIA & NEGOSIASI HARGA/TEKNIS). Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.`, {
-      size: 13.5, before: 2, after: 10, keepNext: true
+    pSecHead('KESIMPULAN DAN REKOMENDASI BERSAMA HASIL REVIU DPP', { before: 160, after: 60 }),
+    pBody8(`Berdasarkan hasil reviu atas ke-7 (tujuh) aspek di atas, PIHAK KESATU (PPK) dan PIHAK KEDUA (${pelaksana}) bersepakat menyatakan bahwa Dokumen Persiapan Pengadaan (DPP) Paket Pekerjaan "${paket.nama_paket || '-'}" telah berstatus: [ ${kesimpulanReviu.toUpperCase()} ], dan DAPAT SEGERA DILANJUTKAN KE PROSES PELAKSANAAN PEMILIHAN PENYEDIA & NEGOSIASI HARGA/TEKNIS. Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.`, {
+      before: 20, after: 140, keepNext: true, keepLines: true
     }),
     buildDualSignatureStage8(
       'PIHAK KEDUA (YANG MENERIMA & MEREVIU DPP)',
@@ -4306,11 +4455,11 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       tableHeader: true,
       cantSplit: true,
       children: [
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 42, type: WidthType.PERCENTAGE }, children: [pText('Uraian Item Barang/Jasa & Spesifikasi Teknis (Objek Pemilihan)', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText('Vol', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 12, type: WidthType.PERCENTAGE }, children: [pText('Satuan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Status Kesiapan Spesifikasi & Katalog V6', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13.5, before: 2, after: 2 })] })
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 6, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 44, type: WidthType.PERCENTAGE }, children: [pText('Uraian Item Barang/Jasa & Spesifikasi Teknis', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 9, type: WidthType.PERCENTAGE }, children: [pText('Vol', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 11, type: WidthType.PERCENTAGE }, children: [pText('Satuan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Status Kesiapan Katalog V6', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
       ]
     })
   ];
@@ -4320,14 +4469,14 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       new TableRow({
         cantSplit: true,
         children: [
-          new TableCell({ borders: BORDER_TABLE, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [
-            pText(it.uraian_item || '-', { bold: true, size: 13.5, before: 1, after: 1 }),
-            pText(`Spesifikasi: ${it.spesifikasi_teknis || '-'}`, { size: 12.5, color: '475569', before: 0, after: 1 })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [
+            pText(it.uraian_item || '-', { bold: true, size: 22, before: 10, after: 15 }),
+            pText(`Spesifikasi: ${it.spesifikasi_teknis || '-'}`, { size: 22, color: '475569', before: 0, after: 10 })
           ] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(String(it.volume || 1), { align: AlignmentType.CENTER, bold: true, size: 13.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(it.satuan || 'Unit', { align: AlignmentType.CENTER, size: 13.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText('[✓] Tayang Aktif di Katalog V6 & Siap Dinegosiasi pada Tahap 09', { bold: true, color: '166534', size: 12.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(String(it.volume || 1), { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(it.satuan || 'Unit', { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: makeCellLines('[✓] Tayang Aktif di Katalog V6 & Siap Dinegosiasi pada Pemilihan Penyedia', { bold: true, color: '166534' }) })
         ]
       })
     );
@@ -4335,96 +4484,88 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
 
   const doc3Children = [
     ...buildKopSuratKpu(settings),
-    pText('LEMBAR VERIFIKASI KELENGKAPAN BERKAS FISIK & DIGITAL DOKUMEN PERSIAPAN PENGADAAN (CHECKLIST DPP)', {
-      bold: true, size: 18, align: AlignmentType.CENTER, before: 12, after: 4
+    pDocTitle('LEMBAR VERIFIKASI KELENGKAPAN BERKAS DOKUMEN PERSIAPAN PENGADAAN (CHECKLIST DPP)'),
+    pText(`LAMPIRAN BERITA ACARA SERAH TERIMA DAN REVIU DPP NOMOR: ${noDpp}`, {
+      size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 25, keepNext: true
     }),
-    pText(`LAMPIRAN BERITA ACARA SERAH TERIMA DAN REVIU DPP NOMOR: ${noDpp}  |  TANGGAL: ${tglDppStr}`, {
-      size: 13, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 8
+    pText(`Tanggal: ${tglDppStr}`, {
+      size: 22, align: AlignmentType.CENTER, color: '475569', bold: true, before: 0, after: 120, keepNext: true
     }),
-    pText('A. MATRIKS VERIFIKASI KELENGKAPAN DOKUMEN HULU FASE I (PERENCANAAN) & FASE II (PERSIAPAN PPK)', { bold: true, size: 15, color: '1E3A8A', before: 4, after: 4 }),
+    pSecHead('A. MATRIKS VERIFIKASI KELENGKAPAN DOKUMEN DPP', { before: 60, after: 65 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 14, type: WidthType.PERCENTAGE }, children: [pText('Tahap Siklus', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 33, type: WidthType.PERCENTAGE }, children: [pText('Nama Instrumen Dokumen dalam Bundel DPP', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 28, type: WidthType.PERCENTAGE }, children: [pText('Nomor & Tanggal Pengesahan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 20, type: WidthType.PERCENTAGE }, children: [pText('Status Verifikasi Berkas', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 13, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 16, type: WidthType.PERCENTAGE }, children: [pText('Kelompok', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 33, type: WidthType.PERCENTAGE }, children: [pText('Nama Instrumen Dokumen dalam Bundel DPP', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 27, type: WidthType.PERCENTAGE }, children: [pText('Nomor & Tanggal Pengesahan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 19, type: WidthType.PERCENTAGE }, children: [pText('Status Berkas', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
           ]
         }),
         ...[
-          ['1', 'Tahap 01 (IDK)', 'Dokumen Identifikasi Kebutuhan & Nota Dinas Usulan Subbagian', `${t1.nomor} (${t1.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['2', 'Tahap 02 (PMK)', 'BA Penetapan Jenis, Cara Pengadaan, Pemaketan & Konsolidasi', `${t2.nomor} (${t2.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['3', 'Tahap 03 (RUP)', `SK Penetapan RUP KPA & Pengumuman SiRUP (${paket.kode_rup || 'RUP-2026-657811-01'})`, `${t3.nomor} (${t3.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['4', 'Tahap 04 (SPEK)', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis Barang/Jasa', `${t4.nomor} (${t4.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['5', 'Tahap 05 (AP)', 'Berita Acara Analisa Pasar & Kertas Kerja Penilaian Katalog V6', `${t5.nomor} (${t5.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['6', 'Tahap 06 (HPS)', `BA Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Rincian Kertas Kerja (${formatRupiah(hpsBasis)})`, `${t6.nomor} (${t6.tanggal})`, '[✓] Ada, Sah & Rahasia'],
-          ['7', 'Tahap 07 (RK-I)', `Berita Acara Penetapan Rancangan Kontrak (${bentuk}) oleh PPK`, `${t7.nomor} (${t7.tanggal})`, '[✓] Ada, Lengkap & Sah'],
-          ['8', 'Tahap 07 (RK-II)', `Rancangan Naskah ${bentuk} (Draft Perikatan Tanpa Nama Vendor)`, `Lampiran I No. ${t7.nomor}`, '[✓] Ada, Lengkap & Sah'],
-          ['9', 'Tahap 07 (SSUK)', 'Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK — 67 Klausul Baku)', `Lampiran II No. ${t7.nomor}`, '[✓] Ada, Lengkap & Sah'],
-          ['10', 'Tahap 07 (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Y)', `Lampiran III No. ${t7.nomor}`, '[✓] Ada, Lengkap & Sah']
-        ].map(([no, thp, nama, noTgl, st]) => new TableRow({
+          ['1', 'Perencanaan (IDK)', 'Dokumen Identifikasi Kebutuhan & Nota Dinas Usulan Subbagian', [t1.nomor, `(${t1.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['2', 'Perencanaan (PMK)', 'BA Penetapan Jenis, Cara Pengadaan, Pemaketan & Konsolidasi', [t2.nomor, `(${t2.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['3', 'Perencanaan (RUP)', `SK Penetapan RUP KPA & Pengumuman SiRUP (${paket.kode_rup || 'RUP-2026-657811-01'})`, [t3.nomor, `(${t3.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['4', 'Persiapan (SPEK)', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis Barang/Jasa', [t4.nomor, `(${t4.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['5', 'Persiapan (AP)', 'Berita Acara Analisa Pasar & Kertas Kerja Penilaian Katalog V6', [t5.nomor, `(${t5.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['6', 'Persiapan (HPS)', `BA Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Rincian Kertas Kerja (${formatRupiah(hpsBasis)})`, [t6.nomor, `(${t6.tanggal})`], '[✓] Ada, Sah & Rahasia'],
+          ['7', 'Persiapan (RK-I)', `Berita Acara Penetapan Rancangan Kontrak (${bentuk}) oleh PPK`, [t7.nomor, `(${t7.tanggal})`], '[✓] Ada, Lengkap & Sah'],
+          ['8', 'Persiapan (RK-II)', `Rancangan Naskah ${bentuk} (Draft Perikatan Tanpa Nama Vendor)`, [`Lampiran I`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
+          ['9', 'Persiapan (SSUK)', 'Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK — 67 Klausul Baku)', [`Lampiran II`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
+          ['10', 'Persiapan (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Y)', [`Lampiran III`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah']
+        ].map(([no, thp, nama, noTglArr, st]) => new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText(no, { align: AlignmentType.CENTER, size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(thp, { bold: true, size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(nama, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(noTgl, { size: 12, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: [pText(st, { bold: true, color: '166534', align: AlignmentType.CENTER, size: 12, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(thp, { bold: true }) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(nama) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(noTglArr) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: makeCellLines(st, { bold: true, color: '166534', align: AlignmentType.CENTER }) })
           ]
         }))
       ]
     }),
-    pText('B. DAFTAR OBJEK ITEM BARANG/JASA YANG DISERAHKAN UNTUK PROSES PEMILIHAN PENYEDIA (TAHAP 09)', { bold: true, size: 15, color: '1E3A8A', before: 8, after: 4 }),
+    pSecHead('B. DAFTAR ITEM BARANG/JASA OBJEK PEMILIHAN PENYEDIA', { before: 180, after: 65 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: checklistItemRows
     }),
-    pText('C. RENCANA JADWAL PELAKSANAAN PEMILIHAN PENYEDIA HINGGA PENANDATANGANAN KONTRAK (TAHAP 09 s.d. TAHAP 13)', { bold: true, size: 15, color: '1E3A8A', before: 8, after: 4 }),
+    pSecHead('C. RENCANA JADWAL PEMILIHAN PENYEDIA & PENANDATANGANAN KONTRAK', { before: 180, after: 65 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({
           tableHeader: true,
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 22, type: WidthType.PERCENTAGE }, children: [pText('Tahap Lanjutan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 48, type: WidthType.PERCENTAGE }, children: [pText('Agenda Kegiatan Pemilihan & Perikatan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12.5, before: 2, after: 2 })] }),
-            new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Pejabat Pelaksana & Output', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12.5, before: 2, after: 2 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 24, type: WidthType.PERCENTAGE }, children: [pText('Agenda Lanjutan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 46, type: WidthType.PERCENTAGE }, children: [pText('Kegiatan Pemilihan & Perikatan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Pejabat Pelaksana & Output', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] })
           ]
         }),
-        new TableRow({
+        ...[
+          ['Pemilihan & Negosiasi Penyedia', `Pembuatan paket ${metode} pada Katalog V6 / SPSE, klarifikasi teknis, dan negosiasi harga.`, `${pelaksana} — BA Hasil Pemilihan & Negosiasi`],
+          ['Laporan & Reviu Hasil Pemilihan', 'Penyerahan Laporan Hasil Pemilihan dari Pejabat Pengadaan kepada PPK & Reviu Hasil Pemilihan (verifikasi KSWP & daftar hitam SiKAP).', `${pelaksana} & PPK — BA Reviu Hasil Pemilihan`],
+          ['SPPBJ, Persiapan & TTD Kontrak', `Penerbitan SPPBJ, Rapat Persiapan Penandatanganan Kontrak (Pre-Award Meeting), dan Penandatanganan ${bentuk} Final.`, `PPK & Penyedia Terpilih — Naskah ${bentuk} Sah`]
+        ].map(([ag, keg, out]) => new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Tahap 09 — Pemilihan & Negosiasi', { bold: true, size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Pembuatan paket ${metode} pada Katalog V6 / SPSE, klarifikasi teknis, dan negosiasi harga.`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${pelaksana} — BA Hasil Pemilihan & Negosiasi`, { size: 12.5, before: 1, after: 1 })] })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(ag, { bold: true }) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(keg) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(out) })
           ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Tahap 10 — Laporan & Reviu PBJ', { bold: true, size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Penyerahan Laporan Hasil Pemilihan dari Pejabat Pengadaan kepada PPK & Reviu Hasil Pemilihan (verifikasi KSWP & daftar hitam SiKAP).', { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`${pelaksana} & PPK — BA Reviu Hasil Pemilihan`, { size: 12.5, before: 1, after: 1 })] })
-          ]
-        }),
-        new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_TABLE, children: [pText('Tahap 11 s.d. Tahap 13', { bold: true, size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`Penerbitan SPPBJ (Tahap 11), Rapat Persiapan Penandatanganan Kontrak / Pre-Award Meeting (Tahap 12), dan Penandatanganan ${bentuk} Final (Tahap 13).`, { size: 12.5, before: 1, after: 1 })] }),
-            new TableCell({ borders: BORDER_TABLE, children: [pText(`PPK & Penyedia Terpilih — Naskah ${bentuk} Sah`, { size: 12.5, before: 1, after: 1 })] })
-          ]
-        })
+        }))
       ]
     }),
-    pText('Demikian Lembar Verifikasi Kelengkapan Berkas Dokumen Persiapan Pengadaan (Checklist DPP) ini diperiksa dan disahkan bersama sebagai lampiran tak terpisahkan dari Berita Acara Serah Terima dan Reviu DPP (BA-RDPP).', {
-      size: 13, before: 6, after: 8, keepNext: true
+    pBody8('Demikian Lembar Verifikasi Kelengkapan Berkas Dokumen Persiapan Pengadaan (Checklist DPP) ini diperiksa dan disahkan bersama sebagai lampiran tak terpisahkan dari Berita Acara Serah Terima dan Reviu DPP (BA-RDPP).', {
+      before: 140, after: 140, keepNext: true, keepLines: true
     }),
     buildDualSignatureStage8(
       'DIVERIFIKASI & DITERIMA OLEH:',
@@ -4436,35 +4577,47 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
 
   const pageProps = {
     size: { width: 11906, height: 16838 },
-    margin: { top: 760, right: 820, bottom: 760, left: 820 }
+    margin: { top: 1050, right: 1020, bottom: 980, left: 1150 }
   };
 
   return [
     {
       properties: {
         ...(isFirstStageInDoc ? {} : { type: SectionType.NEXT_PAGE }),
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen I Tahap 08: Surat Penyerahan DPP & Permintaan Pemilihan', noSuratPengantar) },
-      footers: { default: makeFooter('Dokumen I — Surat Penyerahan DPP & Permintaan Pemilihan') },
+      headers: { default: makeHeader('Surat Penyerahan DPP', noSuratPengantar) },
+      footers: {
+        first: makeFooter('Surat Penyerahan DPP & Permintaan Pemilihan'),
+        default: makeFooter('Surat Penyerahan DPP & Permintaan Pemilihan')
+      },
       children: doc1Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen II Tahap 08: Berita Acara Serah Terima & Reviu DPP (BA-RDPP)', noDpp) },
-      footers: { default: makeFooter('Dokumen II — Berita Acara Serah Terima & Reviu DPP (BA-RDPP)') },
+      headers: { default: makeHeader('BA Serah Terima & Reviu DPP', noDpp) },
+      footers: {
+        first: makeFooter('Berita Acara Serah Terima & Reviu DPP (BA-RDPP)'),
+        default: makeFooter('Berita Acara Serah Terima & Reviu DPP (BA-RDPP)')
+      },
       children: doc2Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen III Tahap 08: Lembar Checklist Verifikasi Kelengkapan Berkas DPP', noDpp) },
-      footers: { default: makeFooter('Dokumen III — Checklist Verifikasi Kelengkapan Berkas DPP') },
+      headers: { default: makeHeader('Checklist Kelengkapan DPP', noDpp) },
+      footers: {
+        first: makeFooter('Checklist Verifikasi Kelengkapan Berkas DPP'),
+        default: makeFooter('Checklist Verifikasi Kelengkapan Berkas DPP')
+      },
       children: doc3Children
     }
   ];
@@ -4562,7 +4715,9 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const ppkNip = (ppk && ppk.nip) || '19840101 200912 1 001';
 
   let ppNama = cleanNamaTanpaGelar((pejabatPengadaan && pejabatPengadaan.nama_lengkap) || 'INDRAYU FATIKA MAHARDIKA');
-  let ppNip = (pejabatPengadaan && pejabatPengadaan.nip) || '19950817 202012 2 003';
+  let ppNip = (pejabatPengadaan && pejabatPengadaan.nip && pejabatPengadaan.nip !== '-')
+    ? pejabatPengadaan.nip
+    : 'SK KPA KPU Kabupaten Ngawi';
   let ppJabatan = 'Pejabat Pengadaan Barang/Jasa';
   let ppTtdLabel = 'PEJABAT PENGADAAN BARANG/JASA';
   let leftUnitLabel = 'KPU Kabupaten Ngawi';
@@ -4591,59 +4746,151 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const bankPenyedia = (penyedia && penyedia.nama_bank) || 'Bank BRI Cabang Ngawi';
   const rekPenyedia = (penyedia && penyedia.no_rekening) || '0058-01-002481-30-8';
   const kualifikasiPenyedia = (penyedia && penyedia.kualifikasi_usaha) || 'Usaha Kecil';
+  const slaHari = Number(paket.masa_pelaksanaan_hari || 14);
+  const slaTerbilang = terbilangInt(slaHari).toLowerCase();
 
   // Nomenklatur Dokumen Dinamis
-  let doc1Title = '';
-  let doc1No = '';
-  let doc2Title = '';
-  let doc2No = '';
-  let doc3Title = '';
-  let doc3No = '';
+  let doc1Title = '', doc1Short = '', doc1No = '';
+  let doc2Title = '', doc2Short = '', doc2No = '';
+  let doc3Title = '', doc3Short = '', doc3No = '';
   let regDasarHukum = '';
 
   if (metode === 'E-Purchasing') {
     doc1Title = 'BUKTI PENDAFTARAN & PEMBUATAN PAKET TRANSAKSI E-PURCHASING KATALOG ELEKTRONIK V6';
+    doc1Short = 'Bukti Transaksi E-Purchasing';
     doc1No = paket.id_paket_katalog || ('ID-KAT-' + (paket.tahun_anggaran || '2026') + '-' + (paket.kode_paket_internal || '001'));
     doc2Title = 'BERITA ACARA KLARIFIKASI TEKNIS DAN NEGOSIASI HARGA DIGITAL (BA-KTND)';
+    doc2Short = 'BA Klarifikasi & Negosiasi (BA-KTND)';
     doc2No = paket.no_ba_nego || tahapRow.no_ba_nego || ('009/BA-KTND/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     doc3Title = 'BERITA ACARA HASIL PEMILIHAN E-PURCHASING (BAHP-EP)';
+    doc3Short = 'BA Hasil Pemilihan (BAHP-EP)';
     doc3No = tahapRow.nomor_dokumen || paket.no_bahp || tahapRow.no_bahp || ('009/BAHP-EP/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     regDasarHukum = 'Pasal 38 ayat (2) Perpres Nomor 16/2018 jo. Perpres 46/2025 dan Keputusan Kepala LKPP Nomor 177 Tahun 2024 tentang Tata Cara Penyelenggaraan Katalog Elektronik Versi 6.0';
   } else if (metode === 'Pengadaan Langsung') {
     doc1Title = 'SURAT PERMINTAAN PENAWARAN HARGA (SPP) PENGADAAN LANGSUNG';
+    doc1Short = 'Surat Permintaan Penawaran (SPP)';
     doc1No = paket.no_undangan_penawaran || ('009/SPP-PL/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     doc2Title = 'BERITA ACARA KLARIFIKASI TEKNIS DAN NEGOSIASI HARGA (BA-KTNH) PENGADAAN LANGSUNG';
+    doc2Short = 'BA Klarifikasi & Negosiasi (BA-KTNH)';
     doc2No = paket.no_ba_nego || tahapRow.no_ba_nego || ('009/BA-KTNH/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     doc3Title = 'BERITA ACARA HASIL PENGADAAN LANGSUNG (BAHPL)';
+    doc3Short = 'BA Hasil Pengadaan Langsung (BAHPL)';
     doc3No = tahapRow.nomor_dokumen || paket.no_bahp || tahapRow.no_bahp || ('009/BAHPL/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     regDasarHukum = 'Pasal 38 ayat (4) jo. Pasal 50 ayat (2) Perpres Nomor 16/2018 jo. Perpres Nomor 12/2021 dan Perpres Nomor 46/2025';
   } else if (metode === 'Tender') {
     doc1Title = 'RINGKASAN PENGUMUMAN TENDER & JADWAL PEMBUKTIAN KUALIFIKASI SPSE';
+    doc1Short = 'Ringkasan Pengumuman Tender';
     doc1No = paket.kode_tender_spse || '65781109';
     doc2Title = 'BERITA ACARA EVALUASI PENAWARAN, PEMBUKTIAN KUALIFIKASI & KLARIFIKASI TEKNIS (BAEPK)';
+    doc2Short = 'BA Evaluasi & Pembuktian (BAEPK)';
     doc2No = paket.no_ba_nego || tahapRow.no_ba_nego || ('009/BAEPK/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/POKJA-PBJ/KPU-NGW/V/2026');
     doc3Title = 'BERITA ACARA HASIL PEMILIHAN (BAHP) TENDER';
+    doc3Short = 'BA Hasil Pemilihan Tender (BAHP)';
     doc3No = tahapRow.nomor_dokumen || paket.no_bahp || tahapRow.no_bahp || ('009/BAHP/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/POKJA-PBJ/KPU-NGW/V/2026');
     regDasarHukum = 'Pasal 38 ayat (1) huruf e jo. Pasal 51 Perpres Nomor 16/2018 jo. Perpres Nomor 12/2021 dan Perpres Nomor 46/2025';
   } else {
     doc1Title = 'SURAT UNDANGAN PENUNJUKAN LANGSUNG & PENYAMPAIAN DOKUMEN PENAWARAN';
+    doc1Short = 'Undangan Penunjukan Langsung';
     doc1No = paket.no_undangan_penawaran || ('009/UND-PLK/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     doc2Title = 'BERITA ACARA KLARIFIKASI TEKNIS DAN NEGOSIASI HARGA PENUNJUKAN LANGSUNG';
+    doc2Short = 'BA Klarifikasi & Negosiasi';
     doc2No = paket.no_ba_nego || tahapRow.no_ba_nego || ('009/BA-KTNH-PLK/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     doc3Title = 'BERITA ACARA HASIL PENUNJUKAN LANGSUNG (BAH-PENLUK)';
+    doc3Short = 'BA Hasil Penunjukan Langsung';
     doc3No = tahapRow.nomor_dokumen || paket.no_bahp || tahapRow.no_bahp || ('009/BAH-PENLUK/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
     regDasarHukum = 'Pasal 38 ayat (1) huruf c jo. Pasal 41 Perpres Nomor 16/2018 jo. Perpres Nomor 12/2021 dan Perpres Nomor 46/2025';
   }
+
+  const CELL_PAD = { top: 75, bottom: 75, left: 105, right: 105 };
+  const CELL_PAD_NUM = { top: 70, bottom: 70, left: 60, right: 65 };
+  const CELL_PAD_KV = { top: 32, bottom: 32, left: 30, right: 30 };
+  const BORDER_DATA = {
+    top: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    bottom: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    left: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+    right: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' }
+  };
+
+  const pDocTitle = (text) => new Paragraph({
+    outlineLevel: 0,
+    alignment: AlignmentType.CENTER,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: 140, after: 45, line: 260 },
+    children: [new TextRun({ text, bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
+  });
+
+  const pSecHead = (text, opts = {}) => new Paragraph({
+    outlineLevel: 1,
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: opts.before ?? 160, after: opts.after ?? 65, line: 260 },
+    children: [new TextRun({ text, bold: true, size: 24, font: 'Cambria', color: '1E3A8A' })]
+  });
+
+  const pBody9 = (text, opts = {}) => new Paragraph({
+    alignment: opts.align || AlignmentType.JUSTIFY,
+    keepNext: !!opts.keepNext,
+    keepLines: !!opts.keepLines,
+    spacing: { before: opts.before ?? 50, after: opts.after ?? 85, line: opts.line ?? 268 },
+    children: [new TextRun({ text, bold: !!opts.bold, italics: !!opts.italic, size: opts.size || 22, font: 'Cambria', color: opts.color || '1E293B' })]
+  });
+
+  const pNum9 = (no, title, bodyText, opts = {}) => new Paragraph({
+    alignment: AlignmentType.JUSTIFY,
+    spacing: { before: opts.before ?? 35, after: opts.after ?? 60, line: 268 },
+    indent: { left: 380, hanging: 380 },
+    tabStops: [{ type: TabStopType.LEFT, position: 380 }],
+    children: [
+      new TextRun({ text: `${no}\t`, bold: true, size: 22, font: 'Cambria', color: '0F172A' }),
+      ...(title ? [new TextRun({ text: `${title}: `, bold: true, size: 22, font: 'Cambria', color: '0F172A' })] : []),
+      new TextRun({ text: bodyText, size: 22, font: 'Cambria', color: '1E293B' })
+    ]
+  });
+
+  const makeCellLines = (lines, opts = {}) => (Array.isArray(lines) ? lines : [lines]).map((line, i, arr) => new Paragraph({
+    alignment: opts.align || AlignmentType.JUSTIFY,
+    spacing: { before: i === 0 ? 15 : 10, after: i === arr.length - 1 ? 15 : 10, line: 252 },
+    children: [new TextRun({ text: String(line ?? ''), bold: !!opts.bold, italics: !!opts.italic, size: opts.size || 22, font: 'Cambria', color: opts.color || '1E293B' })]
+  }));
+
+  const makeKvRow = (label, value, valOpts = {}) => new TableRow({
+    cantSplit: true,
+    children: [
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 25, type: WidthType.PERCENTAGE },
+        children: [pText(label, { bold: true, size: 22, before: 10, after: 10, color: '1E293B' })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 3, type: WidthType.PERCENTAGE },
+        children: [pText(':', { bold: true, size: 22, align: AlignmentType.CENTER, before: 10, after: 10 })]
+      }),
+      new TableCell({
+        borders: BORDER_NONE,
+        margins: CELL_PAD_KV,
+        width: { size: 72, type: WidthType.PERCENTAGE },
+        children: Array.isArray(value)
+          ? value.map((v, i) => pText(v.text || v, { bold: !!(v.bold ?? valOpts.bold), italic: !!(v.italic ?? valOpts.italic), size: 22, before: i === 0 ? 10 : 6, after: i === value.length - 1 ? 10 : 6, color: v.color || valOpts.color || '1E293B' }))
+          : [pText(value, { bold: !!valOpts.bold, italic: !!valOpts.italic, size: 22, before: 10, after: 10, color: valOpts.color || '1E293B' })]
+      })
+    ]
+  });
 
   const makeHeader = (label, docNo = doc3No) => new Header({
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 0, after: 30 },
+        spacing: { before: 0, after: 60 },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 } },
         children: [
           new TextRun({
-            text: label + ' | No: ' + docNo,
-            size: 15,
+            text: `${label}  |  No: ${docNo}`,
+            size: 22,
             color: '64748B',
             font: 'Cambria',
             italics: true
@@ -4657,36 +4904,41 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     children: [
       new Paragraph({
         alignment: AlignmentType.RIGHT,
-        spacing: { before: 30, after: 0 },
+        spacing: { before: 60, after: 0 },
+        border: { top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 } },
         children: [
-          ...(prefixText ? [new TextRun({ text: prefixText + '  —  ', size: 15, color: '64748B', font: 'Cambria', italics: true })] : []),
-          new TextRun({ text: 'Halaman ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ text: ' dari ', size: 16, color: '64748B', font: 'Cambria' }),
-          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: '64748B', font: 'Cambria' })
+          ...(prefixText ? [new TextRun({ text: `${prefixText}  —  `, size: 22, color: '64748B', font: 'Cambria', italics: true })] : []),
+          new TextRun({ text: 'Halaman ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.CURRENT], size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ text: ' dari ', size: 22, color: '64748B', font: 'Cambria' }),
+          new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 22, color: '64748B', font: 'Cambria' })
         ]
       })
     ]
   });
 
+  const ppNipDisplay = ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? ('NIP. ' + ppNip) : ppNip) : 'SK KPA KPU Kabupaten Ngawi';
+
   // Tanda Tangan Single (Dokumen 1)
   const buildSingleSignatureStage9 = (title1, title2, locDate) => new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: BORDER_NONE,
     rows: [
       new TableRow({
         cantSplit: true,
         children: [
-          new TableCell({ borders: BORDER_NONE, width: { size: 50, type: WidthType.PERCENTAGE }, children: [new Paragraph({ children: [] })] }),
+          new TableCell({ borders: BORDER_NONE, width: { size: 48, type: WidthType.PERCENTAGE }, children: [new Paragraph({ children: [] })] }),
           new TableCell({
             borders: BORDER_NONE,
-            width: { size: 50, type: WidthType.PERCENTAGE },
+            margins: { top: 80, bottom: 40, left: 80, right: 40 },
+            width: { size: 52, type: WidthType.PERCENTAGE },
             children: [
-              pText(locDate, { align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(title1, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(title2, { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 180, keepNext: true }),
-              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? ('NIP. ' + ppNip) : ppNip) : 'Satuan Kerja KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 13, before: 0, after: 0 })
+              pText(locDate, { align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(title1, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(title2, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppNipDisplay, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           })
         ]
@@ -4697,30 +4949,33 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // Tanda Tangan 2 Pihak: Pelaksana vs Rekanan Penyedia (Dokumen 2)
   const buildDualSignatureStage9PelaksanaPenyedia = (locDate) => new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: BORDER_NONE,
     rows: [
       new TableRow({
         cantSplit: true,
         children: [
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 40, right: 100 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText('DIPERIKSA & DINEGOSIASIKAN OLEH:', { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText(ppTtdLabel, { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 14, before: 0, after: 180, keepNext: true }),
-              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? ('NIP. ' + ppNip) : ppNip) : 'Satuan Kerja KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 13, before: 0, after: 0 })
+              pText('PIHAK KESATU', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppTtdLabel, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppNipDisplay, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           }),
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 100, right: 40 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText(locDate, { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText('DISEPAKATI OLEH CALON PENYEDIA:', { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText(namaPenyedia, { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 180, keepNext: true }),
-              pText('( ' + direkturPenyedia + ' )', { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(jabatanPenyedia + ' | NPWP: ' + npwpPenyedia + ' | NIB: ' + nibPenyedia, { align: AlignmentType.CENTER, size: 12, before: 0, after: 0 })
+              pText(locDate, { align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('PIHAK KEDUA — PENYEDIA', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(namaPenyedia, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText('( ' + direkturPenyedia + ' )', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(jabatanPenyedia, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           })
         ]
@@ -4731,30 +4986,34 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // Tanda Tangan 2 Pihak: Ditetapkan Pelaksana & Diserahkan/Diketahui PPK (Dokumen 3)
   const buildDualSignatureStage9PelaksanaPPK = (locDate) => new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: BORDER_NONE,
     rows: [
       new TableRow({
         cantSplit: true,
         children: [
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 40, right: 100 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText('DITETAPKAN & DISERAHKAN OLEH:', { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText(ppTtdLabel, { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 14, before: 0, after: 180, keepNext: true }),
-              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText(ppNip && ppNip !== '-' ? (ppNip.match(/^\d/) ? ('NIP. ' + ppNip) : ppNip) : 'Satuan Kerja KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 13, before: 0, after: 0 })
+              pText('DITETAPKAN & DISERAHKAN OLEH:', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppTtdLabel, { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(leftUnitLabel, { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText('( ' + ppNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText(ppNipDisplay, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           }),
           new TableCell({
             borders: BORDER_NONE,
+            margins: { top: 80, bottom: 40, left: 100, right: 40 },
             width: { size: 50, type: WidthType.PERCENTAGE },
             children: [
-              pText(locDate, { align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText('DITERIMA & DITELAAH OLEH:', { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 2, keepNext: true }),
-              pText('PEJABAT PEMBUAT KOMITMEN (PPK)', { bold: true, align: AlignmentType.CENTER, size: 14.5, before: 0, after: 180, keepNext: true }),
-              pText('( ' + ppkNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 15, before: 0, after: 2, keepNext: true }),
-              pText('NIP. ' + ppkNip, { align: AlignmentType.CENTER, size: 14, before: 0, after: 0 })
+              pText(locDate, { align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('DITERIMA & DITELAAH OLEH:', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('PEJABAT PEMBUAT KOMITMEN (PPK)', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('KPU Kabupaten Ngawi', { align: AlignmentType.CENTER, size: 22, before: 0, after: 560, keepNext: true }),
+              pText('( ' + ppkNama + ' )', { bold: true, align: AlignmentType.CENTER, size: 22, before: 0, after: 15, keepNext: true }),
+              pText('NIP. ' + ppkNip, { align: AlignmentType.CENTER, size: 22, before: 0, after: 0 })
             ]
           })
         ]
@@ -4767,43 +5026,48 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // =========================================================================
   const doc1Children = [
     ...buildKopSuratKpu(settings),
-    pText(doc1Title, { bold: true, size: 18, align: AlignmentType.CENTER, before: 10, after: 3 }),
-    pText('Nomor Registrasi: ' + doc1No, { size: 14, align: AlignmentType.CENTER, italics: true, color: '1E3A8A', before: 0, after: 14 }),
-    pText(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, dalam rangka pelaksanaan pengadaan barang/jasa pemerintah pada Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'}, disampaikan dokumen resmi tahapan pemilihan penyedia sebagai berikut:`, { size: 14, before: 4, after: 8 }),
+    pDocTitle(doc1Title),
+    pText('Nomor Registrasi: ' + doc1No, { size: 22, align: AlignmentType.CENTER, bold: true, color: '1E3A8A', before: 0, after: 130, keepNext: true }),
+    pBody9(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, dalam rangka pelaksanaan pengadaan barang/jasa pemerintah pada Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'}, disampaikan dokumen resmi pelaksanaan pemilihan penyedia sebagai berikut:`, {
+      before: 20, after: 95
+    }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Paket Pekerjaan', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 70, type: WidthType.PERCENTAGE }, children: [pText(paket.nama_paket || '-', { bold: true, color: '1E3A8A', size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Paket Pekerjaan', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines(paket.nama_paket || '-', { bold: true, color: '1E3A8A' }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Kode Paket / RUP', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText((paket.kode_paket_internal || 'PBJ-2026-001') + ' / ' + (paket.kode_rup || 'RUP-657811-01'), { size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Kode Paket / Kode RUP', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines((paket.kode_paket_internal || 'PBJ-2026-001') + ' / ' + (paket.kode_rup || 'RUP-2026-657811-01')) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Metode & Pelaksana', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(metode + ' — Dilaksanakan oleh ' + pelaksana + ' (' + ppNama + ')', { size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Metode & Pelaksana', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines([`Metode Pemilihan: ${metode}`, `Pelaksana: ${pelaksana} (${ppNama})`]) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Pagu Anggaran & HPS', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText('Pagu: ' + formatRupiah(paguNominal) + ' | HPS / Referensi Harga: ' + formatRupiah(hpsNominal) + ' (Termasuk PPN 11% Franco Satker)', { bold: true, size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Pagu Anggaran & HPS', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines([`Pagu Anggaran DIPA: ${formatRupiah(paguNominal)}`, `HPS / Referensi Harga: ${formatRupiah(hpsNominal)} (Termasuk PPN 11% Franco Satker)`], { bold: true }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Calon Rekanan Penyedia', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [
-            pText(namaPenyedia + ' (Pimpinan: ' + direkturPenyedia + ')', { bold: true, size: 13, before: 1, after: 1 }),
-            pText('NPWP: ' + npwpPenyedia + ' | NIB: ' + nibPenyedia + ' (OSS-RBA Valid)', { size: 12.5, bold: true, color: '1E3A8A', before: 0, after: 1 }),
-            pText('KBLI Terdaftar: ' + kbliPenyedia + ' (' + kualifikasiPenyedia + ')', { size: 12, color: '334155', before: 0, after: 1 })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Calon Rekanan Penyedia', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [
+            pText(`${namaPenyedia} (Pimpinan: ${direkturPenyedia})`, { bold: true, size: 22, before: 10, after: 10 }),
+            pText(`NPWP: ${npwpPenyedia}  |  NIB: ${nibPenyedia} (OSS-RBA Valid)`, { bold: true, color: '1E3A8A', size: 22, before: 6, after: 10 }),
+            pText(`KBLI Terdaftar: ${kbliPenyedia} (${kualifikasiPenyedia})`, { color: '334155', size: 22, before: 6, after: 10 })
           ] })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Landasan Yuridis', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(regDasarHukum, { size: 12.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Landasan Yuridis', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(regDasarHukum) })
         ]})
       ]
     }),
-    pText('Demikian dokumen pendaftaran / permintaan pemilihan ini dibuat dengan sebenarnya untuk dipergunakan sebagai dasar pelaksanaan klarifikasi teknis dan negosiasi harga pada Tahap 09.', { size: 14, before: 8, after: 12, keepNext: true }),
+    pBody9('Demikian dokumen pendaftaran / permintaan pemilihan ini dibuat dengan sebenarnya untuk dipergunakan sebagai dasar pelaksanaan klarifikasi teknis dan negosiasi harga dalam proses pemilihan penyedia.', {
+      before: 140, after: 140, keepNext: true, keepLines: true
+    }),
     buildSingleSignatureStage9('DIBUAT & DITETAPKAN OLEH:', ppTtdLabel, 'Ditetapkan di Ngawi, ' + tglTahap9Str)
   ];
 
@@ -4815,18 +5079,19 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       tableHeader: true,
       cantSplit: true,
       children: [
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 35, type: WidthType.PERCENTAGE }, children: [pText('Uraian Barang & Spesifikasi Teknis', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 10, type: WidthType.PERCENTAGE }, children: [pText('Vol / Sat', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 13, type: WidthType.PERCENTAGE }, children: [pText('HPS Satuan', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 13, type: WidthType.PERCENTAGE }, children: [pText('Penawaran Awal', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 12, type: WidthType.PERCENTAGE }, children: [pText('Hasil Nego Sat', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] }),
-        new TableCell({ borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 12, type: WidthType.PERCENTAGE }, children: [pText('Subtotal Sepakat', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 12, before: 2, after: 2 })] })
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 5, type: WidthType.PERCENTAGE }, children: [pText('No', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 33, type: WidthType.PERCENTAGE }, children: [pText('Uraian Barang & Spesifikasi', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 8, type: WidthType.PERCENTAGE }, children: [pText('Vol', { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER, size: 22, before: 15, after: 15 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 14, type: WidthType.PERCENTAGE }, children: makeCellLines(['HPS Satuan', '(Rp)'], { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER }) }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 13, type: WidthType.PERCENTAGE }, children: makeCellLines(['Penawaran', '(Rp)'], { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER }) }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 13, type: WidthType.PERCENTAGE }, children: makeCellLines(['Nego Satuan', '(Rp)'], { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER }) }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, width: { size: 14, type: WidthType.PERCENTAGE }, children: makeCellLines(['Subtotal', '(Rp)'], { bold: true, color: 'FFFFFF', align: AlignmentType.CENTER }) })
       ]
     })
   ];
 
   const computedItems = cleanProrateItemPrices(items, hpsNominal, penawaranAwal, sepakatKontrak);
+  const fmtAngka = (val) => formatRupiah(val).replace(/^Rp\s*/i, '');
 
   if (computedItems && computedItems.length > 0) {
     computedItems.forEach((it, idx) => {
@@ -4838,16 +5103,16 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       itemNegoRows.push(new TableRow({
         cantSplit: true,
         children: [
-          new TableCell({ borders: BORDER_TABLE, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 12, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [
-            pText(it.uraian_item || 'Barang Kebutuhan Satker', { bold: true, size: 12, before: 1, after: 1 }),
-            pText(it.spesifikasi_teknis || it.merk_tipe_katalog || 'Standar KAK & TKDN Satker', { size: 10.5, color: '64748B', before: 0, after: 1 })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [
+            pText(it.uraian_item || 'Barang Kebutuhan Satker', { bold: true, size: 22, before: 10, after: 12 }),
+            pText(it.spesifikasi_teknis || it.merk_tipe_katalog || 'Standar KAK & TKDN Satker', { size: 22, color: '475569', before: 0, after: 10 })
           ]}),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(vol + ' ' + (it.satuan || 'Unit'), { align: AlignmentType.CENTER, size: 12, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(hpsSat), { align: AlignmentType.RIGHT, size: 11.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(penSat), { align: AlignmentType.RIGHT, size: 11.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(negoSat), { align: AlignmentType.RIGHT, bold: true, color: '15803D', size: 11.5, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(subtotalNego), { align: AlignmentType.RIGHT, bold: true, color: '1E3A8A', size: 11.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: makeCellLines([String(vol), it.satuan || 'Unit'], { align: AlignmentType.CENTER }) }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(hpsSat), { align: AlignmentType.RIGHT, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(penSat), { align: AlignmentType.RIGHT, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(negoSat), { align: AlignmentType.RIGHT, bold: true, color: '15803D', size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(subtotalNego), { align: AlignmentType.RIGHT, bold: true, color: '1E3A8A', size: 22, before: 10, after: 10 })] })
         ]
       }));
     });
@@ -4855,13 +5120,13 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     itemNegoRows.push(new TableRow({
       cantSplit: true,
       children: [
-        new TableCell({ borders: BORDER_TABLE, children: [pText('1', { align: AlignmentType.CENTER, size: 12, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText(paket.nama_paket || 'Paket Pengadaan', { bold: true, size: 12, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText('1 Paket', { align: AlignmentType.CENTER, size: 12, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(hpsNominal), { align: AlignmentType.RIGHT, size: 11.5, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(penawaranAwal), { align: AlignmentType.RIGHT, size: 11.5, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(sepakatKontrak), { align: AlignmentType.RIGHT, bold: true, color: '15803D', size: 11.5, before: 1, after: 1 })] }),
-        new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(sepakatKontrak), { align: AlignmentType.RIGHT, bold: true, color: '1E3A8A', size: 11.5, before: 1, after: 1 })] })
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText('1', { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(paket.nama_paket || 'Paket Pengadaan', { bold: true, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: makeCellLines(['1', 'Paket'], { align: AlignmentType.CENTER }) }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(hpsNominal), { align: AlignmentType.RIGHT, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(penawaranAwal), { align: AlignmentType.RIGHT, size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(sepakatKontrak), { align: AlignmentType.RIGHT, bold: true, color: '15803D', size: 22, before: 10, after: 10 })] }),
+        new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, children: [pText(fmtAngka(sepakatKontrak), { align: AlignmentType.RIGHT, bold: true, color: '1E3A8A', size: 22, before: 10, after: 10 })] })
       ]
     }));
   }
@@ -4874,59 +5139,63 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   itemNegoRows.push(new TableRow({
     cantSplit: true,
     children: [
-      new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, columnSpan: 3, children: [pText('TOTAL HASIL NEGOSIASI HARGA KONTRAK (TERMASUK PPN 11%):', { bold: true, size: 12, align: AlignmentType.RIGHT, before: 2, after: 2 })] }),
-      new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(formatRupiah(sumHps), { bold: true, size: 11.5, align: AlignmentType.RIGHT, before: 2, after: 2 })] }),
-      new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(formatRupiah(sumPen), { bold: true, size: 11.5, align: AlignmentType.RIGHT, before: 2, after: 2 })] }),
-      new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, columnSpan: 2, children: [pText(formatRupiah(sumNego), { bold: true, color: '1E3A8A', size: 12.5, align: AlignmentType.RIGHT, before: 2, after: 2 })] })
+      new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, columnSpan: 3, children: [pText('TOTAL HARGA (TERMASUK PPN 11%)', { bold: true, size: 22, align: AlignmentType.RIGHT, before: 15, after: 15 })] }),
+      new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(fmtAngka(sumHps), { bold: true, size: 22, align: AlignmentType.RIGHT, before: 15, after: 15 })] }),
+      new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(fmtAngka(sumPen), { bold: true, size: 22, align: AlignmentType.RIGHT, before: 15, after: 15 })] }),
+      new TableCell({ borders: BORDER_DATA, margins: CELL_PAD_NUM, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, columnSpan: 2, children: [pText(formatRupiah(sumNego), { bold: true, color: '1E3A8A', size: 22, align: AlignmentType.RIGHT, before: 15, after: 15 })] })
     ]
   }));
 
   const doc2Children = [
     ...buildKopSuratKpu(settings),
-    pText(doc2Title, { bold: true, size: 18, align: AlignmentType.CENTER, before: 10, after: 3 }),
-    pText('Nomor: ' + doc2No, { size: 14, align: AlignmentType.CENTER, italics: true, color: '1E3A8A', before: 0, after: 14 }),
-    pText(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, kami yang bertanda tangan di bawah ini telah melaksanakan klarifikasi teknis dan negosiasi harga dengan rincian sebagai berikut:`, { size: 14, before: 4, after: 8 }),
+    pDocTitle(doc2Title),
+    pText('Nomor: ' + doc2No, { size: 22, align: AlignmentType.CENTER, bold: true, color: '1E3A8A', before: 0, after: 130, keepNext: true }),
+    pBody9(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, kami yang bertanda tangan di bawah ini telah melaksanakan klarifikasi teknis dan negosiasi harga dengan rincian sebagai berikut:`, {
+      before: 20, after: 80
+    }),
+    pSecHead('I. PIHAK KESATU (PELAKSANA PEMILIHAN PENYEDIA)', { before: 70, after: 35 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
       rows: [
-        new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_NONE, width: { size: 4, type: WidthType.PERCENTAGE }, children: [pText('1.', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, width: { size: 26, type: WidthType.PERCENTAGE }, children: [pText('Nama / NIP', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, width: { size: 70, type: WidthType.PERCENTAGE }, children: [pText(': ' + ppNama + ' / ' + (ppNip.match(/^\d/) ? ('NIP. ' + ppNip) : ppNip), { bold: true, size: 13, before: 1, after: 1 })] })
-        ]}),
-        new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_NONE, children: [pText('', { size: 13 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [pText('Jabatan / Unit', { size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [pText(': ' + ppJabatan + ' ' + leftUnitLabel + ', bertindak selaku Pelaksana Pemilihan Penyedia, selanjutnya disebut PIHAK KESATU.', { size: 13, before: 1, after: 1 })] })
-        ]}),
-        new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_NONE, children: [pText('2.', { bold: true, size: 13, before: 2, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [pText('Nama Wakil Penyedia', { bold: true, size: 13, before: 2, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [pText(': ' + direkturPenyedia + ' (' + jabatanPenyedia + ')', { bold: true, size: 13, before: 2, after: 1 })] })
-        ]}),
-        new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_NONE, children: [pText('', { size: 13 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [pText('Badan Usaha / Legalitas', { size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_NONE, children: [
-            pText(': ' + namaPenyedia + ' (' + kualifikasiPenyedia + '), beralamat di ' + alamatPenyedia + '.', { size: 13, before: 1, after: 1 }),
-            pText('  NPWP: ' + npwpPenyedia + ' | NIB: ' + nibPenyedia + ' (OSS-RBA Terverifikasi)', { size: 12.5, bold: true, color: '1E3A8A', before: 0, after: 1 }),
-            pText('  KBLI Terdaftar: ' + kbliPenyedia + ', selanjutnya disebut PIHAK KEDUA.', { size: 12, color: '334155', before: 0, after: 1 })
-          ] })
-        ]})
+        makeKvRow('Nama', ppNama, { bold: true }),
+        makeKvRow('NIP / SK', ppNipDisplay),
+        makeKvRow('Jabatan', `${ppJabatan} ${leftUnitLabel}`),
+        makeKvRow('Kedudukan', 'Pelaksana Pemilihan Penyedia yang melakukan klarifikasi teknis dan negosiasi harga, selanjutnya disebut PIHAK KESATU.', { italic: true, color: '334155' })
       ]
     }),
-    pText('PIHAK KESATU dan PIHAK KEDUA secara bersama-sama telah melaksanakan klarifikasi teknis dan negosiasi harga atas Paket Pekerjaan "' + (paket.nama_paket || '-') + '", dengan hasil kesepakatan sebagai berikut:', { size: 13.5, before: 8, after: 6 }),
-    pText('A. HASIL KLARIFIKASI SPESIFIKASI TEKNIS & PERSYARATAN KAK:', { bold: true, size: 14, color: '1E3A8A', before: 6, after: 3, keepNext: true }),
-    pText('1. Kesesuaian Spesifikasi Teknis: PIHAK KEDUA menyatakan sanggup dan menjamin bahwa 100% item barang yang diserahkan adalah barang baru, asli (original), bukan rekondisi, serta memenuhi seluruh parameter Kerangka Acuan Kerja (KAK) dan Spesifikasi Teknis PPK.', { size: 13, before: 2, after: 3 }),
-    pText('2. Jangka Waktu Pelaksanaan & SLA Pengiriman: Pengiriman dan serah terima disepakati selesai dalam waktu ' + (paket.masa_pelaksanaan_hari || 14) + ' (empat belas) hari kalender terhitung sejak penandatanganan kontrak/SPMK, dengan sistem penyerahan franco Kantor KPU Kabupaten Ngawi.', { size: 13, before: 2, after: 3 }),
-    pText('3. Layanan Purna Jual & Garansi: Disepakati masa garansi resmi purna jual pabrikan minimal 1 (satu) tahun (365 hari kalender) disertai penggantian unit baru apabila terjadi kerusakan/cacat pabrik dalam 30 hari pertama.', { size: 13, before: 2, after: 6 }),
-    pText('B. HASIL NEGOSIASI HARGA & EFISIENSI BELANJA NEGARA:', { bold: true, size: 14, color: '1E3A8A', before: 6, after: 3, keepNext: true }),
+    pSecHead('II. PIHAK KEDUA (CALON PENYEDIA BARANG/JASA)', { before: 90, after: 35 }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
+      rows: [
+        makeKvRow('Nama Wakil Sah', `${direkturPenyedia} (${jabatanPenyedia})`, { bold: true }),
+        makeKvRow('Badan Usaha', `${namaPenyedia} (${kualifikasiPenyedia})`, { bold: true }),
+        makeKvRow('Alamat Kantor', alamatPenyedia),
+        makeKvRow('Legalitas Usaha', [
+          { text: `NPWP: ${npwpPenyedia}  |  NIB: ${nibPenyedia} (OSS-RBA Terverifikasi)`, bold: true, color: '1E3A8A' },
+          { text: `KBLI Terdaftar: ${kbliPenyedia}`, color: '334155' }
+        ]),
+        makeKvRow('Kedudukan', 'Calon Penyedia Barang/Jasa peserta negosiasi, selanjutnya disebut PIHAK KEDUA.', { italic: true, color: '334155' })
+      ]
+    }),
+    pBody9('PIHAK KESATU dan PIHAK KEDUA secara bersama-sama telah melaksanakan klarifikasi teknis dan negosiasi harga atas Paket Pekerjaan "' + (paket.nama_paket || '-') + '", dengan hasil kesepakatan sebagai berikut:', {
+      before: 110, after: 75
+    }),
+    pSecHead('A. HASIL KLARIFIKASI SPESIFIKASI TEKNIS & PERSYARATAN KAK', { before: 80, after: 50 }),
+    pNum9('1.', 'Kesesuaian Spesifikasi Teknis', 'PIHAK KEDUA menyatakan sanggup dan menjamin bahwa 100% item barang yang diserahkan adalah barang baru, asli (original), bukan rekondisi, serta memenuhi seluruh parameter Kerangka Acuan Kerja (KAK) dan Spesifikasi Teknis PPK.'),
+    pNum9('2.', 'Jangka Waktu Pelaksanaan & SLA Pengiriman', `Pengiriman dan serah terima disepakati selesai dalam waktu ${slaHari} (${slaTerbilang}) hari kalender terhitung sejak penandatanganan kontrak/SPMK, dengan sistem penyerahan franco Kantor KPU Kabupaten Ngawi.`),
+    pNum9('3.', 'Layanan Purna Jual & Garansi', 'Disepakati masa garansi resmi purna jual pabrikan minimal 1 (satu) tahun (365 hari kalender) disertai penggantian unit baru apabila terjadi kerusakan/cacat pabrik dalam 30 hari pertama.', { after: 90 }),
+    pSecHead('B. HASIL NEGOSIASI HARGA & RINCIAN ITEM', { before: 120, after: 65 }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: itemNegoRows
     }),
-    pText('C. REKAPITULASI EFISIENSI ANGGARAN & PENGHEMATAN BELANJA NEGARA:', { bold: true, size: 14, color: '1E3A8A', before: 8, after: 3, keepNext: true }),
-    pText('Berdasarkan hasil negosiasi di atas, diperoleh efisiensi anggaran negara terhadap Nilai HPS sebesar ' + formatRupiah(efisiensiHps) + ' (' + persenEfisiensiHps + '%) dan efisiensi terhadap Pagu Anggaran sebesar ' + formatRupiah(efisiensiPagu) + ' (' + persenEfisiensiPagu + '%). Harga kesepakatan final sebesar ' + formatRupiah(sepakatKontrak) + ' (' + terbilangRupiah(sepakatKontrak) + ') telah dinyatakan sah, wajar, dan dapat dipertanggungjawabkan sesuai ketentuan perundang-undangan.', { size: 13, before: 2, after: 10, keepNext: true }),
+    pSecHead('C. REKAPITULASI EFISIENSI ANGGARAN BELANJA NEGARA', { before: 160, after: 60 }),
+    pBody9('Berdasarkan hasil negosiasi di atas, diperoleh efisiensi anggaran negara terhadap Nilai HPS sebesar ' + formatRupiah(efisiensiHps) + ' (' + persenEfisiensiHps + '%) dan efisiensi terhadap Pagu Anggaran sebesar ' + formatRupiah(efisiensiPagu) + ' (' + persenEfisiensiPagu + '%). Harga kesepakatan final sebesar ' + formatRupiah(sepakatKontrak) + ' (' + terbilangRupiah(sepakatKontrak) + ') telah dinyatakan sah, wajar, dan dapat dipertanggungjawabkan sesuai ketentuan perundang-undangan.', {
+      before: 20, after: 140, keepNext: true, keepLines: true
+    }),
     buildDualSignatureStage9PelaksanaPenyedia('Ditetapkan di Ngawi, ' + tglTahap9Str)
   ];
 
@@ -4935,85 +5204,105 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   // =========================================================================
   const doc3Children = [
     ...buildKopSuratKpu(settings),
-    pText(doc3Title, { bold: true, size: 18, align: AlignmentType.CENTER, before: 10, after: 3 }),
-    pText('Nomor: ' + doc3No, { size: 14, align: AlignmentType.CENTER, italics: true, color: '1E3A8A', before: 0, after: 14 }),
-    pText(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, ${ppJabatan} ${leftUnitLabel} telah menetapkan secara resmi Hasil Pelaksanaan Pemilihan Penyedia atas Paket Pengadaan berikut:`, { size: 14, before: 4, after: 8 }),
+    pDocTitle(doc3Title),
+    pText('Nomor: ' + doc3No, { size: 22, align: AlignmentType.CENTER, bold: true, color: '1E3A8A', before: 0, after: 130, keepNext: true }),
+    pBody9(`${hariTanggalTahap9.kalimatFormal}, bertempat di ${tempatPemilihan}, ${ppJabatan} ${leftUnitLabel} telah menetapkan secara resmi Hasil Pelaksanaan Pemilihan Penyedia atas Paket Pengadaan berikut:`, {
+      before: 20, after: 95
+    }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_DATA,
       rows: [
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Nama Paket Pengadaan', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, width: { size: 70, type: WidthType.PERCENTAGE }, children: [pText(paket.nama_paket || '-', { bold: true, color: '1E3A8A', size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, width: { size: 30, type: WidthType.PERCENTAGE }, children: [pText('Nama Paket Pengadaan', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, width: { size: 70, type: WidthType.PERCENTAGE }, children: makeCellLines(paket.nama_paket || '-', { bold: true, color: '1E3A8A' }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Metode Pemilihan', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(metode + ' (' + pelaksana + ')', { size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Metode Pemilihan', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(`${metode} (${pelaksana})`) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Penyedia Terpilih / Pemenang', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(namaPenyedia, { bold: true, color: '15803D', size: 13.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Penyedia Terpilih / Pemenang', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(namaPenyedia, { bold: true, color: '15803D' }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Wakil Sah / Penandatangan', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(direkturPenyedia + ' (' + jabatanPenyedia + ')', { bold: true, size: 13, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Wakil Sah / Penandatangan', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(`${direkturPenyedia} (${jabatanPenyedia})`, { bold: true }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('NIB & NPWP Penyedia', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText('NIB: ' + nibPenyedia + ' (Terdaftar OSS-RBA) | NPWP: ' + npwpPenyedia, { bold: true, color: '1E3A8A', size: 12.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('NIB & NPWP Penyedia', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines([`NIB: ${nibPenyedia} (Terdaftar OSS-RBA)`, `NPWP: ${npwpPenyedia}`], { bold: true, color: '1E3A8A' }) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('KBLI Legalitas Usaha', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText('KBLI ' + kbliPenyedia, { size: 12.5, color: '0F172A', before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('KBLI Legalitas Usaha', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(`KBLI ${kbliPenyedia}`) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Rekening Bank & Kualifikasi', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [pText(bankPenyedia + ' (' + rekPenyedia + ') | ' + kualifikasiPenyedia + ' (Afirmasi UMK Pasal 65 Perpres PBJ)', { size: 12.5, before: 1, after: 1 })] })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Rekening Bank & Kualifikasi', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines([`${bankPenyedia} (No. Rek: ${rekPenyedia})`, `${kualifikasiPenyedia} — Afirmasi UMK Pasal 65 Perpres PBJ`]) })
         ]}),
         new TableRow({ cantSplit: true, children: [
-          new TableCell({ borders: BORDER_TABLE, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Nilai Hasil Negosiasi (Final)', { bold: true, size: 13, before: 1, after: 1 })] }),
-          new TableCell({ borders: BORDER_TABLE, children: [
-            pText(formatRupiah(sepakatKontrak) + ' (Termasuk PPN 11%)', { bold: true, color: '1E3A8A', size: 14, before: 1, after: 1 }),
-            pText('Terbilang: ' + terbilangRupiah(sepakatKontrak), { italics: true, color: '475569', size: 12, before: 0, after: 1 })
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F8FAFC', type: ShadingType.CLEAR }, children: [pText('Nilai Hasil Negosiasi (Final)', { bold: true, size: 22, before: 10, after: 10 })] }),
+          new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [
+            pText(`${formatRupiah(sepakatKontrak)} (Termasuk PPN 11%)`, { bold: true, color: '1E3A8A', size: 22, before: 10, after: 8 }),
+            pText(`Terbilang: ${terbilangRupiah(sepakatKontrak)}`, { italic: true, color: '475569', size: 22, before: 0, after: 10 }),
+            pText(`Efisiensi: ${formatRupiah(efisiensiHps)} (${persenEfisiensiHps}%) vs HPS  |  ${formatRupiah(efisiensiPagu)} (${persenEfisiensiPagu}%) vs Pagu DIPA`, { bold: true, color: '15803D', size: 22, before: 0, after: 10 })
           ]})
         ]})
       ]
     }),
-    pText('Penyedia tersebut di atas dinyatakan memenuhi persyaratan legalitas, kualifikasi, administrasi, teknis, dan harga dengan status Konfirmasi Status Wajib Pajak (KSWP) Valid, serta TIDAK terdaftar dalam Daftar Hitam (Blacklist) Nasional LKPP.', { size: 13.5, before: 8, after: 6 }),
-    pText('Berita Acara Hasil Pemilihan ini disampaikan kepada Pejabat Pembuat Komitmen (PPK) untuk diperiksa dan ditelaah pada Tahap 10, sebagai bahan pertimbangan penerbitan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ) pada Tahap 11. Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.', { size: 13.5, before: 2, after: 12, keepNext: true }),
+    pBody9('Penyedia tersebut di atas dinyatakan memenuhi persyaratan legalitas, kualifikasi, administrasi, teknis, dan harga dengan status Konfirmasi Status Wajib Pajak (KSWP) Valid, serta TIDAK terdaftar dalam Daftar Hitam (Blacklist) Nasional LKPP.', {
+      before: 120, after: 75
+    }),
+    pBody9('Berita Acara Hasil Pemilihan ini disampaikan kepada Pejabat Pembuat Komitmen (PPK) untuk dilakukan reviu dan pemeriksaan, sebagai bahan pertimbangan penerbitan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ). Demikian Berita Acara ini dibuat untuk dipergunakan sebagaimana mestinya.', {
+      before: 20, after: 140, keepNext: true, keepLines: true
+    }),
     buildDualSignatureStage9PelaksanaPPK('Ditetapkan di Ngawi, ' + tglTahap9Str)
   ];
 
   const pageProps = {
     size: { width: 11906, height: 16838 },
-    margin: { top: 760, right: 820, bottom: 760, left: 820 }
+    margin: { top: 1050, right: 980, bottom: 980, left: 1100 }
   };
 
   return [
     {
       properties: {
         ...(isFirstStageInDoc ? {} : { type: SectionType.NEXT_PAGE }),
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen I Tahap 09: ' + doc1Title, doc1No) },
-      footers: { default: makeFooter('Dokumen I — ' + doc1Title) },
+      headers: { default: makeHeader(doc1Short, doc1No) },
+      footers: {
+        first: makeFooter(doc1Short),
+        default: makeFooter(doc1Short)
+      },
       children: doc1Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen II Tahap 09: ' + doc2Title, doc2No) },
-      footers: { default: makeFooter('Dokumen II — ' + doc2Title) },
+      headers: { default: makeHeader(doc2Short, doc2No) },
+      footers: {
+        first: makeFooter(doc2Short),
+        default: makeFooter(doc2Short)
+      },
       children: doc2Children
     },
     {
       properties: {
         type: SectionType.NEXT_PAGE,
+        titlePage: true,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen III Tahap 09: ' + doc3Title, doc3No) },
-      footers: { default: makeFooter('Dokumen III — ' + doc3Title) },
+      headers: { default: makeHeader(doc3Short, doc3No) },
+      footers: {
+        first: makeFooter(doc3Short),
+        default: makeFooter(doc3Short)
+      },
       children: doc3Children
     }
   ];
@@ -5099,7 +5388,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       new Paragraph({
         alignment: AlignmentType.RIGHT,
         children: [
-          new TextRun({ text: 'SI-PRABU v3.0 Satker 657811 — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
+          new TextRun({ text: 'KPU Kabupaten Ngawi (Satker 657811) — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.CURRENT], size: 16, font: 'Cambria', color: '1E3A8A', bold: true }),
           new TextRun({ text: ' dari ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, font: 'Cambria', color: '1E3A8A', bold: true })
@@ -5242,7 +5531,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
             margins: { top: 120, bottom: 120, left: 160, right: 160 },
             children: [
               pText('KEPUTUSAN PPK: DISETUJUI PENUH UNTUK DITERBITKAN SPPBJ', { bold: true, color: '15803D', size: 23, align: AlignmentType.CENTER, before: 40, after: 30 }),
-              pText('Laporan Hasil Pemilihan Penyedia (BAHP-EP) yang disampaikan oleh Pejabat Pengadaan DITERIMA DAN DISETUJUI SECARA PENUH. Proses pengadaan dinyatakan memenuhi seluruh aspek legalitas, teknis, administratif, dan akuntabilitas keuangan negara, sehingga dapat langsung dilanjutkan ke Tahap 11: Penerbitan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ).', { align: AlignmentType.JUSTIFY, size: 21, line: 268, before: 0, after: 30 })
+              pText('Laporan Hasil Pemilihan Penyedia (BAHP-EP) yang disampaikan oleh Pejabat Pengadaan DITERIMA DAN DISETUJUI SECARA PENUH. Proses pengadaan dinyatakan memenuhi seluruh aspek legalitas, teknis, administratif, dan akuntabilitas keuangan negara, sehingga dapat langsung dilanjutkan ke Penerbitan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ).', { align: AlignmentType.JUSTIFY, size: 21, line: 268, before: 0, after: 30 })
             ]
           })
         ]})
@@ -5393,7 +5682,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     
     // PENOMORAN PROFESIONAL HANGING INDENT
     pListItem('1.', 'Persetujuan Penuh Laporan Hasil Pemilihan', 'Berdasarkan hasil reviu mendalam dan pengujian tuntas integritas kualifikasi, KSWP valid, bebas sanksi daftar hitam, serta validasi beneficial ownership, PPK MENYETUJUI SECARA PENUH Laporan Hasil Pemilihan Penyedia yang disampaikan oleh Pejabat Pengadaan;'),
-    pListItem('2.', 'Instruksi Penerbitan SPPBJ', 'Menginstruksikan kepada Pejabat Pengadaan dan Staf Administrasi Pengadaan untuk segera memproses dan menyiapkan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ) pada Tahap 11 sesuai format Keputusan KPU RI Nomor 1530 Tahun 2024;'),
+    pListItem('2.', 'Instruksi Penerbitan SPPBJ', 'Menginstruksikan kepada Pejabat Pengadaan dan Staf Administrasi Pengadaan untuk segera memproses dan menyiapkan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ) sesuai format Keputusan KPU RI Nomor 1530 Tahun 2024;'),
     pListItem('3.', 'Kesiapan Penandatanganan Kontrak SPK', 'Memastikan calon penyedia menyampaikan dokumen pendukung final dan kesiapan penandatanganan Surat Perintah Kerja (SPK) / Kontrak Pengadaan Barang.'),
 
     pText('Demikian surat penetapan persetujuan ini disampaikan untuk dapat segera ditindaklanjuti sebagaimana mestinya.', { align: AlignmentType.JUSTIFY, size: 21, line: 268, before: 60, after: 120, keepNext: true }),
@@ -5416,7 +5705,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         ...(isFirstStageInDoc ? {} : { type: SectionType.NEXT_PAGE }),
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen I Tahap 10: Berita Acara Reviu PPK', noBaReviu) },
+      headers: { default: makeHeader('Berita Acara Reviu Hasil Pemilihan oleh PPK', noBaReviu) },
       footers: { default: makeFooter('Dokumen I — Berita Acara Reviu PPK') },
       children: doc1Children
     },
@@ -5425,7 +5714,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         type: SectionType.NEXT_PAGE,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen II Tahap 10: Lembar Uji Tuntas BO & KSWP', noLutBo) },
+      headers: { default: makeHeader('Lembar Uji Tuntas BO & KSWP', noLutBo) },
       footers: { default: makeFooter('Dokumen II — Uji Tuntas BO & KSWP') },
       children: doc2Children
     },
@@ -5434,7 +5723,7 @@ function buildStage10Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         type: SectionType.NEXT_PAGE,
         page: pageProps
       },
-      headers: { default: makeHeader('Dokumen III Tahap 10: Surat Persetujuan Hasil Pemilihan', noStRev) },
+      headers: { default: makeHeader('Surat Persetujuan Hasil Pemilihan', noStRev) },
       footers: { default: makeFooter('Dokumen III — Surat Persetujuan Hasil Pemilihan') },
       children: doc3Children
     }
@@ -5511,7 +5800,7 @@ function buildStage11Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       new Paragraph({
         alignment: AlignmentType.RIGHT,
         children: [
-          new TextRun({ text: 'SI-PRABU v3.0 Satker 657811 — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
+          new TextRun({ text: 'KPU Kabupaten Ngawi (Satker 657811) — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.CURRENT], size: 16, font: 'Cambria', color: '1E3A8A', bold: true }),
           new TextRun({ text: ' dari ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, font: 'Cambria', color: '1E3A8A', bold: true })
@@ -5672,7 +5961,7 @@ function buildStage11Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       pText('Sebagai Penyedia Barang/Jasa untuk melaksanakan pekerjaan tersebut di atas, dengan ketentuan dan kewajiban hukum sebagai berikut:', { size: 21, align: AlignmentType.JUSTIFIED, before: 40, after: 30 }),
 
       pListItem('1.', 'Kewajiban Penandatanganan Kontrak', 'Saudara diwajibkan untuk menandatangani Kontrak / Surat Pesanan paling lambat 14 (empat belas) hari kerja setelah diterbitkannya Surat Penunjukan Penyedia Barang/Jasa (SPPBJ) ini. Kepastian hari, tanggal, dan mekanisme penandatanganan Kontrak akan disepakati bersama dalam Rapat Persiapan Penandatanganan Kontrak (PAM).'),
-      pListItem('2.', 'Undangan Rapat Persiapan Penandatanganan Kontrak (PAM)', 'Guna mematangkan substansi draf kontrak, verifikasi rekening pembayaran bank rekanan, jadwal pengiriman, serta menetapkan jadwal definitif penandatanganan kontrak, Saudara diundang menghadiri Rapat Persiapan Penandatanganan Kontrak (Pre-Award Meeting / PAM) Tahap 12 yang jadwal pelaksanaannya dikoordinasikan lebih lanjut oleh PPK.'),
+      pListItem('2.', 'Undangan Rapat Persiapan Penandatanganan Kontrak (PAM)', 'Guna mematangkan substansi draf kontrak, verifikasi rekening pembayaran bank rekanan, jadwal pengiriman, serta menetapkan jadwal definitif penandatanganan kontrak, Saudara diundang menghadiri Rapat Persiapan Penandatanganan Kontrak (Pre-Award Meeting / PAM) yang jadwal pelaksanaannya dikoordinasikan lebih lanjut oleh PPK.'),
       pListItem('3.', 'Ketentuan Jaminan Pelaksanaan', wajibJampel && nilaiJampel > 0
         ? `Berdasarkan ketentuan Pasal 33 Peraturan Presiden Nomor 16 Tahun 2018 tentang Pengadaan Barang/Jasa Pemerintah jo. Peraturan Presiden Nomor 46 Tahun 2025, Saudara DIWAJIBKAN MENYERAHKAN JAMINAN PELAKSANAAN sebesar 5% (lima persen) dari ${statusJampel.includes('HPS') ? 'Nilai HPS' : 'Nilai Kontrak'} yaitu senilai ${formatRupiah(nilaiJampel)} (${terbilang(nilaiJampel)} rupiah) dalam bentuk Jaminan Bank atau Surety Bond yang diterbitkan oleh Bank Umum / Perusahaan Penjaminan / Asuransi yang berizin dan teregistrasi OJK sebelum penandatanganan Kontrak paling lambat 14 (empat belas) hari kerja sejak SPPBJ ini diterbitkan.`
         : `Berdasarkan ketentuan Pasal 33 ayat (2) huruf b dan ayat (3) Peraturan Presiden Nomor 16 Tahun 2018 tentang Pengadaan Barang/Jasa Pemerintah jo. Peraturan Presiden Nomor 46 Tahun 2025, paket pekerjaan ini TIDAK DIKENAKAN / DIBEBASKAN DARI KEWAJIBAN MENYERAHKAN JAMINAN PELAKSANAAN dikarenakan ${alasanJampel || ('nilai transaksi sebesar ' + formatRupiah(sepakatKontrak) + ' tidak melampaui nilai ambang batas Rp 200.000.000,00 (dua ratus juta rupiah) serta dilaksanakan melalui sistem E-Purchasing Katalog Elektronik')}.`
@@ -5861,7 +6150,7 @@ function buildStage12Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       new Paragraph({
         alignment: AlignmentType.RIGHT,
         children: [
-          new TextRun({ text: 'SI-PRABU v3.0 Satker 657811 — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
+          new TextRun({ text: 'KPU Kabupaten Ngawi (Satker 657811) — ' + label + ' | Halaman ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.CURRENT], size: 16, font: 'Cambria', color: '1E3A8A', bold: true }),
           new TextRun({ text: ' dari ', size: 16, font: 'Cambria', color: '64748B' }),
           new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, font: 'Cambria', color: '1E3A8A', bold: true })
@@ -6343,7 +6632,7 @@ function buildStage12Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
               shading: { fill: 'F0FDF4', type: ShadingType.CLEAR },
               children: [
                 pText('KESIMPULAN UJI TUNTAS & REKOMENDASI PPK:', { bold: true, size: 20, color: '15803D', before: 10, after: 5 }),
-                pText('Berdasarkan hasil pemeriksaan uji tuntas fisik dan verifikasi sistem di atas, Badan Usaha ' + namaPenyedia + ' dinyatakan MEMENUHI PERSYARATAN (MS) secara yuridis, kepatuhan fiskal, dan administrasi keuangan. Rekening bank yang didaftarkan dinyatakan SAH, VALID, dan SIAP digunakan untuk pembayaran prestasi kerja melalui mekanisme Surat Perintah Pencairan Dana (SP2D-LS) KPPN. Dengan demikian, proses pengadaan DIREKOMENDASIKAN LANJUT KE PENANDATANGANAN KONTRAK DEFINITIF TAHAP 13.', { size: 19, align: AlignmentType.JUSTIFIED, before: 0, after: 10 })
+                pText('Berdasarkan hasil pemeriksaan uji tuntas fisik dan verifikasi sistem di atas, Badan Usaha ' + namaPenyedia + ' dinyatakan MEMENUHI PERSYARATAN (MS) secara yuridis, kepatuhan fiskal, dan administrasi keuangan. Rekening bank yang didaftarkan dinyatakan SAH, VALID, dan SIAP digunakan untuk pembayaran prestasi kerja melalui mekanisme Surat Perintah Pencairan Dana (SP2D-LS) KPPN. Dengan demikian, proses pengadaan DIREKOMENDASIKAN LANJUT KE PENANDATANGANAN KONTRAK DEFINITIF.', { size: 19, align: AlignmentType.JUSTIFIED, before: 0, after: 10 })
               ]
             })
           ]})
@@ -6615,7 +6904,7 @@ function buildStage13Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         spacing: { before: 0, after: 30 },
         children: [
           new TextRun({
-            text: `SI-PRABU v3.0 — ${title} | ${docNo}`,
+            text: `KPU Kabupaten Ngawi — ${title} | ${docNo}`,
             italic: true,
             size: 15,
             color: '64748B'
@@ -7419,7 +7708,7 @@ function buildStage14Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         spacing: { before: 0, after: 30 },
         children: [
           new TextRun({
-            text: `SI-PRABU v3.0 — ${title} | ${docNo}`,
+            text: `KPU Kabupaten Ngawi — ${title} | ${docNo}`,
             italic: true,
             size: 15,
             color: '64748B'
@@ -7832,7 +8121,7 @@ function buildStage15Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const rencanaPersen = Number(paket.rencana_fisik_persen || 100);
   const deviasiPersen = Number(paket.deviasi_fisik_persen || (realisasiPersen - rencanaPersen));
   const statusScm = paket.status_scm || 'Normal / Sesuai Jadwal Kontrak (On-Track)';
-  const catatanPengendalian = paket.catatan_pengendalian_ppk || 'Pelaksanaan pengiriman, unboxing, perakitan dual PSU redundant, konfigurasi hardware RAID-1 SSD NVMe, instalasi OS Windows Server 2025 Standard 64-bit resmi, serta pengujian komisioning burn-in berjalan 100% normal dan selesai tepat waktu pada tanggal 9 Juni 2026 tanpa deviasi keterlambatan. Seluruh item memenuhi spesifikasi teknis kontrak dan dinyatakan lulus uji fungsi untuk diproses Serah Terima Pekerjaan (BAST) Tahap 16.';
+  const catatanPengendalian = (paket.catatan_pengendalian_ppk || 'Pelaksanaan pengiriman, unboxing, perakitan dual PSU redundant, konfigurasi hardware RAID-1 SSD NVMe, instalasi OS Windows Server 2025 Standard 64-bit resmi, serta pengujian komisioning burn-in berjalan 100% normal dan selesai tepat waktu pada tanggal 9 Juni 2026 tanpa deviasi keterlambatan. Seluruh item memenuhi spesifikasi teknis kontrak dan dinyatakan lulus uji fungsi untuk diproses Serah Terima Pekerjaan (BAST).').replace(/\s*Tahap\s*\d+/gi, '');
 
   // 5 Pilar Pengawasan Kontrak dinamis
   let milestoneList = [];
@@ -7957,7 +8246,7 @@ function buildStage15Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         spacing: { before: 0, after: 30 },
         children: [
           new TextRun({
-            text: `SI-PRABU v3.0 — ${title} | ${docNo}`,
+            text: `KPU Kabupaten Ngawi — ${title} | ${docNo}`,
             italic: true,
             size: 15,
             color: '64748B'
@@ -8098,7 +8387,7 @@ function buildStage15Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
 
       pText('KESIMPULAN DAN PERNYATAAN BERSAMA HASIL KOMISIONING:', { bold: true, size: 18.5, color: '0F172A', before: 16, after: 6 }),
       pListItem('1.', 'Kelaikan Fungsi Barang:', 'Berdasarkan hasil pengujian teknis terhadap seluruh parameter di atas, perangkat PC Server dinyatakan BERFUNGSI NORMAL 100%, seluruh komponen hardware dan sistem operasi berjalan optimal, stabil, dan MEMENUHI PERSYARATAN SPESIFIKASI TEKNIS KONTRAK (LULUS UJI FUNGSI).'),
-      pListItem('2.', 'Dasar Serah Terima Pekerjaan:', 'Berita Acara Pengujian Fungsi dan Komisioning Teknis ini dibuat dan ditandatangani secara sah sebagai dokumen prasyarat mutlak penerbitan Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP) dan Berita Acara Serah Terima Pekerjaan (BAST) pada Tahap 16.'),
+      pListItem('2.', 'Dasar Serah Terima Pekerjaan:', 'Berita Acara Pengujian Fungsi dan Komisioning Teknis ini dibuat dan ditandatangani secara sah sebagai dokumen prasyarat mutlak penerbitan Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP) dan Berita Acara Serah Terima Pekerjaan (BAST).'),
 
       pText('Demikian Berita Acara Pengujian Fungsi dan Komisioning Teknis ini dibuat dengan sebenarnya dalam rangkap 2 (dua) asli berkekuatan hukum sama untuk dipergunakan sebagaimana mestinya.', { size: 18.5, align: AlignmentType.JUSTIFIED, before: 14, after: 20 }),
 
@@ -8402,7 +8691,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         spacing: { before: 0, after: 30 },
         children: [
           new TextRun({
-            text: `SI-PRABU v3.0 — ${title} | ${docNo}`,
+            text: `KPU Kabupaten Ngawi — ${title} | ${docNo}`,
             italic: true,
             size: 15,
             font: 'Cambria',
@@ -8420,7 +8709,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         spacing: { before: 20, after: 0 },
         children: [
           new TextRun({
-            text: `Dokumen Sah Tahap 16 (${label}) | Hal. `,
+            text: `Dokumen Pengadaan (${label}) | Hal. `,
             size: 15,
             font: 'Cambria',
             color: '64748B'
@@ -8462,7 +8751,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       default: makeHeader('BERITA ACARA PEMERIKSAAN HASIL PEKERJAAN (BAPHP)', noBaphp)
     },
     footers: {
-      default: makeFooter('BAPHP Tahap 16', noBaphp)
+      default: makeFooter('BAPHP', noBaphp)
     },
     children: [
       ...buildKopSuratKpu(settings),
@@ -8748,7 +9037,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       default: makeHeader('BERITA ACARA SERAH TERIMA PERTAMA PEKERJAAN (BAST)', noBast)
     },
     footers: {
-      default: makeFooter('BAST Tahap 16', noBast)
+      default: makeFooter('BAST', noBast)
     },
     children: [
       ...buildKopSuratKpu(settings),
@@ -9079,7 +9368,7 @@ function buildStage16Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       default: makeHeader('SURAT TANDA TERIMA BARANG SEMENTARA (PARSIAL)', noSttbs)
     },
     footers: {
-      default: makeFooter('STTBS Tahap 16 (Parsial)', noSttbs)
+      default: makeFooter('STTBS (Parsial)', noSttbs)
     },
     children: [
       ...buildKopSuratKpu(settings),
@@ -9145,7 +9434,7 @@ function buildSectionsForStage(stageNo, ctx, isFirstStageInDoc = true) {
     tanggal_dokumen: paket.tgl_mulai_kerja
   };
   const keu = hitungKeuanganKontrak(paket);
-  const docLabel = `Dokumen Tahap ${String(def.no).padStart(2, '0')} (${def.kode}) - No: ${tahapRow.nomor_dokumen || '-'}`;
+  const docLabel = `${def.nama} (${def.kode}) - No: ${tahapRow.nomor_dokumen || '-'}`;
   const paketLabel = `${paket.kode_paket_internal || 'PBJ'} | ${paket.nama_paket || ''}`.slice(0, 78);
 
   if (stageNo === 1) {
@@ -9275,7 +9564,7 @@ function buildSectionsForStage(stageNo, ctx, isFirstStageInDoc = true) {
   // SECTION 1: Halaman Non-Tanda Tangan (Dilengkapi Kotak Paraf pada Footer)
   const section1Children = [
     ...buildKopSuratKpu(settings),
-    pText(stageNo === 3 ? 'SURAT PENETAPAN RENCANA UMUM PENGADAAN (RUP) OLEH KUASA PENGGUNA ANGGARAN (KPA) & PENGUMUMAN SIRUP LKPP' : `DOKUMEN TAHAP ${String(stageNo).padStart(2, '0')} — ${def.nama.toUpperCase()}`,  {
+    pText(stageNo === 3 ? 'SURAT PENETAPAN RENCANA UMUM PENGADAAN (RUP) OLEH KUASA PENGGUNA ANGGARAN (KPA) & PENGUMUMAN SIRUP LKPP' : `${def.nama.toUpperCase()}`,  {
       bold: true, size: 23, align: AlignmentType.CENTER, before: 40, after: 20
     }),
     pText(`NOMOR: ${tahapRow.nomor_dokumen || '-'}`, {
@@ -9291,16 +9580,16 @@ function buildSectionsForStage(stageNo, ctx, isFirstStageInDoc = true) {
         pLabelValue('Bentuk & Jenis Kontrak', `${paket.bentuk_kontrak || 'Surat Pesanan'} (${paket.jenis_kontrak || 'Lumsum'})`),
         pLabelValue('Nilai Pagu / HPS / Kontrak', (() => {
           if (stageNo < 6) {
-            return `Pagu DIPA: ${formatRupiah(paket.nilai_pagu)} (HPS disusun pada Tahap 6, Kontrak pada Tahap 13)`;
+            return `Pagu DIPA: ${formatRupiah(paket.nilai_pagu)} (HPS & Kontrak ditetapkan tersendiri)`;
           } else if (stageNo < 13) {
-            return `Pagu: ${formatRupiah(paket.nilai_pagu)} | ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(paket.nilai_hps || 0)} (Kontrak disusun pada Tahap 13)`;
+            return `Pagu: ${formatRupiah(paket.nilai_pagu)} | ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(paket.nilai_hps || 0)} (Kontrak ditetapkan pasca-pemilihan)`;
           } else {
             return `Pagu: ${formatRupiah(paket.nilai_pagu)} | ${paket.jenis_kertas_harga || 'HPS'}: ${formatRupiah(paket.nilai_hps || 0)} | Kontrak: ${formatRupiah(paket.nilai_kontrak || 0)}`;
           }
         })()),
         pLabelValue(stageNo < 9 ? 'Pelaksana Pemilihan / Rekanan' : 'Pelaksana / Penyedia', (() => {
           if (stageNo < 9) {
-            return `Pelaksana Pemilihan: ${paket.pelaksana_pemilihan || 'Pejabat Pengadaan'} (Penyedia belum ditentukan, dipilih pada Tahap 9)`;
+            return `Pelaksana Pemilihan: ${paket.pelaksana_pemilihan || 'Pejabat Pengadaan'} (Penyedia ditetapkan melalui proses pemilihan)`;
           } else {
             return `${penyedia?.nama_perusahaan || 'Penyedia Terpilih'} (${penyedia?.kualifikasi_usaha || 'UMK'}) — NPWP: ${penyedia?.npwp || '-'}`;
           }
@@ -9499,6 +9788,29 @@ async function enforceGlobalWordTypography(rawBuffer) {
         }
         return tblXml;
       });
+
+      // 5. Konversi simbol centang/kotak (yang tidak tersedia di glyph Cambria dan kerap tampil "[ö]" di Word)
+      //    menjadi elemen native OOXML <w:sym w:font="Wingdings" .../> agar 100% tajam di Word & PDF
+      const SYM_MAP = {
+        '✓': 'F0FC',
+        '✔': 'F0FC',
+        '✅': 'F0FC',
+        '☑': 'F0FE',
+        '☐': 'F0A8',
+        '✗': 'F0FB',
+        '✘': 'F0FB',
+        '❌': 'F0FB'
+      };
+      xml = xml.replace(/(<w:t(?:\s+[^>]*)?>)([\s\S]*?)(<\/w:t>)/g, (m, openTag, body, closeTag) => {
+        if (!/[✓✔✅☑☐✗✘❌]/.test(body)) return m;
+        const preserveOpen = openTag.includes('xml:space') ? openTag : '<w:t xml:space="preserve">';
+        const parts = body.split(/([✓✔✅☑☐✗✘❌])/);
+        return parts.map(part => {
+          if (!part) return '';
+          if (SYM_MAP[part]) return `<w:sym w:font="Wingdings" w:char="${SYM_MAP[part]}"/>`;
+          return `${preserveOpen}${part}${closeTag}`;
+        }).join('');
+      });
     }
 
     zip.file(name, xml);
@@ -9541,8 +9853,8 @@ async function generateWordBuffer(ctx, modeOrStage = 13, subdoc = null) {
   }
 
   const doc = new Document({
-    creator: 'SI-PRABU KPU Kabupaten Ngawi (by emenje)',
-    title: `Dokumen Pengadaan SI-PRABU - ${ctx.paket.nama_paket}`,
+    creator: 'KPU Kabupaten Ngawi',
+    title: `Dokumen Pengadaan Barang/Jasa - ${ctx.paket.nama_paket}`,
     styles: {
       default: {
         document: {
@@ -9695,7 +10007,7 @@ async function generateSttbsWordBuffer(ctx, sttbsData = {}) {
   ];
 
   const doc = new Document({
-    creator: 'SI-PRABU KPU Kabupaten Ngawi (by emenje)',
+    creator: 'KPU Kabupaten Ngawi',
     title: `STTBS Parsial - ${noSttbs}`,
     styles: { default: { document: { run: { font: 'Cambria', size: MIN_FONT_HALF_PT }, paragraph: { alignment: AlignmentType.JUSTIFY } } } },
     sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 1000, right: 1000 } } }, children }]

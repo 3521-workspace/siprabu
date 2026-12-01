@@ -156,7 +156,7 @@ async function handleCakraApiRequest(req, res, pathname, query = {}) {
       try {
         const pool = getCakraPool();
         await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL").catch(() => {});
-        if (!settings['sync_tahap16_bast_denda_v2'] || !settings['sync_tahap17_pembayaran_v1'] || !settings['sync_tahap18_sikap_skkp_v1'] || !settings['sync_tahap01_multi_subbag_v1']) {
+        if (!settings['sync_tahap16_bast_denda_v2'] || !settings['sync_tahap17_pembayaran_v1'] || !settings['sync_tahap18_sikap_skkp_v1'] || !settings['sync_tahap01_multi_subbag_v1'] || !settings['sync_gelombang3_tahap07_09_v1']) {
           await ensurePaketMissingColumns(pool);
           settings = await getSettingsMap();
           pakets = await getPaketList();

@@ -153,7 +153,7 @@ function buildCoverBundelTahap18Children(ctx) {
       spacing: { before: 200, after: 60 },
       children: [
         new TextRun({
-          text: 'BUNDEL DOKUMEN RESMI TAHAP 18',
+          text: 'DOKUMEN PENILAIAN KINERJA PENYEDIA & PENUTUPAN KONTRAK',
           bold: true,
           size: 26,
           font: 'Cambria',

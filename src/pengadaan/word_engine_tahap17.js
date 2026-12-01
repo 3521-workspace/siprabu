@@ -41,7 +41,7 @@ function buildStage17Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 01: BAST PPK KE KPA & NOTA DINAS BMN SAKTI — TAHAP 17')
+      default: buildRunningHeader('BAST PPK KE KPA & NOTA DINAS PENCATATAN BMN SAKTI')
     },
     footers: {
       default: footer,
@@ -66,7 +66,7 @@ function buildStage17Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 02: SPP-LS & PENGUJIAN TAGIHAN PPSPM — TAHAP 17')
+      default: buildRunningHeader('PENGAJUAN SPP-LS & PENGUJIAN TAGIHAN PPSPM')
     },
     footers: {
       default: footer,

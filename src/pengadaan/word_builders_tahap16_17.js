@@ -1376,7 +1376,7 @@ function buildCoverBundelChildren() {
       spacing: { before: 0, after: 140 },
       children: [
         new TextRun({
-          text: 'TAHAP 17: BAST PPK KE KPA, NOTA DINAS SAKTI BMN, & PENGAJUAN SPP-LS APBN',
+          text: 'BAST PPK KE KPA, NOTA DINAS SAKTI BMN, & PENGAJUAN SPP-LS APBN',
           bold: true,
           size: 19,
           font: 'Cambria',
@@ -1465,7 +1465,7 @@ function buildCoverBundelChildren() {
     }),
 
     p('', { before: 8, after: 8 }),
-    pBab('DAFTAR ISI DOKUMEN BUNDEL TAHAP 17 (URUSAN INTERNAL SATKER):', { size: 19, before: 10, after: 8 }),
+    pBab('DAFTAR ISI DOKUMEN PENYERAHAN BMN & PENGAJUAN PEMBAYARAN (INTERNAL SATKER):', { size: 19, before: 10, after: 8 }),
     pNum('1.', 'Dokumen 01: Berita Acara Serah Terima PPK kepada KPA No. 017/BAST-KPA/PBJ-2026-001/PPK/VI/2026 & Nota Dinas KPA Pelimpahan BMN No. 017/ND-KPA/PBJ-2026-001/VI/2026 (3 Halaman: Hal 1 BAST Narasi, Hal 2 Tabel Aset Rp 138jt & TTD, Hal 3 Nota Dinas KPA ke Kasubbag KUL).', { size: 18, before: 4, after: 6 }),
     pNum('2.', 'Dokumen 02: Surat Permintaan Pembayaran Langsung (SPP-LS) No. 00045/SPP-LS/657811/2026 & Lembar Hasil Pengujian Tagihan oleh PPSPM (2 Halaman: Hal 1 Formulir SPP-LS APBN SAKTI, Hal 2 Lembar Uji Tagihan PPSPM 9 Kriteria).', { size: 18, before: 4, after: 6 })
   ];

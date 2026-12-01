@@ -143,7 +143,7 @@ async function ensurePaketMissingColumns(pool) {
     "ALTER TABLE pbj_paket ADD COLUMN ketentuan_garansi VARCHAR(255) DEFAULT 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%'",
     "ALTER TABLE pbj_paket ADD COLUMN penyelesaian_sengketa VARCHAR(191) DEFAULT 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP'",
     "ALTER TABLE pbj_paket ADD COLUMN no_reviu_dpp VARCHAR(191) DEFAULT NULL",
-    "ALTER TABLE pbj_paket ADD COLUMN kesimpulan_reviu_dpp VARCHAR(191) DEFAULT 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Tahap 9)'",
+    "ALTER TABLE pbj_paket ADD COLUMN kesimpulan_reviu_dpp VARCHAR(191) DEFAULT 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Penyedia)'",
     "ALTER TABLE pbj_paket ADD COLUMN tempat_reviu_dpp VARCHAR(255) DEFAULT 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi'",
     "ALTER TABLE pbj_paket ADD COLUMN nama_pokja VARCHAR(255) DEFAULT 'Pokja Pemilihan UKPBJ KPU Provinsi Jawa Timur'",
     "ALTER TABLE pbj_paket ADD COLUMN sk_pokja VARCHAR(255) DEFAULT 'Surat Keputusan Kepala UKPBJ KPU Provinsi Jawa Timur'",
@@ -157,7 +157,7 @@ async function ensurePaketMissingColumns(pool) {
     "ALTER TABLE pbj_paket ADD COLUMN kode_tender_spse VARCHAR(64) DEFAULT NULL",
     "ALTER TABLE pbj_paket ADD COLUMN no_ba_reviu_ppk VARCHAR(191) DEFAULT NULL",
     "ALTER TABLE pbj_paket ADD COLUMN tgl_reviu_ppk VARCHAR(32) DEFAULT NULL",
-    "ALTER TABLE pbj_paket ADD COLUMN kesimpulan_reviu_ppk VARCHAR(191) DEFAULT 'Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)'",
+    "ALTER TABLE pbj_paket ADD COLUMN kesimpulan_reviu_ppk VARCHAR(191) DEFAULT 'Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)'",
     "ALTER TABLE pbj_paket ADD COLUMN status_kswp VARCHAR(100) DEFAULT 'Valid / Konfirmasi Sesuai'",
     "ALTER TABLE pbj_paket ADD COLUMN status_daftar_hitam VARCHAR(100) DEFAULT 'Tidak Tercantum (Bebas Sanksi Daftar Hitam)'",
     "ALTER TABLE pbj_paket ADD COLUMN bo_nama VARCHAR(191) DEFAULT 'Hendra Suryawan'",
@@ -569,6 +569,43 @@ async function ensurePaketMissingColumns(pool) {
     console.log('[DB-MIGRATE] Skenario Multi-Subbag Tahap 1 (RENDATIN & KUL) Paket 1 berhasil disinkronkan ke DB.');
   } catch (e) {
     console.warn('[DB-MIGRATE-WARN] Gagal migrasi Multi-Subbag:', e.message);
+  }
+
+  // Migrasi Sekali Jalan: Penyelarasan Kronologi Tanggal & Nomor Sah Gelombang 3 (Tahap 07, 08, 09) Paket 1
+  try {
+    const [chkG3] = await pool.query("SELECT value FROM pbj_settings WHERE `key` = 'sync_gelombang3_tahap07_09_v1'");
+    if (!chkG3 || chkG3.length === 0) {
+      await pool.query(`
+        UPDATE pbj_paket
+        SET no_reviu_dpp = COALESCE(NULLIF(no_reviu_dpp, ''), '008/BA-RDPP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'),
+            no_ba_nego = COALESCE(NULLIF(no_ba_nego, ''), '009/BA-KTND/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'),
+            no_bahp = '009/BAHP-EP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'
+        WHERE id = 1
+      `);
+      await pool.query(`
+        UPDATE pbj_paket_tahap
+        SET tanggal_dokumen = '2026-05-20'
+        WHERE paket_id = 1 AND no_tahap = 7 AND (tanggal_dokumen IS NULL OR tanggal_dokumen < '2026-05-20')
+      `);
+      await pool.query(`
+        UPDATE pbj_paket_tahap
+        SET nomor_dokumen = '008/SP-DPP/PBJ-2026-001/PPK-PBJ/KPU-NGW/V/2026',
+            tanggal_dokumen = '2026-05-20',
+            no_reviu_dpp = '008/BA-RDPP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'
+        WHERE paket_id = 1 AND no_tahap = 8
+      `);
+      await pool.query(`
+        UPDATE pbj_paket_tahap
+        SET nomor_dokumen = '009/BAHP-EP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026',
+            no_ba_nego = '009/BA-KTND/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026',
+            no_bahp = '009/BAHP-EP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'
+        WHERE paket_id = 1 AND no_tahap = 9
+      `);
+      await pool.query("REPLACE INTO pbj_settings (`key`, `value`) VALUES ('sync_gelombang3_tahap07_09_v1', '1')");
+      console.log('[DB-MIGRATE] Kronologi & nomor sah Gelombang 3 (Tahap 07, 08, 09) Paket 1 berhasil disinkronkan ke DB.');
+    }
+  } catch (e) {
+    console.warn('[DB-MIGRATE-WARN] Gagal migrasi Gelombang 3:', e.message);
   }
 }
 
@@ -1173,7 +1210,7 @@ async function savePaket(data) {
         p.ketentuan_garansi || cur.ketentuan_garansi || 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%',
         p.penyelesaian_sengketa || cur.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP',
         p.no_reviu_dpp || cur.no_reviu_dpp || null,
-        p.kesimpulan_reviu_dpp || cur.kesimpulan_reviu_dpp || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Tahap 9)',
+        p.kesimpulan_reviu_dpp || cur.kesimpulan_reviu_dpp || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Penyedia)',
         p.tempat_reviu_dpp || cur.tempat_reviu_dpp || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi',
         p.nama_pokja || cur.nama_pokja || 'Pokja Pemilihan UKPBJ KPU Provinsi Jawa Timur',
         p.sk_pokja || cur.sk_pokja || 'Surat Keputusan Kepala UKPBJ KPU Provinsi Jawa Timur',
@@ -1187,7 +1224,7 @@ async function savePaket(data) {
         p.kode_tender_spse || cur.kode_tender_spse || null,
         p.no_ba_reviu_ppk || cur.no_ba_reviu_ppk || null,
         p.tgl_reviu_ppk || cur.tgl_reviu_ppk || null,
-        p.kesimpulan_reviu_ppk || cur.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)',
+        p.kesimpulan_reviu_ppk || cur.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)',
         p.status_kswp || cur.status_kswp || 'Valid / Konfirmasi Sesuai',
         p.status_daftar_hitam || cur.status_daftar_hitam || 'Tidak Tercantum (Bebas Sanksi Daftar Hitam)',
         p.bo_nama || cur.bo_nama || 'Hendra Suryawan',

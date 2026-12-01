@@ -41,7 +41,7 @@ function buildStage18Sections(ctx, tahapRow, keu, isFirstStageInDoc, subdoc = nu
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 01: FORMULIR EVALUASI KINERJA SIKAP LKPP — TAHAP 18')
+      default: buildRunningHeader('FORMULIR EVALUASI KINERJA PENYEDIA (SIKaP LKPP)')
     },
     footers: {
       default: footer,
@@ -62,7 +62,7 @@ function buildStage18Sections(ctx, tahapRow, keu, isFirstStageInDoc, subdoc = nu
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 02: SERTIFIKAT KINERJA PENYEDIA (SKKP) — TAHAP 18')
+      default: buildRunningHeader('SERTIFIKAT KINERJA PENYEDIA (SKKP)')
     },
     footers: {
       default: footer,
@@ -83,7 +83,7 @@ function buildStage18Sections(ctx, tahapRow, keu, isFirstStageInDoc, subdoc = nu
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('DOKUMEN 03: BERITA ACARA PENUTUPAN KONTRAK (BAPPK) — TAHAP 18')
+      default: buildRunningHeader('BERITA ACARA PENUTUPAN KONTRAK (BAPPK)')
     },
     footers: {
       default: footer,
@@ -115,7 +115,7 @@ function buildStage18Sections(ctx, tahapRow, keu, isFirstStageInDoc, subdoc = nu
       titlePage: true
     },
     headers: {
-      default: buildRunningHeader('BUNDEL RESMI TAHAP 18: PENILAIAN KINERJA & PENUTUPAN KONTRAK')
+      default: buildRunningHeader('DOKUMEN PENILAIAN KINERJA PENYEDIA & PENUTUPAN KONTRAK')
     },
     footers: {
       default: footer,
