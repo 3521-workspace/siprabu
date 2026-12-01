@@ -5283,27 +5283,162 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
         </div>
       `;
 
-    case 4:
+    case 4: {
+      const t4Data = activeTRow.tahap_data || {};
+      const t4Items = CakraState.activePaketCtx?.items || [];
+      const isModalT4 = String(paket.kode_akun_mak || '').startsWith('53');
+      const isKonstruksiT4 = String(paket.jenis_pengadaan || '').toLowerCase().includes('konstruksi');
+      const paguT4 = Number(paket.nilai_pagu || 145000000);
+      const totItemT4 = t4Items.reduce((acc, it) => acc + (Number(it.volume || 1) * Number(it.harga_satuan_hps || 0)), 0);
+      const selisihT4Card = paguT4 - totItemT4;
+      const targetTkdnT4 = paket.target_sertifikat_tkdn || `TKDN ${paket.persen_tkdn_target || 42.5}% + BMP ${paket.persen_bmp_target || 10}%`;
+      const maksudT4 = t4Data.maksud_tujuan || 'Menyediakan perangkat pengolah data dan server operasional berkinerja tinggi guna mendukung pemrosesan data pemilih berkelanjutan (SIDALIH) dan operasional Satker KPU Kabupaten Ngawi TA 2026.';
+      const statusDedT4 = t4Data.status_ded_smkk || (isKonstruksiT4
+        ? 'WAJIB — Pekerjaan Konstruksi (DED & Rancangan Konseptual SMKK)'
+        : 'TIDAK DIPERSYARATKAN (N/A) — Pengadaan Barang (Lampiran II Perlem LKPP 3/2026)');
+      const garansiT4 = t4Data.garansi_purna_jual || '100% Baru (BNIB), Garansi Resmi Pabrikan min. 3 Tahun Onsite (Server) & min. 1 Tahun Onsite (Workstation).';
+      const slaT4 = t4Data.sla_respon || 'Respons aduan maks. 1x24 jam hari kerja; teknisi onsite maks. 2x24 jam.';
+      const doaT4 = t4Data.ketentuan_doa || 'Penggantian unit baru (one-to-one replacement) bila cacat pabrik (DOA) dalam 14 hari kalender.';
+      const lisensiT4 = t4Data.legalitas_lisensi_haki || 'Lisensi OS asli OEM/FPP (Windows Server 2025 Standard & Windows 11 Pro) teraktivasi daring, Anti-Piracy & bebas sengketa HAKI.';
+      const greenT4 = t4Data.green_procurement_k3 || 'PSU min. 80 Plus Platinum / Energy Star, kebisingan workstation < 45 dB, komponen RoHS Compliant (Pasal 67 Perpres 46/2025).';
+      const kirimT4 = t4Data.pengemasan_pengiriman || 'Kemasan segel pabrik (BNIB), penyerahan Franco Kantor KPU Kabupaten Ngawi (ongkir & asuransi tanggungan penyedia).';
+      const ujiT4 = t4Data.ketentuan_uji_fungsi || 'Uji fungsi menyeluruh: cek hardware, aktivasi OS asli, konfigurasi RAID mirroring, uji nyala 24 jam bersama Tim Teknis KPU Ngawi.';
+      const bmnKlasT4 = t4Data.klasifikasi_bmn || (isModalT4 ? 'Aset Tetap Intrakomptabel — Modul Aset Tetap SAKTI (MAK 532111)' : 'Barang Persediaan — Modul Persediaan SAKTI');
+      const lokServerT4 = t4Data.lokasi_server || 'Ruang Server & Data Center Lt. 2 KPU Kab. Ngawi (Subbag RENDATIN)';
+      const lokWsT4 = t4Data.lokasi_workstation || 'Ruang Kerja Operator SIDALIH & Logistik (Subbag KUL)';
+
       return `
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-            <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Uraian Spesifikasi Teknis / KAK PPK</div>
-            <div style="font-size:12.5px; color:#1e293b; line-height:1.6; white-space:pre-wrap;">${cakraEsc(paket.uraian_pekerjaan || 'Spesifikasi teknis ditetapkan berbasis output fungsional, standar pabrikan resmi, dan garansi purna jual.')}</div>
-          </div>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Hierarki Prioritas PDN &amp; TKDN</div>
-              <div style="font-size:13px; font-weight:800; color:#15803d;">${cakraEsc(paket.prioritas_pdn_level || 'Level 1: TKDN >= 25% (TKDN+BMP >= 40%)')}</div>
-              <div style="font-size:11px; color:#64748b; margin-top:2px;">Kepatuhan Pasal 66 Perpres PBJ</div>
+          <!-- 4 METRIK UTAMA KAK & SPESIFIKASI TEKNIS -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px;">
+              <div style="font-size:10px; font-weight:700; color:#166534; text-transform:uppercase; margin-bottom:3px;">Hierarki PDN &amp; Target TKDN (Bab III)</div>
+              <div style="font-size:12.5px; font-weight:800; color:#15803d;">${cakraEsc(paket.prioritas_pdn_level || 'Level 1: TKDN >= 25% (TKDN+BMP >= 40%)')}</div>
+              <div style="font-size:10.5px; color:#166534; margin-top:2px;">${cakraEsc(targetTkdnT4)}</div>
             </div>
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Target Masa Pelaksanaan</div>
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px;">
+              <div style="font-size:10px; font-weight:700; color:#1e40af; text-transform:uppercase; margin-bottom:3px;">Waktu Pelaksanaan &amp; Franco (Bab IV)</div>
               <div style="font-size:13px; font-weight:800; color:#0f172a;">${Number(paket.masa_pelaksanaan_hari || 14)} Hari Kalender</div>
-              <div style="font-size:11px; color:#64748b; margin-top:2px;">Dihitung sejak SPMK diterbitkan</div>
+              <div style="font-size:10.5px; color:#1e40af; margin-top:2px;">Franco ${cakraEsc(paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi')}</div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:3px;">Komposisi Item vs Pagu DIPA (Bab II–III)</div>
+              <div style="font-size:13px; font-weight:800; color:#1e3a8a;">${t4Items.length} Item | ${cakraFmtRp(totItemT4)}</div>
+              <div style="font-size:10.5px; color:${selisihT4Card >= 0 ? '#15803d' : '#dc2626'}; margin-top:2px;">
+                Pagu DIPA: ${cakraFmtRp(paguT4)} (${selisihT4Card >= 0 ? 'Aman, sisa ' + cakraFmtRp(selisihT4Card) : 'Melebihi Pagu!'})
+              </div>
+            </div>
+            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px;">
+              <div style="font-size:10px; font-weight:700; color:#92400e; text-transform:uppercase; margin-bottom:3px;">DED/SMKK &amp; Modul SAKTI (Bab III &amp; VII)</div>
+              <div style="font-size:12px; font-weight:800; color:#b45309;">${isKonstruksiT4 ? 'DED & SMKK Wajib' : 'DED & SMKK: N/A (Barang)'}</div>
+              <div style="font-size:10.5px; color:#92400e; margin-top:2px;">${isModalT4 ? 'Aset Tetap Intrakomptabel (532111)' : 'Persediaan / Ekstrakomptabel'}</div>
+            </div>
+          </div>
+
+          <!-- BAB I: PENDAHULUAN (LATAR BELAKANG, MAKSUD & TUJUAN) -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+              <div style="font-size:11px; font-weight:800; color:#1e3a8a; text-transform:uppercase;">📘 Bab I — Pendahuluan, Latar Belakang, Maksud &amp; Tujuan KAK</div>
+              <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Format Baku 8 Bab (I–VIII)</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:12px; color:#1e293b; line-height:1.55;">
+              <div>
+                <div style="font-size:10.5px; font-weight:700; color:#475569; margin-bottom:2px;">1.1 Latar Belakang &amp; Ruang Lingkup:</div>
+                <div>${cakraEsc(paket.uraian_pekerjaan || 'Spesifikasi teknis ditetapkan berbasis output fungsional, standar pabrikan resmi, dan garansi purna jual.')}</div>
+              </div>
+              <div>
+                <div style="font-size:10.5px; font-weight:700; color:#475569; margin-bottom:2px;">1.2 Maksud, Tujuan &amp; Output:</div>
+                <div>${cakraEsc(maksudT4)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAB III: TABEL RINCIAN ITEM BARANG & SPESIFIKASI TEKNIS -->
+          <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+            <div style="font-size:11px; font-weight:800; color:#1e3a8a; text-transform:uppercase; margin-bottom:8px;">
+              📋 Bab III — Daftar Rincian Item Barang, Spesifikasi Teknis, TKDN &amp; Alokasi Subbag (${t4Items.length} Item)
+            </div>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+                <thead>
+                  <tr style="background:#f1f5f9; color:#1e3a8a; text-align:left;">
+                    <th style="padding:6px 8px; border:1px solid #cbd5e1; width:36px; text-align:center;">No</th>
+                    <th style="padding:6px 8px; border:1px solid #cbd5e1; width:24%;">Uraian &amp; Alokasi</th>
+                    <th style="padding:6px 8px; border:1px solid #cbd5e1; width:9%; text-align:center;">Vol</th>
+                    <th style="padding:6px 8px; border:1px solid #cbd5e1; width:16%; text-align:right;">Subtotal</th>
+                    <th style="padding:6px 8px; border:1px solid #cbd5e1;">Spesifikasi Teknis KAK &amp; Target TKDN</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${t4Items.length ? t4Items.map((it, i) => {
+                    const vol = Number(it.volume || 1);
+                    const sub = vol * Number(it.harga_satuan_hps || 0);
+                    const subbagAlok = it.pic_subbag_pengguna || (i === 0 ? 'RENDATIN' : 'KUL');
+                    const saktiAlok = it.jenis_pencatatan_sakti || (isModalT4 ? 'Aset Tetap (BMN)' : 'Persediaan');
+                    return `
+                      <tr>
+                        <td style="padding:6px 8px; border:1px solid #e2e8f0; text-align:center; font-weight:700;">${i + 1}</td>
+                        <td style="padding:6px 8px; border:1px solid #e2e8f0; vertical-align:top;">
+                          <div style="font-weight:700; color:#0f172a;">${cakraEsc(it.uraian_item || '-')}</div>
+                          <div style="margin-top:3px; display:flex; flex-wrap:wrap; gap:4px;">
+                            <span class="cakra-badge ${subbagAlok === 'RENDATIN' ? 'cakra-badge-primary' : 'cakra-badge-success'}" style="font-size:9.5px;">Subbag ${cakraEsc(subbagAlok)}</span>
+                            <span class="cakra-badge" style="font-size:9.5px; background:#f1f5f9; color:#475569;">${cakraEsc(saktiAlok)}</span>
+                          </div>
+                        </td>
+                        <td style="padding:6px 8px; border:1px solid #e2e8f0; text-align:center; font-weight:700;">${vol} ${cakraEsc(it.satuan || 'Unit')}</td>
+                        <td style="padding:6px 8px; border:1px solid #e2e8f0; text-align:right; font-weight:800; color:#1e3a8a;" class="cakra-mono">${cakraFmtRp(sub)}</td>
+                        <td style="padding:6px 8px; border:1px solid #e2e8f0; color:#334155; line-height:1.45;">
+                          ${cakraEsc(it.spesifikasi_teknis || '-')}
+                          <div style="margin-top:3px; font-size:10.5px; font-weight:700; color:#047857;">Target TKDN: ${Number(it.persen_tkdn || 40)}%</div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('') : `<tr><td colspan="5" style="padding:10px; text-align:center; color:#64748b;">Belum ada rincian item barang. Klik "Formulir Data Tahap 4" untuk menambahkan.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BAB IV, V, VI & VII: KLAUSUL TEKNIS LENGKAP KAK (4 KARTU) -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:11px;">
+              <div style="font-size:10.5px; font-weight:800; color:#1e3a8a; text-transform:uppercase; margin-bottom:5px;">🛡️ Bab V — Garansi Resmi, SLA &amp; DOA</div>
+              <div style="font-size:11.5px; color:#334155; line-height:1.5;">
+                <div><strong>Garansi:</strong> ${cakraEsc(garansiT4)}</div>
+                <div style="margin-top:4px;"><strong>SLA:</strong> ${cakraEsc(slaT4)}</div>
+                <div style="margin-top:4px;"><strong>DOA:</strong> ${cakraEsc(doaT4)}</div>
+              </div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:11px;">
+              <div style="font-size:10.5px; font-weight:800; color:#1e3a8a; text-transform:uppercase; margin-bottom:5px;">⚖️ Bab V &amp; III — Legalitas Lisensi, HAKI &amp; DED/SMKK</div>
+              <div style="font-size:11.5px; color:#334155; line-height:1.5;">
+                <div><strong>Lisensi &amp; HAKI:</strong> ${cakraEsc(lisensiT4)}</div>
+                <div style="margin-top:4px;"><strong>Status DED/SMKK:</strong> ${cakraEsc(statusDedT4)}</div>
+              </div>
+            </div>
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:11px;">
+              <div style="font-size:10.5px; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:5px;">🌱 Bab VI — Green Procurement, Pengemasan &amp; Uji Fungsi</div>
+              <div style="font-size:11.5px; color:#14532d; line-height:1.5;">
+                <div><strong>Green &amp; K3:</strong> ${cakraEsc(greenT4)}</div>
+                <div style="margin-top:4px;"><strong>Pengemasan:</strong> ${cakraEsc(kirimT4)}</div>
+                <div style="margin-top:4px;"><strong>Uji Fungsi:</strong> ${cakraEsc(ujiT4)}</div>
+              </div>
+            </div>
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:11px;">
+              <div style="font-size:10.5px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:5px;">🏛️ Bab IV &amp; VII — Rencana Lokasi &amp; Penatausahaan BMN SAKTI</div>
+              <div style="font-size:11.5px; color:#1e3a8a; line-height:1.5;">
+                <div><strong>Klasifikasi SAKTI:</strong> ${cakraEsc(bmnKlasT4)}</div>
+                <div style="margin-top:4px;"><strong>Lokasi Item 1:</strong> ${cakraEsc(lokServerT4)}</div>
+                <div style="margin-top:3px;"><strong>Lokasi Item 2:</strong> ${cakraEsc(lokWsT4)}</div>
+                <div style="margin-top:5px; font-size:10.5px; color:#475569; background:#ffffff; padding:5px 7px; border-radius:5px; border:1px dashed #93c5fd;">
+                  ℹ️ <strong>Kepatuhan Kronologi BMN:</strong> Dokumen pengeluaran/distribusi BMN (BAST Pemakaian/DBR/SBBK) diterbitkan pada <strong>Tahap 17</strong> pasca-serah terima fisik &amp; pencatatan NUP SAKTI (bukan di Tahap 04).
+                </div>
+              </div>
             </div>
           </div>
         </div>
       `;
+    }
 
     case 5:
       const cardItems = CakraState.activePaketCtx?.items || [];
@@ -9680,7 +9815,7 @@ function openModalTahapUniversal(stageNo) {
     } else if (num === 3) {
       catatanLabel.textContent = 'Catatan KPA / PPK atas Penetapan RUP & Pengumuman SiRUP LKPP';
     } else if (num === 4) {
-      catatanLabel.textContent = 'Catatan PPK atas Penetapan KAK, Spesifikasi Teknis, & SBBK BMN';
+      catatanLabel.textContent = 'Catatan PPK atas Penetapan KAK & Spesifikasi Teknis (Tahap 04)';
     } else if (num === 8) {
       catatanLabel.textContent = 'Catatan Hasil Reviu Bersama & Tindak Lanjut Pemilihan (PPK & Pejabat Pengadaan)';
     } else if (num === 6) {
@@ -11621,12 +11756,32 @@ function generateUniversalModalFields(num, paket, activeTRow) {
         </div>
       `;
 
-    case 4:
+    case 4: {
       const t4TahapData = activeTRow.tahap_data || {};
       const itemsTahap4 = CakraState.activePaketCtx?.items || [];
+      const isModalT4Form = String(paket.kode_akun_mak || '').startsWith('53');
+      const isKonstruksiT4Form = String(paket.jenis_pengadaan || '').toLowerCase().includes('konstruksi');
       const totalPaguItemT4 = itemsTahap4.reduce((acc, it) => acc + (Number(it.volume || 1) * Number(it.harga_satuan_hps || 0)), 0);
       const paguPaketT4 = Number(paket.nilai_pagu || 145000000);
       const selisihT4 = paguPaketT4 - totalPaguItemT4;
+
+      const defMaksud = t4TahapData.maksud_tujuan || 'Menyediakan sarana dan prasarana kerja yang andal, berkinerja tinggi, serta memenuhi standar keamanan informasi guna mendukung kelancaran operasional pengolahan data pemilih berkelanjutan (SIDALIH), tata kelola administrasi, dan pencapaian target kinerja Satker KPU Kabupaten Ngawi Tahun Anggaran 2026.';
+      const defDedSmkk = t4TahapData.status_ded_smkk || (isKonstruksiT4Form
+        ? 'WAJIB DIPERSYARATKAN — Pekerjaan Konstruksi wajib melampirkan Detailed Engineering Design (DED) dan Rancangan Konseptual SMKK sesuai Lampiran II Peraturan LKPP Nomor 3 Tahun 2026.'
+        : 'TIDAK DIPERSYARATKAN (N/A) — Sesuai Lampiran II Peraturan LKPP Nomor 3 Tahun 2026, persyaratan Detailed Engineering Design (DED) dan Rancangan Konseptual SMKK tidak dipersyaratkan karena paket ini merupakan Pengadaan Barang.');
+      const defGaransi = t4TahapData.garansi_purna_jual || 'Barang yang diserahkan wajib 100% Baru (Brand New In Box / BNIB) dan dilengkapi garansi resmi pabrikan/distributor tunggal Indonesia minimal 3 (tiga) tahun Layanan di Tempat (3 Years Onsite Service NBD) untuk PC Server Tower serta minimal 1 (satu) tahun Onsite untuk PC Workstation, mencakup penggantian suku cadang asli dan jasa teknisi di Kantor KPU Kabupaten Ngawi.';
+      const defSla = t4TahapData.sla_respon || 'Penyedia wajib merespons aduan gangguan teknis selambat-lambatnya 1 x 24 jam hari kerja. Apabila penanganan jarak jauh (remote) tidak terselesaikan, teknisi resmi wajib hadir di lokasi Kantor KPU Kabupaten Ngawi selambat-lambatnya 2 x 24 jam.';
+      const defDoa = t4TahapData.ketentuan_doa || 'Apabila unit mengalami kerusakan fungsi atau cacat produksi (Dead on Arrival / DOA) dalam kurun waktu 14 (empat belas) hari kalender sejak Berita Acara Uji Fungsi, penyedia wajib melakukan penggantian unit baru (one-to-one unit replacement), bukan sekadar reparasi komponen.';
+      const defLisensi = t4TahapData.legalitas_lisensi_haki || 'Seluruh perangkat lunak/sistem operasi (Windows Server 2025 Standard dan Windows 11 Pro) wajib berupa lisensi asli (OEM/FPP) yang teraktivasi resmi secara daring ke server prinsipal (Anti-Piracy Compliance). Penyedia menjamin seluruh barang dan perangkat lunak bebas dari sengketa Hak Kekayaan Intelektual (HAKI/paten) dan membebaskan KPU Kabupaten Ngawi dari segala tuntutan hukum pihak ketiga.';
+      const defGreen = t4TahapData.green_procurement_k3 || 'Berpedoman pada Pasal 67 Perpres Nomor 46 Tahun 2025, catu daya (Power Supply Unit) server wajib bersertifikasi efisiensi energi minimal 80 Plus Platinum / setara Energy Star untuk meminimalkan disipasi panas ruang server, emisi kebisingan kipas workstation pada beban normal di bawah 45 dB, serta seluruh komponen bebas zat berbahaya (RoHS Compliant).';
+      const defKirim = t4TahapData.pengemasan_pengiriman || 'Barang diserahkan dalam keadaan 100% baru, kemasan asli tersegel pabrik (BNIB) dengan pelindung guncangan dan kedap air. Penyerahan dilaksanakan secara Franco Kantor KPU Kabupaten Ngawi (seluruh biaya pengangkutan, asuransi ekspedisi, dan bongkar muat ditanggung sepenuhnya oleh penyedia).';
+      const defUji = t4TahapData.ketentuan_uji_fungsi || 'Serah terima fisik wajib disertai pengujian dan uji fungsi menyeluruh (pemeriksaan spesifikasi perangkat keras, keaslian aktivasi OS, konfigurasi RAID mirroring, uji nyala stabilitas 24 jam, serta uji komputasi aplikasi) yang dituangkan dalam Berita Acara Uji Fungsi bersama Tim Teknis KPU Kabupaten Ngawi.';
+      const defKlasBmn = t4TahapData.klasifikasi_bmn || (isModalT4Form
+        ? `Aset Tetap Intrakomptabel — Modul Aset Tetap SAKTI (MAK ${paket.kode_akun_mak || '532111'} / PMK 181/PMK.06/2016)`
+        : `Barang Persediaan / Ekstrakomptabel — Modul Persediaan SAKTI (MAK ${paket.kode_akun_mak || '521811'})`);
+      const defSyaratBmn = t4TahapData.syarat_dokumen_bmn || (isModalT4Form
+        ? 'Penyedia wajib menyerahkan daftar Nomor Seri Pabrik (Serial Number) per unit, kartu/sertifikat garansi resmi, buku petunjuk operasional, dan faktur pajak resmi guna keperluan verifikasi pencatatan NUP pada Aplikasi SAKTI Modul Aset Tetap (Kodefikasi 3.10.01.02.xxx). Penerbitan dokumen distribusi internal ke unit pengguna (BAST Pemakaian BMN / DBR / KIR) dilaksanakan pada Tahap 17 setelah barang diterima sah melalui BAST dan dicatatkan pada SAKTI.'
+        : 'Penyedia wajib menyerahkan daftar rincian volume barang, faktur pajak resmi, dan dokumen serah terima untuk dicatatkan pada Aplikasi SAKTI Modul Persediaan. Pengeluaran barang ke unit pengguna melalui SBBK Persediaan dilaksanakan pada Tahap 17 pasca-serah terima fisik.');
 
       return `
         <!-- KARTU RINGKASAN DATA WARISAN TAHAP 1-3 -->
@@ -11637,27 +11792,33 @@ function generateUniversalModalFields(num, paket, activeTRow) {
           </div>
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:11.5px;">
             <div><strong>Nama Paket:</strong> <span style="color:#0f172a;">${cakraEsc(paket.nama_paket || '-')}</span></div>
-            <div><strong>Pagu Anggaran:</strong> <span style="color:#15803d; font-weight:800;">${cakraFmtRp(paket.nilai_pagu || 145000000)}</span></div>
-            <div><strong>MAK Belanja:</strong> <span class="cakra-mono" style="font-weight:700; color:#1e40af;">532111 (Belanja Modal Peralatan dan Mesin)</span></div>
+            <div><strong>Pagu DIPA:</strong> <span style="color:#15803d; font-weight:800;">${cakraFmtRp(paket.nilai_pagu || 145000000)}</span></div>
+            <div><strong>MAK Belanja:</strong> <span class="cakra-mono" style="font-weight:700; color:#1e40af;">${cakraEsc(paket.kode_akun_mak || '532111')} (${cakraEsc(paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin')})</span></div>
             <div><strong>Subbag Pengusul:</strong> ${formatSubbagPengusulHtml(paket)}</div>
-            <div><strong>Metode Terpilih:</strong> <span style="font-weight:700; color:#0369a1;">${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')} (Barang)</span></div>
+            <div><strong>Metode Terpilih:</strong> <span style="font-weight:700; color:#0369a1;">${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')} (${cakraEsc(paket.jenis_pengadaan || 'Barang')})</span></div>
             <div><strong>ID SiRUP LKPP:</strong> <span class="cakra-mono" style="font-weight:700; color:#0f172a;">${cakraEsc(paket.kode_rup || '51982736')}</span></div>
           </div>
         </div>
 
-        <!-- BLOK 1: PENGATURAN UMUM KAK & KEBIJAKAN PDN/TKDN -->
+        <!-- BLOK 1: BAB I & III — PENDAHULUAN KAK, MAKSUD/TUJUAN, PDN/TKDN & DED/SMKK -->
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
-          <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
-            <span>🎯 BLOK 1: PENGATURAN UMUM KAK &amp; KEBIJAKAN PDN/TKDN (PASAL 25 PERPRES PBJ)</span>
-            <span class="cakra-badge cakra-badge-green" style="font-size:10px;">Audit-Ready KPU</span>
+          <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>📘 BLOK 1 (BAB I &amp; III): PENDAHULUAN KAK, KEBIJAKAN PDN/TKDN &amp; DED/SMKK</span>
+            <span class="cakra-badge cakra-badge-green" style="font-size:10px;">Sinkron 1:1 Dokumen Word (Bab I–VIII)</span>
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Uraian Latar Belakang &amp; Kerangka Acuan Kerja (KAK) Umum</label>
-            <textarea id="mu_uraian_pekerjaan" class="cakra-form-control" rows="2" placeholder="Uraikan latar belakang pengadaan, tujuan, ruang lingkup umum...">${cakraEsc(paket.uraian_pekerjaan || 'Penyediaan 1 unit PC Server Database dan 3 unit PC Workstation Spesifikasi Tinggi guna menunjang kelancaran operasional pengolahan data pemilu, pemutakhiran data pemilih berkelanjutan (SIDALIH), dan sistem informasi kepemiluan pada Satker KPU Kabupaten Ngawi TA 2026.')}</textarea>
-          </div>
-          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:12px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Hierarki Prioritas Produk Dalam Negeri (PDN) &amp; TKDN</label>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">1.1 Latar Belakang &amp; Ruang Lingkup Pekerjaan *</label>
+              <textarea id="mu_uraian_pekerjaan" class="cakra-form-control" rows="3" style="font-size:11.5px;" placeholder="Uraikan latar belakang kebutuhan dan ruang lingkup pekerjaan...">${cakraEsc(paket.uraian_pekerjaan || 'Penyediaan 1 unit PC Server Database dan 3 unit PC Workstation Spesifikasi Tinggi guna menunjang kelancaran operasional pengolahan data pemilu, pemutakhiran data pemilih berkelanjutan (SIDALIH), dan sistem informasi kepemiluan pada Satker KPU Kabupaten Ngawi TA 2026.')}</textarea>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">1.2 Maksud, Tujuan &amp; Target Keluaran (Output) *</label>
+              <textarea id="mu_maksud_tujuan" class="cakra-form-control" rows="3" style="font-size:11.5px;" placeholder="Uraikan maksud, tujuan, dan keluaran yang ditargetkan...">${cakraEsc(defMaksud)}</textarea>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1.4fr 1.2fr 0.8fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">3.2 Hierarki Prioritas PDN &amp; TKDN (Pasal 66)</label>
               <select id="mu_prioritas_pdn_level" class="cakra-form-control" style="font-size:11.5px;">
                 ${[
                   'Level 1: TKDN >= 25% (TKDN+BMP >= 40%)',
@@ -11670,21 +11831,35 @@ function generateUniversalModalFields(num, paket, activeTRow) {
               </select>
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Target Masa Pelaksanaan (Hari Kalender)</label>
-              <div style="display:flex; align-items:center;">
-                <input type="number" id="mu_masa_pelaksanaan_hari" class="cakra-form-control cakra-mono" value="${Number(paket.masa_pelaksanaan_hari || 14)}" style="width:100px; font-weight:700;" />
-                <span style="font-size:11px; color:#64748b; margin-left:8px;">Hari kalender sejak SPMK / SP</span>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Komitmen Target Sertifikat TKDN + BMP</label>
+              <input type="text" id="mu_target_sertifikat_tkdn" class="cakra-form-control" value="${cakraEsc(paket.target_sertifikat_tkdn || 'TKDN 42.50% + Bobot Manfaat Perusahaan (BMP) 10.00%')}" style="font-size:11.5px;" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">4.1 Masa Pelaksanaan *</label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="number" id="mu_masa_pelaksanaan_hari" class="cakra-form-control cakra-mono" value="${Number(paket.masa_pelaksanaan_hari || 14)}" style="width:76px; font-weight:700;" />
+                <span style="font-size:11px; color:#64748b;">Hari Kal.</span>
               </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">3.3 Ketentuan DED &amp; SMKK (Lampiran II Perlem LKPP 3/2026)</label>
+              <input type="text" id="mu_status_ded_smkk" class="cakra-form-control" value="${cakraEsc(defDedSmkk)}" style="font-size:11.5px;" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">1.3 Dasar Hukum Khusus Tambahan (Opsional)</label>
+              <input type="text" id="mu_dasar_hukum_tambahan" class="cakra-form-control" value="${cakraEsc(t4TahapData.dasar_hukum_tambahan || '')}" placeholder="cth: SK Sekretaris Jenderal KPU No. ..." style="font-size:11.5px;" />
             </div>
           </div>
         </div>
 
-        <!-- BLOK 2: TABEL / KARTU RINCIAN ITEM BARANG & SPESIFIKASI TEKNIS KAK -->
+        <!-- BLOK 2: BAB III — TABEL / KARTU RINCIAN ITEM BARANG & SPESIFIKASI TEKNIS KAK -->
         <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
             <div>
-              <span style="font-size:12.5px; font-weight:800; color:#1e3a8a;">📦 BLOK 2: DAFTAR RINCIAN ITEM BARANG &amp; SPESIFIKASI TEKNIS KAK</span>
-              <div style="font-size:10.5px; color:#64748b; margin-top:2px;">Rincian barang kebutuhan satker yang akan menjadi acuan pengujian pasar di Tahap 5 dan HPS di Tahap 6.</div>
+              <span style="font-size:12.5px; font-weight:800; color:#1e3a8a;">📦 BLOK 2 (BAB III — 3.1): DAFTAR RINCIAN ITEM BARANG &amp; SPESIFIKASI TEKNIS KAK</span>
+              <div style="font-size:10.5px; color:#64748b; margin-top:2px;">Rincian barang kebutuhan satker yang menjadi acuan 1 tabel tunggal di KAK, pengujian pasar di Tahap 5, dan HPS di Tahap 6.</div>
             </div>
             <button type="button" class="btn btn-sm btn-outline-primary" onclick="tambahItemTahap4()" style="font-size:11px; font-weight:700; padding:4px 10px; cursor:pointer;">
               ➕ Tambah Item Barang
@@ -11717,11 +11892,11 @@ function generateUniversalModalFields(num, paket, activeTRow) {
                     <input type="text" class="cakra-form-control t4-item-satuan" value="${cakraEsc(it.satuan || 'Unit')}" placeholder="Unit/Set" style="font-size:11px;" />
                   </div>
                   <div>
-                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Pagu Satuan (Rp) *</label>
+                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Estimasi Satuan (Rp) *</label>
                     <input type="number" class="cakra-form-control cakra-mono t4-item-pagu" value="${Number(it.harga_satuan_hps || 0)}" style="font-size:11px; font-weight:700;" oninput="calcTahap4Totals()" />
                   </div>
                   <div>
-                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Subtotal Pagu (Rp)</label>
+                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Subtotal (Rp)</label>
                     <div class="t4-item-subtotal cakra-mono" style="font-size:11px; font-weight:800; color:#1e40af; padding:5px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; height:28px; line-height:16px;">
                       Rp ${Math.round(Number(it.volume || 1) * Number(it.harga_satuan_hps || 0)).toLocaleString('id-ID')}
                     </div>
@@ -11734,22 +11909,22 @@ function generateUniversalModalFields(num, paket, activeTRow) {
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1.2fr; gap:10px;">
                   <div style="display:flex; align-items:center; gap:6px;">
                     <label style="font-size:10px; font-weight:700; color:#475569; white-space:nowrap;">Target TKDN:</label>
-                    <input type="number" class="cakra-form-control cakra-mono t4-item-tkdn" value="${Number(it.persen_tkdn || 40)}" style="font-size:11px; width:65px;" />
+                    <input type="number" step="0.1" class="cakra-form-control cakra-mono t4-item-tkdn" value="${Number(it.persen_tkdn || 40)}" style="font-size:11px; width:65px;" />
                     <span style="font-size:10.5px; font-weight:700; color:#475569;">%</span>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <label style="font-size:10px; font-weight:700; color:#475569; white-space:nowrap;">SAKTI:</label>
                     <select class="cakra-form-control t4-item-sakti" style="font-size:11px;">
-                      <option value="Aset Tetap (BMN)" ${(it.jenis_pencatatan_sakti || 'Aset Tetap (BMN)') === 'Aset Tetap (BMN)' ? 'selected' : ''}>Aset Tetap (BMN)</option>
-                      <option value="Persediaan" ${it.jenis_pencatatan_sakti === 'Persediaan' ? 'selected' : ''}>Persediaan</option>
+                      <option value="Aset Tetap (BMN)" ${(it.jenis_pencatatan_sakti || (isModalT4Form ? 'Aset Tetap (BMN)' : 'Persediaan')) === 'Aset Tetap (BMN)' ? 'selected' : ''}>Aset Tetap (BMN)</option>
+                      <option value="Persediaan" ${(it.jenis_pencatatan_sakti || (isModalT4Form ? 'Aset Tetap (BMN)' : 'Persediaan')) === 'Persediaan' ? 'selected' : ''}>Persediaan</option>
                       <option value="Jasa/Habis Pakai" ${it.jenis_pencatatan_sakti === 'Jasa/Habis Pakai' ? 'selected' : ''}>Jasa/Habis Pakai</option>
                     </select>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <label style="font-size:10px; font-weight:700; color:#1e40af; white-space:nowrap;">Alokasi Subbag:</label>
                     <select class="cakra-form-control t4-item-subbag" style="font-size:11px; font-weight:700;">
-                      <option value="RENDATIN" ${(it.pic_subbag_pengguna === 'RENDATIN' || (idx === 0 && !it.pic_subbag_pengguna)) ? 'selected' : ''}>RENDATIN (Server Database)</option>
-                      <option value="KUL" ${(it.pic_subbag_pengguna === 'KUL' || (idx > 0 && !it.pic_subbag_pengguna)) ? 'selected' : ''}>KUL (Workstation SIDALIH)</option>
+                      <option value="RENDATIN" ${(it.pic_subbag_pengguna === 'RENDATIN' || (idx === 0 && !it.pic_subbag_pengguna)) ? 'selected' : ''}>RENDATIN</option>
+                      <option value="KUL" ${(it.pic_subbag_pengguna === 'KUL' || (idx > 0 && !it.pic_subbag_pengguna)) ? 'selected' : ''}>KUL</option>
                       <option value="TEKNIS" ${it.pic_subbag_pengguna === 'TEKNIS' ? 'selected' : ''}>TEKNIS</option>
                       <option value="HUKUM" ${it.pic_subbag_pengguna === 'HUKUM' ? 'selected' : ''}>HUKUM</option>
                       <option value="PARSDM" ${it.pic_subbag_pengguna === 'PARSDM' ? 'selected' : ''}>PARSDM</option>
@@ -11777,11 +11952,11 @@ function generateUniversalModalFields(num, paket, activeTRow) {
                     <input type="text" class="cakra-form-control t4-item-satuan" value="Unit" placeholder="Unit/Set" style="font-size:11px;" />
                   </div>
                   <div>
-                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Pagu Satuan (Rp) *</label>
+                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Estimasi Satuan (Rp) *</label>
                     <input type="number" class="cakra-form-control cakra-mono t4-item-pagu" value="65000000" style="font-size:11px; font-weight:700;" oninput="calcTahap4Totals()" />
                   </div>
                   <div>
-                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Subtotal Pagu (Rp)</label>
+                    <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Subtotal (Rp)</label>
                     <div class="t4-item-subtotal cakra-mono" style="font-size:11px; font-weight:800; color:#1e40af; padding:5px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; height:28px; line-height:16px;">
                       Rp 65.000.000
                     </div>
@@ -11789,12 +11964,12 @@ function generateUniversalModalFields(num, paket, activeTRow) {
                 </div>
                 <div style="margin-bottom:8px;">
                   <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Spesifikasi Teknis Detail KAK *</label>
-                  <textarea class="cakra-form-control t4-item-spek" rows="2" style="font-size:11px;" placeholder="Cantumkan spesifikasi fungsional terperinci...">Processor Min. 8 Cores / 16 Threads Base Clock 3.0 GHz, RAM Min. 32 GB DDR4 ECC UDIMM, Storage Min. 2x 2TB NVMe PCIe SSD (RAID 1) + 2x 4TB SATA Enterprise HDD (RAID 1), Dual Port Gigabit Ethernet, Redundant Power Supply (2x 550W Titanium), Tower Form Factor, OS Windows Server 2025 Standard Pre-installed, Garansi 3 Tahun Onsite Resmi.</textarea>
+                  <textarea class="cakra-form-control t4-item-spek" rows="2" style="font-size:11px;" placeholder="Cantumkan spesifikasi fungsional terperinci...">Processor Min. 8 Cores / 16 Threads Base Clock 3.0 GHz, RAM Min. 32 GB DDR4 ECC UDIMM, Storage Min. 2x 2TB NVMe PCIe SSD (RAID 1), Dual Port Gigabit Ethernet, Redundant PSU (80+ Platinum), OS Windows Server 2025 Standard Original, Garansi 3 Tahun Onsite Resmi.</textarea>
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1.2fr; gap:10px;">
                   <div style="display:flex; align-items:center; gap:6px;">
                     <label style="font-size:10px; font-weight:700; color:#475569;">Target TKDN:</label>
-                    <input type="number" class="cakra-form-control cakra-mono t4-item-tkdn" value="42" style="font-size:11px; width:65px;" />
+                    <input type="number" step="0.1" class="cakra-form-control cakra-mono t4-item-tkdn" value="42.5" style="font-size:11px; width:65px;" />
                     <span style="font-size:10.5px; font-weight:700; color:#475569;">%</span>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
@@ -11808,8 +11983,8 @@ function generateUniversalModalFields(num, paket, activeTRow) {
                   <div style="display:flex; align-items:center; gap:6px;">
                     <label style="font-size:10px; font-weight:700; color:#1e40af;">Alokasi Subbag:</label>
                     <select class="cakra-form-control t4-item-subbag" style="font-size:11px; font-weight:700;">
-                      <option value="RENDATIN" selected>RENDATIN (Server Database)</option>
-                      <option value="KUL">KUL (Workstation SIDALIH)</option>
+                      <option value="RENDATIN" selected>RENDATIN</option>
+                      <option value="KUL">KUL</option>
                       <option value="TEKNIS">TEKNIS</option>
                       <option value="HUKUM">HUKUM</option>
                       <option value="PARSDM">PARSDM</option>
@@ -11820,10 +11995,10 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             `}
           </div>
 
-          <!-- REKAPITULASI & VALIDASI TOTAL PAGU ITEM VS PAGU PAKET DIPA -->
+          <!-- REKAPITULASI & VALIDASI TOTAL ITEM VS PAGU PAKET DIPA -->
           <div style="margin-top:12px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <div>
-              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Akumulasi Pagu Item KAK:</div>
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Akumulasi Item KAK:</div>
               <div id="t4_total_pagu_display" class="cakra-mono" style="font-size:14px; font-weight:800; color:#1e3a8a;">
                 Rp ${totalPaguItemT4.toLocaleString('id-ID')}
               </div>
@@ -11836,55 +12011,104 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             </div>
             <div id="t4_pagu_status_badge">
               ${selisihT4 === 0
-                ? '<span class="cakra-badge cakra-badge-green" style="font-size:11px;">✅ Pagu Item Sesuai Pagu Paket (100%)</span>'
+                ? '<span class="cakra-badge cakra-badge-green" style="font-size:11px;">✅ 100% Sesuai Pagu DIPA</span>'
                 : (selisihT4 > 0
-                  ? `<span class="cakra-badge cakra-badge-amber" style="font-size:11px;">⚠️ Sisa Pagu Belum Dialokasikan: Rp ${selisihT4.toLocaleString('id-ID')}</span>`
-                  : `<span class="cakra-badge cakra-badge-red" style="font-size:11px;">❌ Pagu Item Melebihi Pagu Paket: Rp ${Math.abs(selisihT4).toLocaleString('id-ID')}</span>`)}
+                  ? `<span class="cakra-badge cakra-badge-green" style="font-size:11px;">✅ Dalam Batas Pagu DIPA (Sisa/Cadangan: Rp ${selisihT4.toLocaleString('id-ID')})</span>`
+                  : `<span class="cakra-badge cakra-badge-red" style="font-size:11px;">❌ Melebihi Pagu DIPA: Rp ${Math.abs(selisihT4).toLocaleString('id-ID')}</span>`)}
             </div>
           </div>
         </div>
 
-        <!-- BLOK 3: DOKUMEN 02 FORMAT STANDAR SBBK BMN & SAKTI (PASAL 25 PERPRES PBJ & PMK BMN) -->
+        <!-- BLOK 3: BAB V — LAYANAN PURNA JUAL, GARANSI, SLA, DOA & LEGALITAS LISENSI/HAKI -->
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
           <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
-            <span>📦 BLOK 3: DOKUMEN 02 — FORMAT STANDAR SBBK BMN &amp; PENATAUSAHAAN SAKTI</span>
-            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Aset BMN Intrakomptabel</span>
+            <span>🛡️ BLOK 3 (BAB V): GARANSI RESMI, SLA, DOA &amp; LEGALITAS LISENSI / HAKI</span>
+            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Dinamis per Paket</span>
           </div>
-          <div style="font-size:11px; color:#475569; margin-bottom:10px; line-height:1.45;">
-            Sesuai Dokumen 02 Tahap 4 Simulasi, pengadaan akun belanja modal MAK 532111 wajib diterbitkan Surat Bukti Barang Keluar (SBBK) untuk penatausahaan Aplikasi SAKTI Modul Aset Tetap dan penyerahan fisik ke subbag pengguna.
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Nomor Standar SBBK BMN (Dokumen 02) *</label>
-              <input type="text" id="mu_no_sbbk_bmn" class="cakra-form-control cakra-mono" value="${cakraEsc(t4TahapData.no_sbbk_bmn || '004/SBBK/PBJ-2026-001/BMN-KUL/V/2026')}" style="font-size:11.5px; font-weight:700;" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">5.1 Jaminan Mutu &amp; Garansi Resmi Pabrikan</label>
+              <textarea id="mu_garansi_purna_jual" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(defGaransi)}</textarea>
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Tanggal SBBK BMN *</label>
-              <input type="date" id="mu_tgl_sbbk_bmn" class="cakra-form-control" value="${t4TahapData.tgl_sbbk_bmn || '2026-05-18'}" style="font-size:11.5px; font-weight:700;" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">5.2a Standar Waktu Tanggap (Service Level Agreement / SLA)</label>
+              <textarea id="mu_sla_respon" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(defSla)}</textarea>
             </div>
           </div>
-          <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:12px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Klasifikasi Modul SAKTI &amp; Kode Akun</label>
-              <input type="text" id="mu_klasifikasi_bmn" class="cakra-form-control" value="Aset Tetap Intrakomptabel — Peralatan dan Mesin (Akun 532111)" readonly style="font-size:11.5px; background:#f1f5f9; font-weight:700;" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">5.2b Penggantian Unit Cacat Pabrik (Dead on Arrival / DOA)</label>
+              <textarea id="mu_ketentuan_doa" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(defDoa)}</textarea>
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Penanggung Jawab Pengurus BMN Satker</label>
-              <input type="text" id="mu_penanggung_jawab_bmn" class="cakra-form-control" value="${cakraEsc(t4TahapData.penanggung_jawab_bmn || 'Pengurus Barang / Kasubbag KUL Satker KPU Kab. Ngawi')}" style="font-size:11.5px;" />
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-            <div>
-              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:3px; display:block;">Rencana Lokasi Penempatan Item 1 (Server)</label>
-              <input type="text" id="mu_lokasi_server" class="cakra-form-control" value="${cakraEsc(t4TahapData.lokasi_server || 'Ruang Server & Data Center Lt. 2 KPU Kab. Ngawi (Subbag Rendatin)')}" style="font-size:11.5px;" />
-            </div>
-            <div>
-              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:3px; display:block;">Rencana Lokasi Penempatan Item 2 (Workstation)</label>
-              <input type="text" id="mu_lokasi_workstation" class="cakra-form-control" value="${cakraEsc(t4TahapData.lokasi_workstation || 'Ruang Kerja Operator SIDALIH & Logistik (Subbag KUL)')}" style="font-size:11.5px;" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">5.3 Legalitas Lisensi Perangkat Lunak &amp; Pelepasan HAKI</label>
+              <textarea id="mu_legalitas_lisensi_haki" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(defLisensi)}</textarea>
             </div>
           </div>
         </div>
+
+        <!-- BLOK 4: BAB VI — GREEN PROCUREMENT, PENGEMASAN, PENGIRIMAN & UJI FUNGSI -->
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:800; color:#166534; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+            <span>🌱 BLOK 4 (BAB VI): GREEN PROCUREMENT (PASAL 67), PENGEMASAN &amp; UJI FUNGSI</span>
+            <span class="cakra-badge cakra-badge-green" style="font-size:10px;">Berkelanjutan &amp; Commissioning</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#14532d; margin-bottom:3px; display:block;">6.1 Green Procurement &amp; K3</label>
+              <textarea id="mu_green_procurement_k3" class="cakra-form-control" rows="3" style="font-size:11px;">${cakraEsc(defGreen)}</textarea>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#14532d; margin-bottom:3px; display:block;">6.2 Standar Pengemasan &amp; Pengiriman</label>
+              <textarea id="mu_pengemasan_pengiriman" class="cakra-form-control" rows="3" style="font-size:11px;">${cakraEsc(defKirim)}</textarea>
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#14532d; margin-bottom:3px; display:block;">6.3 Pengujian &amp; Uji Fungsi (Commissioning)</label>
+              <textarea id="mu_ketentuan_uji_fungsi" class="cakra-form-control" rows="3" style="font-size:11px;">${cakraEsc(defUji)}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOK 5: BAB IV & VII — LOKASI PENYERAHAN, RENCANA ALOKASI & KETENTUAN BMN SAKTI (TANPA SBBK) -->
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>🏛️ BLOK 5 (BAB IV &amp; VII): LOKASI FRANCO, RENCANA ALOKASI &amp; KETENTUAN BMN SAKTI</span>
+            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Rencana Persiapan (Non-SBBK)</span>
+          </div>
+          <div style="background:#eff6ff; border:1px dashed #60a5fa; border-radius:6px; padding:8px 10px; font-size:11px; color:#1e40af; margin-bottom:10px; line-height:1.45;">
+            ℹ️ <strong>Kepatuhan Kronologi PBJ &amp; BMN:</strong> Pada Tahap 04 (Persiapan/KAK), barang belum diadakan sehingga <strong>tidak menerbitkan SBBK maupun BAST Pemakaian BMN</strong>. Di tahap ini PPK hanya menetapkan <em>rencana lokasi penempatan</em> serta <em>kewajiban dokumen BMN/Serial Number</em> dari penyedia. Pengeluaran/distribusi BMN (SBBK / BAST Pemakaian / DBR) diterbitkan pada <strong>Tahap 17</strong> setelah serah terima fisik &amp; pencatatan NUP SAKTI.
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">4.2a Alamat Lokasi Penyerahan Fisik (Franco Satker)</label>
+            <input type="text" id="mu_lokasi_pekerjaan" class="cakra-form-control" value="${cakraEsc(paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi')}" style="font-size:11.5px;" />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:3px; display:block;">4.2b Rencana Lokasi Penempatan Item 1 (Server / Utama)</label>
+              <input type="text" id="mu_lokasi_server" class="cakra-form-control" value="${cakraEsc(t4TahapData.lokasi_server || 'Ruang Server & Data Center Lt. 2 KPU Kab. Ngawi (Subbag RENDATIN)')}" style="font-size:11.5px;" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:3px; display:block;">4.2c Rencana Lokasi Penempatan Item 2 (Workstation / Pendukung)</label>
+              <input type="text" id="mu_lokasi_workstation" class="cakra-form-control" value="${cakraEsc(t4TahapData.lokasi_workstation || 'Ruang Kerja Operator SIDALIH & Logistik (Subbag KUL)')}" style="font-size:11.5px;" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">7.1a Klasifikasi Modul SAKTI &amp; Kode Akun</label>
+              <input type="text" id="mu_klasifikasi_bmn" class="cakra-form-control" value="${cakraEsc(defKlasBmn)}" style="font-size:11.5px; font-weight:600;" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">7.1b Unit Penanggung Jawab BMN Satker</label>
+              <input type="text" id="mu_penanggung_jawab_bmn" class="cakra-form-control" value="${cakraEsc(t4TahapData.penanggung_jawab_bmn || 'Pengelola BMN / Subbagian Keuangan, Umum, dan Logistik (KUL) Satker KPU Kabupaten Ngawi')}" style="font-size:11.5px;" />
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">7.2 Kewajiban Dokumen Pendukung BMN oleh Penyedia saat Serah Terima</label>
+            <textarea id="mu_syarat_dokumen_bmn" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(defSyaratBmn)}</textarea>
+          </div>
+        </div>
       `;
+    }
 
     case 5:
       const t5TahapData = activeTRow.tahap_data || {};
@@ -14979,14 +15203,28 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
   } else if (num === 4) {
     extraPaketFields.uraian_pekerjaan = getStr('mu_uraian_pekerjaan') || paket.uraian_pekerjaan;
     extraPaketFields.prioritas_pdn_level = getStr('mu_prioritas_pdn_level') || paket.prioritas_pdn_level;
+    extraPaketFields.target_sertifikat_tkdn = getStr('mu_target_sertifikat_tkdn') || paket.target_sertifikat_tkdn;
     extraPaketFields.masa_pelaksanaan_hari = getNum('mu_masa_pelaksanaan_hari') || paket.masa_pelaksanaan_hari;
+    extraPaketFields.lokasi_pekerjaan = getStr('mu_lokasi_pekerjaan') || paket.lokasi_pekerjaan;
 
-    tahapData.no_sbbk_bmn = getStr('mu_no_sbbk_bmn') || '004/SBBK/PBJ-2026-001/BMN-KUL/V/2026';
-    tahapData.tgl_sbbk_bmn = getStr('mu_tgl_sbbk_bmn') || '2026-05-18';
-    tahapData.klasifikasi_bmn = getStr('mu_klasifikasi_bmn') || 'Aset Tetap Intrakomptabel — Peralatan dan Mesin (Akun 532111)';
-    tahapData.penanggung_jawab_bmn = getStr('mu_penanggung_jawab_bmn') || 'Pengurus Barang / Kasubbag KUL Satker KPU Kab. Ngawi';
-    tahapData.lokasi_server = getStr('mu_lokasi_server') || 'Ruang Server & Data Center Lt. 2 KPU Kab. Ngawi (Subbag Rendatin)';
-    tahapData.lokasi_workstation = getStr('mu_lokasi_workstation') || 'Ruang Kerja Operator SIDALIH & Logistik (Subbag KUL)';
+    // Substansi Lengkap KAK Bab I s.d. VII (100% dinamis -> Word KAK, tanpa SBBK di Tahap 04)
+    tahapData.maksud_tujuan = getStr('mu_maksud_tujuan') || '';
+    tahapData.dasar_hukum_tambahan = getStr('mu_dasar_hukum_tambahan') || '';
+    tahapData.status_ded_smkk = getStr('mu_status_ded_smkk') || '';
+    tahapData.garansi_purna_jual = getStr('mu_garansi_purna_jual') || '';
+    tahapData.sla_respon = getStr('mu_sla_respon') || '';
+    tahapData.ketentuan_doa = getStr('mu_ketentuan_doa') || '';
+    tahapData.legalitas_lisensi_haki = getStr('mu_legalitas_lisensi_haki') || '';
+    tahapData.green_procurement_k3 = getStr('mu_green_procurement_k3') || '';
+    tahapData.pengemasan_pengiriman = getStr('mu_pengemasan_pengiriman') || '';
+    tahapData.ketentuan_uji_fungsi = getStr('mu_ketentuan_uji_fungsi') || '';
+    tahapData.klasifikasi_bmn = getStr('mu_klasifikasi_bmn') || '';
+    tahapData.penanggung_jawab_bmn = getStr('mu_penanggung_jawab_bmn') || '';
+    tahapData.syarat_dokumen_bmn = getStr('mu_syarat_dokumen_bmn') || '';
+    tahapData.lokasi_server = getStr('mu_lokasi_server') || '';
+    tahapData.lokasi_workstation = getStr('mu_lokasi_workstation') || '';
+    delete tahapData.no_sbbk_bmn;
+    delete tahapData.tgl_sbbk_bmn;
 
     // Kumpulkan rincian item KAK dari form Tahap 4
     const itemCards = document.querySelectorAll('#t4_items_container .t4-item-card');

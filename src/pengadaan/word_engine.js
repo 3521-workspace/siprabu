@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const JSZip = require('jszip');
 const {
   Document,
   Packer,
@@ -72,10 +73,12 @@ const BORDER_PARAF = {
   right: { style: BorderStyle.SINGLE, size: 6, color: '334155' }
 };
 
+const MIN_FONT_HALF_PT = 22; // Standar baku SI-PRABU: minimal 11 pt (22 half-points) Cambria
+
 function pText(text, opts = {}) {
-  const isSymbol = /[\u2600-\u27BF]/.test(String(text ?? ''));
+  const finalSize = Math.max(MIN_FONT_HALF_PT, Number(opts.size || MIN_FONT_HALF_PT));
   return new Paragraph({
-    alignment: opts.align || AlignmentType.LEFT,
+    alignment: opts.align || AlignmentType.JUSTIFY,
     keepNext: Boolean(opts.keepNext),
     keepLines: Boolean(opts.keepLines),
     pageBreakBefore: Boolean(opts.pageBreakBefore),
@@ -87,8 +90,8 @@ function pText(text, opts = {}) {
         bold: Boolean(opts.bold),
         italics: Boolean(opts.italic),
         underline: opts.underline ? {} : undefined,
-        size: opts.size || 21, // 10.5pt default agar proporsional & rapi
-        font: opts.font || (isSymbol ? 'Segoe UI Symbol' : 'Cambria'),
+        size: finalSize,
+        font: 'Cambria',
         color: opts.color || '000000'
       })
     ]
@@ -113,14 +116,14 @@ function pListItem(prefix, boldTitle, text, opts = {}) {
   const level = opts.level || 1;
   const hangingDxa = opts.hanging || 360; // 0.25 inch hanging
   const leftDxa = opts.left || (level === 1 ? 540 : (level === 2 ? 900 : 1260));
-  const isPrefixSymbol = /[\u2600-\u27BF]/.test(String(prefix ?? ''));
+  const finalSize = Math.max(MIN_FONT_HALF_PT, Number(opts.size || MIN_FONT_HALF_PT));
 
   const children = [
     new TextRun({
       text: prefix.endsWith('\t') ? prefix : (prefix + '\t'),
       bold: opts.prefixBold !== undefined ? Boolean(opts.prefixBold) : true,
-      size: opts.size || 21,
-      font: opts.font || (isPrefixSymbol ? 'Segoe UI Symbol' : 'Cambria'),
+      size: finalSize,
+      font: 'Cambria',
       color: opts.prefixColor || opts.color || '000000'
     })
   ];
@@ -131,8 +134,8 @@ function pListItem(prefix, boldTitle, text, opts = {}) {
     children.push(new TextRun({
       text: hasColon ? (formattedTitle + ' ') : (formattedTitle + ': '),
       bold: true,
-      size: opts.size || 21,
-      font: opts.font || 'Cambria',
+      size: finalSize,
+      font: 'Cambria',
       color: opts.color || '000000'
     }));
   }
@@ -142,8 +145,8 @@ function pListItem(prefix, boldTitle, text, opts = {}) {
       text: String(text).trim(),
       bold: Boolean(opts.boldText),
       italics: Boolean(opts.italic),
-      size: opts.size || 21,
-      font: opts.font || 'Cambria',
+      size: finalSize,
+      font: 'Cambria',
       color: opts.color || '000000'
     }));
   }
@@ -163,11 +166,10 @@ function pNumbered(prefix, text, opts = {}) {
   const level = opts.level || 1;
   const hangingDxa = opts.hanging || 450;
   const leftDxa = opts.left || (level * hangingDxa);
-  const isPrefixSymbol = /[\u2600-\u27BF]/.test(String(prefix ?? ''));
-  const isTextSymbol = /[\u2600-\u27BF]/.test(String(text ?? ''));
+  const finalSize = Math.max(MIN_FONT_HALF_PT, Number(opts.size || MIN_FONT_HALF_PT));
 
   return new Paragraph({
-    alignment: opts.align || AlignmentType.LEFT,
+    alignment: opts.align || AlignmentType.JUSTIFY,
     keepNext: Boolean(opts.keepNext),
     keepLines: Boolean(opts.keepLines),
     spacing: { before: opts.before ?? 28, after: opts.after ?? 38, line: opts.line || 268 },
@@ -177,16 +179,16 @@ function pNumbered(prefix, text, opts = {}) {
       new TextRun({
         text: prefix.endsWith('\t') ? prefix : `${prefix}\t`,
         bold: opts.prefixBold !== undefined ? Boolean(opts.prefixBold) : true,
-        size: opts.size || 21,
-        font: opts.font || (isPrefixSymbol ? 'Segoe UI Symbol' : 'Cambria'),
+        size: finalSize,
+        font: 'Cambria',
         color: opts.prefixColor || opts.color || '000000'
       }),
       new TextRun({
         text: String(text ?? ''),
         bold: Boolean(opts.bold),
         italics: Boolean(opts.italic),
-        size: opts.size || 21,
-        font: opts.font || (isTextSymbol ? 'Segoe UI Symbol' : 'Cambria'),
+        size: finalSize,
+        font: 'Cambria',
         color: opts.color || '000000'
       })
     ]
@@ -200,17 +202,17 @@ function pLabelValue(label, value) {
       new TableCell({
         width: { size: 32, type: WidthType.PERCENTAGE },
         borders: BORDER_NONE,
-        children: [pText(label, { bold: true, size: 20, before: 16, after: 16, line: 240 })]
+        children: [pText(label, { bold: true, size: 22, before: 16, after: 16, line: 240 })]
       }),
       new TableCell({
         width: { size: 3, type: WidthType.PERCENTAGE },
         borders: BORDER_NONE,
-        children: [pText(':', { bold: true, size: 20, before: 16, after: 16, line: 240 })]
+        children: [pText(':', { bold: true, size: 22, align: AlignmentType.CENTER, before: 16, after: 16, line: 240 })]
       }),
       new TableCell({
         width: { size: 65, type: WidthType.PERCENTAGE },
         borders: BORDER_NONE,
-        children: [pText(value, { size: 20, before: 16, after: 16, line: 240 })]
+        children: [pText(value, { size: 22, before: 16, after: 16, line: 240 })]
       })
     ]
   });
@@ -2083,6 +2085,463 @@ function buildStage2Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
  * - Section 2 (Halaman Tanda Tangan): Bagian C Tabel Rincian Item Barang/Jasa (atau item penutup + Total Nilai),
  *   Terbilang, Kalimat Penutup, dan Blok Tanda Tangan Utuh & Sejajar, **TANPA Kotak Paraf** di footer.
  */
+
+/**
+ * DOKUMEN KHUSUS TAHAP 04: KERANGKA ACUAN KERJA (KAK) DAN SPESIFIKASI TEKNIS
+ * Berpedoman pada:
+ * - Pasal 19 & Pasal 25 Perpres No. 16/2018 jo. Perpres No. 46/2025 (Spesifikasi Teknis / KAK)
+ * - Pasal 66 & Pasal 67 Perpres No. 46/2025 (Pengutamaan PDN/TKDN & Pengadaan Berkelanjutan)
+ * - Peraturan LKPP Nomor 2 Tahun 2026 & Lampiran II Peraturan LKPP Nomor 3 Tahun 2026
+ * - PMK 181/PMK.06/2016 jo. PMK 47/2021 (Penatausahaan BMN & Rekonsiliasi SAKTI)
+ * Format Penomoran Hierarkis Baku Daftar Isi (Bab I s.d. Bab VIII -> Sub-bab 1.1 s.d. 8.2, Outline Level Native Word)
+ * Catatan Kepatuhan: SBBK/BAST Pemakaian BMN TIDAK diterbitkan pada Tahap 04 (diterbitkan pada Tahap 17 pasca-BAST & SAKTI).
+ */
+function buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
+  const { paket, items, ppk, subbag, settings } = ctx;
+  const t4 = (tahapRow && tahapRow.tahap_data && typeof tahapRow.tahap_data === 'object') ? tahapRow.tahap_data : {};
+  const isKonstruksi = String(paket.jenis_pengadaan || '').toLowerCase().includes('konstruksi');
+  const isBelanjaModal = String(paket.kode_akun_mak || '').startsWith('53');
+  const noKak = tahapRow.nomor_dokumen || `004/SPEK/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
+  const tglKakStr = formatTanggalIndo(tahapRow.tanggal_dokumen || '2026-05-19');
+  const hariTanggalKak = formatHariTanggalBeritaAcara(tahapRow.tanggal_dokumen || '2026-05-19');
+
+  // Parse Multi-Subbag Pengusul (Konsolidasi)
+  let multiPengusul = [];
+  if (paket.is_multi_subbag || paket.multi_pengusul_json) {
+    if (Array.isArray(paket.subbags) && paket.subbags.length) {
+      multiPengusul = paket.subbags;
+    } else if (paket.multi_pengusul_json) {
+      try {
+        multiPengusul = typeof paket.multi_pengusul_json === 'string'
+          ? JSON.parse(paket.multi_pengusul_json)
+          : paket.multi_pengusul_json;
+      } catch (e) { multiPengusul = []; }
+    }
+  }
+  if (!Array.isArray(multiPengusul)) multiPengusul = [];
+  const subbagLabel = multiPengusul.length > 1
+    ? `Konsolidasi Multi-Subbag (${multiPengusul.map(s => s.kode || s.subbag || s).join(' & ')})`
+    : (subbag?.nama_subbag || paket.pic_subbag || 'Subbagian Perencanaan, Data dan Informasi (RENDATIN)');
+
+  // Nilai Dinamis dari UX Tahap 04 (dengan fallback cerdas sesuai karakteristik paket)
+  const uraianLatarBelakang = paket.uraian_pekerjaan || 'Penyediaan perangkat pengolah data dan server operasional guna menunjang kelancaran pemrosesan data pemilih berkelanjutan (SIDALIH) dan operasional perkantoran Satker KPU Kabupaten Ngawi.';
+  const maksudTujuan = t4.maksud_tujuan || `Menyediakan sarana dan prasarana kerja yang andal, berkinerja tinggi, serta memenuhi standar keamanan informasi guna mendukung kelancaran operasional pengolahan data pemilih berkelanjutan (SIDALIH), tata kelola administrasi, dan pencapaian target kinerja Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'} Tahun Anggaran ${paket.tahun_anggaran || '2026'}.`;
+  const dasarHukumTambahan = String(t4.dasar_hukum_tambahan || '').trim();
+  const targetTkdnText = paket.target_sertifikat_tkdn || `TKDN ${paket.persen_tkdn_target || 42.5}% + BMP ${paket.persen_bmp_target || 10}%`;
+  const statusDedSmkk = t4.status_ded_smkk || (isKonstruksi
+    ? 'WAJIB DIPERSYARATKAN — Pekerjaan Konstruksi wajib melampirkan Detailed Engineering Design (DED) dan Rancangan Konseptual Sistem Manajemen Keselamatan Konstruksi (SMKK) sesuai Lampiran II Peraturan LKPP Nomor 3 Tahun 2026.'
+    : 'TIDAK DIPERSYARATKAN (N/A) — Sesuai Lampiran II Peraturan LKPP Nomor 3 Tahun 2026, persyaratan Detailed Engineering Design (DED) dan Rancangan Konseptual SMKK dinyatakan tidak dipersyaratkan karena paket ini merupakan Pengadaan Barang.');
+  const lokasiPenyerahan = paket.lokasi_pekerjaan || `Kantor ${settings.nama_satker || 'KPU Kabupaten Ngawi'}, ${settings.alamat_satker || 'Jl. Untung Suropati No. 48 Ngawi'}`;
+  const lokasiServer = t4.lokasi_server || 'Ruang Server & Data Center Lt. 2 KPU Kab. Ngawi (Subbag RENDATIN)';
+  const lokasiWorkstation = t4.lokasi_workstation || 'Ruang Kerja Operator SIDALIH & Logistik (Subbag KUL)';
+  const garansiPurnaJual = t4.garansi_purna_jual || 'Barang yang diserahkan wajib 100% Baru (Brand New In Box / BNIB) dan dilengkapi garansi resmi pabrikan/distributor tunggal Indonesia minimal 3 (tiga) tahun Layanan di Tempat (3 Years Onsite Service NBD) untuk PC Server Tower serta minimal 1 (satu) tahun Onsite untuk PC Workstation, mencakup penggantian suku cadang asli dan jasa teknisi di Kantor KPU Kabupaten Ngawi.';
+  const slaRespon = t4.sla_respon || 'Penyedia wajib merespons aduan gangguan teknis selambat-lambatnya 1 x 24 jam hari kerja. Apabila penanganan jarak jauh (remote) tidak terselesaikan, teknisi resmi wajib hadir di lokasi Kantor KPU Kabupaten Ngawi selambat-lambatnya 2 x 24 jam.';
+  const ketentuanDoa = t4.ketentuan_doa || 'Apabila unit mengalami kerusakan fungsi atau cacat produksi (Dead on Arrival / DOA) dalam kurun waktu 14 (empat belas) hari kalender sejak Berita Acara Uji Fungsi, penyedia wajib melakukan penggantian unit baru (one-to-one unit replacement), bukan sekadar reparasi komponen.';
+  const legalitasLisensiHaki = t4.legalitas_lisensi_haki || 'Seluruh perangkat lunak/sistem operasi (Windows Server 2025 Standard dan Windows 11 Pro) wajib berupa lisensi asli (OEM/FPP) yang teraktivasi resmi secara daring ke server prinsipal (Anti-Piracy Compliance). Penyedia menjamin seluruh barang dan perangkat lunak bebas dari sengketa Hak Kekayaan Intelektual (HAKI/paten) dan membebaskan KPU Kabupaten Ngawi dari segala tuntutan hukum pihak ketiga.';
+  const greenProcurementK3 = t4.green_procurement_k3 || 'Berpedoman pada Pasal 67 Perpres Nomor 46 Tahun 2025, catu daya (Power Supply Unit) server wajib bersertifikasi efisiensi energi minimal 80 Plus Platinum / setara Energy Star untuk meminimalkan disipasi panas ruang server, emisi kebisingan kipas workstation pada beban normal di bawah 45 dB, serta seluruh komponen bebas zat berbahaya (RoHS Compliant).';
+  const pengemasanPengiriman = t4.pengemasan_pengiriman || 'Barang diserahkan dalam keadaan 100% baru, kemasan asli tersegel pabrik (BNIB) dengan pelindung guncangan dan kedap air. Penyerahan dilaksanakan secara Franco Kantor KPU Kabupaten Ngawi (seluruh biaya pengangkutan, asuransi ekspedisi, dan bongkar muat ditanggung sepenuhnya oleh penyedia).';
+  const ketentuanUjiFungsi = t4.ketentuan_uji_fungsi || 'Serah terima fisik wajib disertai pengujian dan uji fungsi menyeluruh (pemeriksaan spesifikasi perangkat keras, keaslian aktivasi OS, konfigurasi RAID mirroring, uji nyala stabilitas 24 jam, serta uji komputasi aplikasi) yang dituangkan dalam Berita Acara Uji Fungsi bersama Tim Teknis KPU Kabupaten Ngawi.';
+  const klasifikasiBmn = t4.klasifikasi_bmn || (isBelanjaModal
+    ? `Aset Tetap Intrakomptabel — Modul Aset Tetap SAKTI (MAK ${paket.kode_akun_mak || '532111'} / PMK 181/PMK.06/2016 jo. PMK 47/2021)`
+    : `Barang Persediaan / Ekstrakomptabel — Modul Persediaan SAKTI (MAK ${paket.kode_akun_mak || '521811'})`);
+  const penanggungJawabBmn = t4.penanggung_jawab_bmn || 'Pengelola BMN / Subbagian Keuangan, Umum, dan Logistik (KUL) Satker KPU Kabupaten Ngawi';
+  const syaratDokumenBmn = t4.syarat_dokumen_bmn || (isBelanjaModal
+    ? 'Penyedia wajib menyerahkan daftar Nomor Seri Pabrik (Serial Number) per unit, kartu/sertifikat garansi resmi, buku petunjuk operasional, dan faktur pajak resmi guna keperluan verifikasi pencatatan NUP pada Aplikasi SAKTI Modul Aset Tetap (Kodefikasi 3.10.01.02.xxx). Penerbitan dokumen distribusi internal ke unit pengguna (BAST Pemakaian BMN / DBR / KIR) dilaksanakan pada Tahap 17 setelah barang diterima sah melalui BAST dan dicatatkan pada SAKTI.'
+    : 'Penyedia wajib menyerahkan daftar rincian volume barang, faktur pajak resmi, dan dokumen serah terima untuk dicatatkan pada Aplikasi SAKTI Modul Persediaan. Pengeluaran barang ke unit pengguna melalui Surat Bukti Barang Keluar (SBBK) Persediaan dilaksanakan pada Tahap 17 pasca-serah terima fisik.');
+
+  // Helper Penomoran Hierarkis Baku Daftar Isi (Word Native Outline Level 0 & 1, Minimal 11pt Cambria, Justify)
+  const pBab = (roman, title) => new Paragraph({
+    outlineLevel: 0,
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: 180, after: 65, line: 268 },
+    indent: { left: 520, hanging: 520 },
+    tabStops: [{ type: TabStopType.LEFT, position: 520 }],
+    border: {
+      bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1', space: 3 }
+    },
+    children: [
+      new TextRun({ text: `${roman}.\t`, bold: true, size: 24, font: 'Cambria', color: '1E3A8A' }),
+      new TextRun({ text: title.toUpperCase(), bold: true, size: 24, font: 'Cambria', color: '1E3A8A' })
+    ]
+  });
+
+  const pSubBab = (code, title) => new Paragraph({
+    outlineLevel: 1,
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: true,
+    keepLines: true,
+    spacing: { before: 100, after: 35, line: 268 },
+    indent: { left: 560, hanging: 560 },
+    tabStops: [{ type: TabStopType.LEFT, position: 560 }],
+    children: [
+      new TextRun({ text: `${code}\t`, bold: true, size: 23, font: 'Cambria', color: '0F172A' }),
+      new TextRun({ text: title, bold: true, size: 23, font: 'Cambria', color: '0F172A' })
+    ]
+  });
+
+  const pBody = (text, opts = {}) => new Paragraph({
+    alignment: opts.align || AlignmentType.JUSTIFY,
+    keepNext: Boolean(opts.keepNext),
+    keepLines: Boolean(opts.keepLines),
+    spacing: { before: opts.before ?? 20, after: opts.after ?? 55, line: 268 },
+    indent: { left: opts.left ?? 560 },
+    children: [
+      new TextRun({
+        text: String(text ?? ''),
+        bold: Boolean(opts.bold),
+        italics: Boolean(opts.italic),
+        size: Math.max(MIN_FONT_HALF_PT, Number(opts.size || 22)),
+        font: 'Cambria',
+        color: opts.color || '1E293B'
+      })
+    ]
+  });
+
+  const pSubPoint = (alpha, boldLabel, text, opts = {}) => new Paragraph({
+    alignment: AlignmentType.JUSTIFY,
+    keepNext: Boolean(opts.keepNext),
+    keepLines: true,
+    spacing: { before: opts.before ?? 20, after: opts.after ?? 40, line: 268 },
+    indent: { left: 940, hanging: 380 },
+    tabStops: [{ type: TabStopType.LEFT, position: 940 }],
+    children: [
+      new TextRun({ text: `${alpha}\t`, bold: true, size: 22, font: 'Cambria', color: '1E3A8A' }),
+      ...(boldLabel ? [new TextRun({ text: `${boldLabel}: `, bold: true, size: 22, font: 'Cambria', color: '0F172A' })] : []),
+      new TextRun({ text: String(text ?? ''), size: 22, font: 'Cambria', color: '1E293B' })
+    ]
+  });
+
+  const children = [];
+
+  // 1. Kop Surat Resmi KPU Kabupaten Ngawi
+  children.push(...buildKopSuratKpu(settings));
+
+  // 2. Judul Resmi KAK & Spesifikasi Teknis
+  children.push(
+    pText('KERANGKA ACUAN KERJA (KAK) DAN SPESIFIKASI TEKNIS', {
+      bold: true,
+      size: 23,
+      align: AlignmentType.CENTER,
+      color: '0F172A',
+      before: 30,
+      after: 8
+    }),
+    pText('DOKUMEN TAHAP 04 (FASE II: PERSIAPAN PENGADAAN) — PERPRES NO. 46/2025 & PERLEM LKPP NO. 3/2026', {
+      size: 15.5,
+      align: AlignmentType.CENTER,
+      color: '1E3A8A',
+      bold: true,
+      before: 0,
+      after: 18
+    }),
+    pText(`NOMOR: ${noKak}`, {
+      size: 18,
+      align: AlignmentType.CENTER,
+      color: '475569',
+      bold: true,
+      before: 0,
+      after: 65
+    })
+  );
+
+  // Kotak Sistematika / Daftar Isi Ringkas KAK
+  children.push(
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              borders: BORDER_TABLE,
+              shading: { fill: 'F1F5F9', type: ShadingType.CLEAR },
+              margins: { top: 80, bottom: 80, left: 140, right: 140 },
+              children: [
+                pText('SISTEMATIKA KERANGKA ACUAN KERJA (KAK)', { bold: true, size: 16, color: '1E3A8A', before: 0, after: 30 }),
+                pText('I. Pendahuluan (1.1–1.3)   |   II. Identitas Paket & Pendanaan (2.1)   |   III. Spesifikasi Teknis & PDN/TKDN (3.1–3.3)   |   IV. Waktu, Lokasi & Alokasi (4.1–4.2)', { size: 14.5, color: '334155', before: 0, after: 15 }),
+                pText('V. Garansi, SLA & HAKI (5.1–5.3)   |   VI. Green Procurement, Pengemasan & Uji Fungsi (6.1–6.3)   |   VII. Penatausahaan BMN & SAKTI (7.1–7.2)   |   VIII. Kepatuhan & Pengesahan (8.1–8.2)', { size: 14.5, color: '334155', before: 0, after: 0 })
+              ]
+            })
+          ]
+        })
+      ]
+    }),
+    pText('', { before: 0, after: 30 })
+  );
+
+  // ======================== BAB I ========================
+  children.push(
+    pBab('I', 'PENDAHULUAN'),
+    pSubBab('1.1', 'Latar Belakang dan Ruang Lingkup Pekerjaan'),
+    pBody(`${uraianLatarBelakang} Kebutuhan ini disusun berdasarkan Formulir Identifikasi Kebutuhan, Telaah Kelayakan BMN, dan penetapan RUP pada SiRUP LKPP guna menjamin kelancaran tugas dan fungsi Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'}.`),
+    pSubBab('1.2', 'Maksud, Tujuan, dan Target Keluaran (Output)'),
+    pBody(maksudTujuan),
+    pSubBab('1.3', 'Dasar Hukum Pelaksanaan'),
+    pSubPoint('a.', 'Regulasi PBJ Pemerintah', 'Peraturan Presiden Nomor 16 Tahun 2018 tentang Pengadaan Barang/Jasa Pemerintah sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025 (khususnya Pasal 19, Pasal 25, Pasal 66, dan Pasal 67).'),
+    pSubPoint('b.', 'Pedoman Teknis LKPP', 'Peraturan LKPP Nomor 2 Tahun 2026 tentang Perencanaan dan Persiapan Pengadaan serta Peraturan LKPP Nomor 3 Tahun 2026 beserta Lampirannya.'),
+    pSubPoint('c.', 'Penatausahaan BMN & Anggaran', `PMK Nomor 181/PMK.06/2016 jo. PMK Nomor 47/2021 tentang Penatausahaan BMN, Keputusan KPU Nomor 1272 Tahun 2025, serta DIPA Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'} Tahun Anggaran ${paket.tahun_anggaran || '2026'}.`),
+    ...(dasarHukumTambahan ? [pSubPoint('d.', 'Ketentuan Khusus Tambahan', dasarHukumTambahan)] : [])
+  );
+
+  // ======================== BAB II ========================
+  children.push(
+    pBab('II', 'IDENTITAS PAKET DAN SUMBER PENDANAAN'),
+    pSubBab('2.1', 'Data Pokok Paket Pengadaan dan Pagu Anggaran'),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
+      rows: [
+        pLabelValue('Nama Paket Pengadaan', paket.nama_paket || '-'),
+        pLabelValue('Unit / Subbagian Pengusul', subbagLabel),
+        pLabelValue('Kode RUP / ID SiRUP LKPP', `${paket.kode_rup || '-'} (Terumumkan pada SiRUP LKPP)`),
+        pLabelValue('Sumber Dana & Mata Anggaran (MAK)', `APBN DIPA Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'} TA ${paket.tahun_anggaran || '2026'} | MAK ${paket.kode_akun_mak || '532111'} (${paket.nama_akun_mak || 'Belanja Modal Peralatan dan Mesin'})`),
+        pLabelValue('Nilai Pagu Anggaran DIPA', `${formatRupiah(paket.nilai_pagu)} (${terbilangRupiah(paket.nilai_pagu)}) — Catatan: HPS ditetapkan pada Tahap 06`),
+        pLabelValue('Jenis, Cara & Metode Pengadaan', `${paket.jenis_pengadaan || 'Barang'} — ${paket.cara_pengadaan || 'Penyedia'} / ${paket.metode_pemilihan || 'E-Purchasing'} (${paket.fitur_spse || 'Katalog Elektronik v6'})`),
+        pLabelValue('Bentuk & Jenis Kontrak', `${paket.bentuk_kontrak || 'Surat Pesanan'} (${paket.jenis_kontrak || 'Lumsum'})`),
+        pLabelValue('Pelaksana Pemilihan Penyedia', `${paket.pelaksana_pemilihan || 'Pejabat Pengadaan'} ${settings.nama_satker || 'KPU Kabupaten Ngawi'} (Penyedia dipilih pada Tahap 09)`)
+      ]
+    })
+  );
+
+  // ======================== BAB III ========================
+  children.push(
+    pBab('III', 'SPESIFIKASI TEKNIS, KUANTITAS, DAN KEBIJAKAN PDN/TKDN'),
+    pSubBab('3.1', 'Tabel Rincian Kebutuhan, Kuantitas, dan Spesifikasi Teknis Barang/Jasa')
+  );
+
+  const paguDipaPaket = Number(paket.nilai_pagu || 0);
+  const itemRows = [
+    new TableRow({
+      tableHeader: true,
+      children: [
+        new TableCell({ width: { size: 5, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('No', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] }),
+        new TableCell({ width: { size: 24, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('Uraian Barang / Alokasi', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] }),
+        new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('Volume', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] }),
+        new TableCell({ width: { size: 15, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('Estimasi Satuan (Rp)', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] }),
+        new TableCell({ width: { size: 16, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('Subtotal (Rp)', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] }),
+        new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, borders: BORDER_TABLE, shading: { fill: '1E3A8A', type: ShadingType.CLEAR }, children: [pText('Spesifikasi Teknis & Target TKDN', { bold: true, size: 15, align: AlignmentType.CENTER, color: 'FFFFFF' })] })
+      ]
+    })
+  ];
+
+  let totEstimasiItem = 0;
+  (items || []).forEach((it, idx) => {
+    const vol = Number(it.volume || 1);
+    const hargaSat = Number(it.harga_satuan_hps || 0);
+    const sub = vol * hargaSat;
+    totEstimasiItem += sub;
+    const saktiLabel = it.jenis_pencatatan_sakti || (isBelanjaModal ? 'Aset Tetap (BMN)' : 'Persediaan');
+    const subbagUser = it.pic_subbag_pengguna || (idx === 0 ? 'RENDATIN' : 'KUL');
+
+    itemRows.push(
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({ borders: BORDER_TABLE, children: [pText(String(idx + 1), { align: AlignmentType.CENTER, size: 15, bold: true })] }),
+          new TableCell({
+            borders: BORDER_TABLE,
+            children: [
+              pText(it.uraian_item || `Item ${idx + 1}`, { bold: true, size: 15, after: 15 }),
+              pText(`Subbag Pengguna: ${subbagUser}`, { size: 12.5, bold: true, color: '1E40AF', before: 0, after: 10 }),
+              pText(`SAKTI: ${saktiLabel}`, { size: 12, italic: true, color: '475569', before: 0, after: 0 })
+            ]
+          }),
+          new TableCell({ borders: BORDER_TABLE, children: [pText(`${vol} ${it.satuan || 'Unit'}`, { align: AlignmentType.CENTER, size: 15 })] }),
+          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(hargaSat), { align: AlignmentType.RIGHT, size: 14.5 })] }),
+          new TableCell({ borders: BORDER_TABLE, children: [pText(formatRupiah(sub), { align: AlignmentType.RIGHT, size: 14.5, bold: true, color: '1E3A8A' })] }),
+          new TableCell({
+            borders: BORDER_TABLE,
+            children: [
+              pText(it.spesifikasi_teknis || 'Sesuai standar fungsional KAK PPK.', { size: 13.5, before: 0, after: 18 }),
+              pText(`Target TKDN Minimal: ${Number(it.persen_tkdn || 40)}%`, { size: 12.5, bold: true, color: '047857', before: 0, after: 0 })
+            ]
+          })
+        ]
+      })
+    );
+  });
+
+  const selisihPagu = paguDipaPaket - totEstimasiItem;
+  const statusPaguText = selisihPagu === 0
+    ? '100% Sesuai Pagu DIPA'
+    : (selisihPagu > 0
+      ? `Dalam Batas Pagu DIPA (Sisa/Cadangan: ${formatRupiah(selisihPagu)})`
+      : `PERHATIAN: Melebihi Pagu DIPA ${formatRupiah(Math.abs(selisihPagu))}`);
+
+  itemRows.push(
+    new TableRow({
+      cantSplit: true,
+      children: [
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, children: [pText('', { size: 14 })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, columnSpan: 3, children: [pText('TOTAL ESTIMASI RINCIAN ITEM KAK (TERMASUK PPN)', { bold: true, size: 14.5, align: AlignmentType.RIGHT })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, children: [pText(formatRupiah(totEstimasiItem), { bold: true, size: 15, color: '1E3A8A', align: AlignmentType.RIGHT })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'FEF3C7', type: ShadingType.CLEAR }, children: [pText(statusPaguText, { bold: true, size: 12.5, color: selisihPagu >= 0 ? '047857' : 'DC2626', align: AlignmentType.CENTER })] })
+      ]
+    }),
+    new TableRow({
+      cantSplit: true,
+      children: [
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText('', { size: 14 })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, columnSpan: 3, children: [pText('PAGU ANGGARAN DIPA PAKET (BATAS TERTINGGI SAH)', { bold: true, size: 14.5, align: AlignmentType.RIGHT, color: '1E3A8A' })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(formatRupiah(paguDipaPaket), { bold: true, size: 15, color: '0F172A', align: AlignmentType.RIGHT })] }),
+        new TableCell({ borders: BORDER_TABLE, shading: { fill: 'EFF6FF', type: ShadingType.CLEAR }, children: [pText(`MAK ${paket.kode_akun_mak || '532111'} TA ${paket.tahun_anggaran || '2026'}`, { bold: true, size: 12.5, color: '1E40AF', align: AlignmentType.CENTER })] })
+      ]
+    })
+  );
+
+  children.push(
+    new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: itemRows }),
+    pText('', { before: 0, after: 20 }),
+    pSubBab('3.2', 'Kewajiban Pengutamaan Produk Dalam Negeri (PDN) dan TKDN'),
+    pBody(`Berpedoman pada Pasal 66 Peraturan Presiden Nomor 46 Tahun 2025, paket ini ditetapkan pada ${paket.prioritas_pdn_level || 'Level 1: TKDN >= 25% (TKDN+BMP >= 40%)'} dengan Komitmen Target: ${targetTkdnText}. Kewajiban penggunaan Produk Dalam Negeri mengikat sepanjang tersedia sekurang-kurangnya 3 (tiga) produk atau penyedia dalam negeri yang memenuhi spesifikasi teknis fungsional kebutuhan KPU Kabupaten Ngawi.`),
+    pSubBab('3.3', 'Ketentuan Detailed Engineering Design (DED) dan SMKK'),
+    pBody(statusDedSmkk)
+  );
+
+  // ======================== BAB IV ========================
+  children.push(
+    pBab('IV', 'WAKTU PELAKSANAAN, LOKASI PENYERAHAN, DAN RENCANA ALOKASI'),
+    pSubBab('4.1', 'Jangka Waktu Pelaksanaan Pekerjaan'),
+    pBody(`Jangka waktu pelaksanaan pekerjaan ditetapkan selama ${paket.masa_pelaksanaan_hari || 14} (${terbilangRupiah(paket.masa_pelaksanaan_hari || 14).replace(' Rupiah', '')}) hari kalender terhitung sejak penerbitan ${paket.bentuk_kontrak || 'Surat Pesanan'} / SPMK, mencakup pengadaan, pengiriman, perakitan/instalasi, konfigurasi, uji fungsi (commissioning), hingga Berita Acara Serah Terima (BAST).`),
+    pSubBab('4.2', 'Lokasi Penyerahan (Franco) dan Rencana Alokasi Penempatan Unit Pengguna'),
+    pSubPoint('a.', 'Lokasi Penyerahan Fisik (Franco)', lokasiPenyerahan),
+    pSubPoint('b.', 'Rencana Penempatan Item 1 (Server / Utama)', lokasiServer),
+    pSubPoint('c.', 'Rencana Penempatan Item 2 (Workstation / Pendukung)', lokasiWorkstation)
+  );
+
+  // ======================== BAB V ========================
+  children.push(
+    pBab('V', 'LAYANAN PURNA JUAL, GARANSI, SLA, DAN LEGALITAS HAKI'),
+    pSubBab('5.1', 'Jaminan Mutu dan Garansi Resmi Pabrikan'),
+    pBody(garansiPurnaJual),
+    pSubBab('5.2', 'Service Level Agreement (SLA) dan Penggantian Cacat Pabrik (DOA)'),
+    pSubPoint('a.', 'Standar Waktu Tanggap (SLA)', slaRespon),
+    pSubPoint('b.', 'Penggantian Unit Cacat Pabrik (Dead on Arrival / DOA)', ketentuanDoa),
+    pSubBab('5.3', 'Legalitas Lisensi Perangkat Lunak dan Pelepasan Tuntutan HAKI'),
+    pBody(legalitasLisensiHaki)
+  );
+
+  // ======================== BAB VI ========================
+  children.push(
+    pBab('VI', 'PENGADAAN BERKELANJUTAN (GREEN PROCUREMENT), PENGEMASAN, DAN UJI FUNGSI'),
+    pSubBab('6.1', 'Spesifikasi Pengadaan Berkelanjutan (Green Procurement) dan K3'),
+    pBody(greenProcurementK3),
+    pSubBab('6.2', 'Standar Pengemasan dan Pengiriman Barang'),
+    pBody(pengemasanPengiriman),
+    pSubBab('6.3', 'Pengujian dan Uji Fungsi (Testing & Commissioning)'),
+    pBody(ketentuanUjiFungsi)
+  );
+
+  // ======================== BAB VII ========================
+  children.push(
+    pBab('VII', 'KETENTUAN PENATAUSAHAAN BMN DAN REKONSILIASI SAKTI'),
+    pSubBab('7.1', 'Klasifikasi Penatausahaan Aset pada Aplikasi SAKTI'),
+    pSubPoint('a.', 'Klasifikasi Akun & Modul SAKTI', klasifikasiBmn),
+    pSubPoint('b.', 'Unit Penanggung Jawab Penatausahaan BMN', penanggungJawabBmn),
+    pSubBab('7.2', 'Kewajiban Dokumen Pendukung BMN dari Penyedia dan Tahap Distribusi'),
+    pBody(syaratDokumenBmn)
+  );
+
+  // ======================== BAB VIII ========================
+  children.push(
+    pBab('VIII', 'KETENTUAN KEPATUHAN, INTEGRITAS, DAN PENGESAHAN'),
+    pSubBab('8.1', 'Pakta Integritas dan Tanggung Jawab Para Pihak'),
+    pBody(`Seluruh pihak yang terlibat dalam penyusunan dan pelaksanaan KAK serta Spesifikasi Teknis ini terikat pada Pakta Integritas PBJ, bebas dari benturan kepentingan (conflict of interest), serta bertanggung jawab secara formal dan materiil atas kebenaran spesifikasi teknis yang tidak mengarah pada merek/penyedia tertentu secara tidak wajar kecuali yang diperkenankan Pasal 19 ayat (2) Perpres PBJ.`),
+    pSubBab('8.2', 'Penutup dan Pengesahan Pejabat Pembuat Komitmen (PPK)'),
+    pBody(
+      `Demikian Kerangka Acuan Kerja (KAK) dan Spesifikasi Teknis ini ditetapkan pada ${hariTanggalKak.kalimatFormal} untuk dipergunakan sebagai acuan resmi penyusunan Analisa Pasar (Tahap 05), penetapan HPS (Tahap 06), penyusunan Rancangan Kontrak (Tahap 07), serta proses pemilihan penyedia pada Satker ${settings.nama_satker || 'KPU Kabupaten Ngawi'}.`,
+      { keepNext: true, keepLines: true, after: 80 }
+    ),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: BORDER_NONE,
+      rows: [
+        new TableRow({
+          cantSplit: true,
+          children: [
+            new TableCell({ borders: BORDER_NONE, width: { size: 48, type: WidthType.PERCENTAGE }, children: [pText(' ')] }),
+            new TableCell({
+              borders: BORDER_NONE,
+              width: { size: 52, type: WidthType.PERCENTAGE },
+              children: [
+                pText(`Ditetapkan di ${settings.kota_satker || 'Ngawi'}`, { align: AlignmentType.CENTER, before: 10, after: 4, size: 18 }),
+                pText(`Pada tanggal ${tglKakStr}`, { align: AlignmentType.CENTER, before: 0, after: 18, size: 18 }),
+                pText('PEJABAT PEMBUAT KOMITMEN (PPK)', { bold: true, align: AlignmentType.CENTER, before: 0, after: 4, size: 18 }),
+                pText((settings.nama_satker || 'KPU KABUPATEN NGAWI').toUpperCase(), { bold: true, align: AlignmentType.CENTER, before: 0, after: 360, size: 18 }),
+                pText(`( ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} )`, { bold: true, align: AlignmentType.CENTER, before: 0, after: 4, size: 18 }),
+                pText(`NIP. ${ppk.nip || '19840101 200912 1 001'}`, { align: AlignmentType.CENTER, before: 0, after: 4, size: 18 })
+              ]
+            })
+          ]
+        })
+      ]
+    })
+  );
+
+  return [
+    {
+      properties: {
+        ...(isFirstStageInDoc ? {} : { type: SectionType.NEXT_PAGE }),
+        page: {
+          size: { width: 11906, height: 16838 },
+          margin: { top: 1000, right: 1000, bottom: 1000, left: 1150 }
+        },
+        titlePage: true
+      },
+      headers: {
+        default: new Header({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              spacing: { before: 0, after: 30 },
+              children: [
+                new TextRun({
+                  text: `Dokumen Tahap 04 (KAK & Spesifikasi Teknis) — No: ${noKak}`,
+                  size: 15,
+                  color: '64748B',
+                  font: 'Cambria',
+                  italics: true
+                })
+              ]
+            })
+          ]
+        })
+      },
+      footers: {
+        default: new Footer({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              spacing: { before: 30, after: 0 },
+              children: [
+                new TextRun({ text: 'SI-PRABU KPU Ngawi | KAK & Spesifikasi Teknis (Tahap 04) — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ children: [PageNumber.CURRENT], size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ text: ' dari ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 15, color: '64748B', font: 'Cambria' })
+              ]
+            })
+          ]
+        }),
+        first: new Footer({
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              spacing: { before: 30, after: 0 },
+              children: [
+                new TextRun({ text: 'SI-PRABU KPU Ngawi | KAK & Spesifikasi Teknis (Tahap 04) — Halaman ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ children: [PageNumber.CURRENT], size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ text: ' dari ', size: 15, color: '64748B', font: 'Cambria' }),
+                new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 15, color: '64748B', font: 'Cambria' })
+              ]
+            })
+          ]
+        })
+      },
+      children
+    }
+  ];
+}
 
 /**
  * DOKUMEN KHUSUS TAHAP 5: BERITA ACARA ANALISA PASAR DAN PENILAIAN PPK ATAS KATALOG ELEKTRONIK (BA-AP)
@@ -8695,6 +9154,9 @@ function buildSectionsForStage(stageNo, ctx, isFirstStageInDoc = true) {
   if (stageNo === 2) {
     return buildStage2Sections(ctx, tahapRow, keu, isFirstStageInDoc);
   }
+  if (stageNo === 4) {
+    return buildStage4Sections(ctx, tahapRow, keu, isFirstStageInDoc);
+  }
   if (stageNo === 5) {
     return buildStage5Sections(ctx, tahapRow, keu, isFirstStageInDoc);
   }
@@ -8968,6 +9430,83 @@ function buildSectionsForStage(stageNo, ctx, isFirstStageInDoc = true) {
 /**
  * Generate Buffer Word (.DOCX) untuk 1 Tahap Tertentu (1-18) atau "ALL" (Dokumen Gabungan 18 Tahap Hulu-Hilir)
  */
+/**
+ * GLOBAL WORD TYPOGRAPHY & LAYOUT ENFORCER (BERLAKU UNTUK SELURUH 18 TAHAP & DOKUMEN SI-PRABU)
+ * Memastikan secara konsisten pada seluruh XML (.docx):
+ * 1. Font 100% Cambria pada seluruh teks (document, header, footer, styles).
+ * 2. Ukuran font minimal 11 pt (22 half-points) pada seluruh teks tanpa terkecuali.
+ * 3. Seluruh paragraf isi menggunakan perataan Justify (w:jc w:val="both"),
+ *    dengan tetap mempertahankan Center (judul, kop surat, TTD, header tabel) dan Right (angka/nominal/halaman).
+ * 4. Seluruh tabel layout (tanda tangan, identitas pejabat, key-value tanpa border sel) memiliki
+ *    <w:tblBorders> transparan (val="none") sehingga tidak ada garis tabel yang bocor/terlihat.
+ */
+async function enforceGlobalWordTypography(rawBuffer) {
+  const zip = await JSZip.loadAsync(rawBuffer);
+  const xmlFiles = Object.keys(zip.files).filter(name => /^word\/(document|header\d*|footer\d*|styles)\.xml$/i.test(name));
+  const NONE_TBL_BORDERS = '<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>';
+
+  for (const name of xmlFiles) {
+    let xml = await zip.file(name).async('string');
+
+    // 1. Paksa font Cambria pada seluruh <w:rFonts .../>
+    xml = xml.replace(/<w:rFonts\b[^>]*\/>/g, '<w:rFonts w:ascii="Cambria" w:hAnsi="Cambria" w:cs="Cambria" w:eastAsia="Cambria"/>');
+
+    // 2. Paksa ukuran font minimal 11 pt (w:val >= 22 half-points) pada <w:sz> dan <w:szCs>
+    xml = xml.replace(/<w:(sz|szCs)\s+w:val="([0-9.]+)"\s*\/>/g, (match, tag, val) => {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num < MIN_FONT_HALF_PT) {
+        return `<w:${tag} w:val="${MIN_FONT_HALF_PT}"/>`;
+      }
+      return match;
+    });
+
+    // 3. Paksa perataan Justify (both) pada paragraf isi di word/document.xml
+    //    (Tetap menjaga explicit center & right untuk Kop Surat, Judul, TTD, dan kolom nominal)
+    if (name.toLowerCase() === 'word/document.xml') {
+      xml = xml.replace(/<w:p\b([^>]*)>([\s\S]*?)<\/w:p>/g, (fullMatch, attrs, inner) => {
+        // Jangan ubah paragraf kosong murni (spacer) atau yang tidak punya teks
+        if (!/<w:t\b/.test(inner)) return fullMatch;
+
+        // Jika sudah memiliki <w:jc .../>
+        if (/<w:jc\s+w:val="([^"]+)"\s*\/>/.test(inner)) {
+          const updatedInner = inner.replace(/<w:jc\s+w:val="(left|start)"\s*\/>/g, '<w:jc w:val="both"/>');
+          return `<w:p${attrs}>${updatedInner}</w:p>`;
+        }
+
+        // Jika punya <w:pPr> tanpa <w:jc>, sisipkan <w:jc w:val="both"/>
+        if (/<w:pPr>/.test(inner)) {
+          const updatedInner = inner.replace('<w:pPr>', '<w:pPr><w:jc w:val="both"/>');
+          return `<w:p${attrs}>${updatedInner}</w:p>`;
+        }
+
+        // Jika belum punya <w:pPr> sama sekali, tambahkan <w:pPr><w:jc w:val="both"/></w:pPr>
+        return `<w:p${attrs}><w:pPr><w:jc w:val="both"/></w:pPr>${inner}</w:p>`;
+      });
+    }
+
+    // 4. Hilangkan garis border pada seluruh tabel layout (tabel yang seluruh selnya tanpa border terlihat)
+    if (/^word\/(document|header\d*|footer\d*)\.xml$/i.test(name)) {
+      xml = xml.replace(/<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>/g, (tblXml) => {
+        const tcs = tblXml.match(/<w:tcBorders>[\s\S]*?<\/w:tcBorders>/g) || [];
+        const cellHasVisibleBorder = tcs.some(b => /w:val="(single|double|thick|dashed|dotted|dashSmallGap|dotDash|dotDotDash|triple)"/i.test(b));
+        if (tcs.length > 0 && !cellHasVisibleBorder) {
+          if (/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/.test(tblXml)) {
+            return tblXml.replace(/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/, NONE_TBL_BORDERS);
+          }
+          if (/<w:tblPr>/.test(tblXml)) {
+            return tblXml.replace('<w:tblPr>', `<w:tblPr>${NONE_TBL_BORDERS}`);
+          }
+        }
+        return tblXml;
+      });
+    }
+
+    zip.file(name, xml);
+  }
+
+  return await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 async function generateWordBuffer(ctx, modeOrStage = 13, subdoc = null) {
   const stageNum = Number(modeOrStage);
   let sections = [];
@@ -9009,7 +9548,10 @@ async function generateWordBuffer(ctx, modeOrStage = 13, subdoc = null) {
         document: {
           run: {
             font: 'Cambria',
-            size: 20
+            size: MIN_FONT_HALF_PT
+          },
+          paragraph: {
+            alignment: AlignmentType.JUSTIFY
           }
         }
       }
@@ -9017,8 +9559,8 @@ async function generateWordBuffer(ctx, modeOrStage = 13, subdoc = null) {
     sections
   });
 
-  const buffer = await Packer.toBuffer(doc);
-  return Buffer.from(buffer);
+  const rawBuffer = await Packer.toBuffer(doc);
+  return await enforceGlobalWordTypography(Buffer.from(rawBuffer));
 }
 
 
@@ -9155,16 +9697,17 @@ async function generateSttbsWordBuffer(ctx, sttbsData = {}) {
   const doc = new Document({
     creator: 'SI-PRABU KPU Kabupaten Ngawi (by emenje)',
     title: `STTBS Parsial - ${noSttbs}`,
-    styles: { default: { document: { run: { font: 'Cambria', size: 19 } } } },
+    styles: { default: { document: { run: { font: 'Cambria', size: MIN_FONT_HALF_PT }, paragraph: { alignment: AlignmentType.JUSTIFY } } } },
     sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 1000, right: 1000 } } }, children }]
   });
 
   const buffer = await Packer.toBuffer(doc);
-  return Buffer.from(buffer);
+  return await enforceGlobalWordTypography(Buffer.from(buffer));
 }
 
 module.exports = {
   generateWordBuffer,
   generateSttbsWordBuffer,
-  buildSectionsForStage
+  buildSectionsForStage,
+  enforceGlobalWordTypography
 };

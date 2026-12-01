@@ -175,6 +175,7 @@ function buildKopKpuResmi() {
  * Paragraph Cambria dengan Spasi Nyaman (Tidak Terlalu Rapat)
  */
 function p(text, opts = {}) {
+  const finalSize = Math.max(22, Number(opts.size || 22));
   const runs = Array.isArray(text)
     ? text
     : [
@@ -183,7 +184,7 @@ function p(text, opts = {}) {
           bold: Boolean(opts.bold),
           italics: Boolean(opts.italic),
           underline: opts.underline ? { type: UnderlineType.SINGLE } : undefined,
-          size: opts.size || 21, // 10.5 pt standar naskah dinas
+          size: finalSize, // Minimal 11 pt (22 half-points) standar baku Cambria
           color: opts.color || '000000',
           font: 'Cambria'
         })
@@ -194,7 +195,7 @@ function p(text, opts = {}) {
     spacing: {
       before: opts.before ?? 20,
       after: opts.after ?? 30,
-      line: opts.line ?? 240
+      line: opts.line ?? 250
     },
     indent: opts.firstLine ? { firstLine: opts.firstLine } : (opts.left ? { left: opts.left, hanging: opts.hanging } : undefined),
     keepNext: Boolean(opts.keepNext),
