@@ -617,21 +617,65 @@ const SSUK_67_ROWS = [
   }
 ];
 
+function parseTahapDataSafe(tahaps, noTahap) {
+  const row = (tahaps || []).find(t => Number(t.no_tahap) === Number(noTahap));
+  if (!row) return {};
+  if (row.tahap_data && typeof row.tahap_data === 'object') return row.tahap_data;
+  if (row.tahap_data_json) {
+    try { return JSON.parse(row.tahap_data_json); } catch (_) { /* ignore */ }
+  }
+  return {};
+}
+
 function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRupiah, formatTanggalIndo }) {
-  const { paket, penyedia, ppk, settings } = ctx;
+  const { paket, tahaps, penyedia, ppk, settings } = ctx;
+  const t4 = parseTahapDataSafe(tahaps, 4);
+  const t7 = parseTahapDataSafe(tahaps, 7);
+
   const bentuk = paket.bentuk_kontrak || 'Surat Pesanan';
   const jenis = paket.jenis_kontrak || 'Lumsum';
+  const jenisPengadaan = String(paket.jenis_pengadaan || 'Barang');
+  const isBelanjaModal = String(paket.kode_akun_mak || '').startsWith('53');
   const slaHari = Number(paket.masa_pelaksanaan_hari || 14);
   const slaTerbilang = terbilangRupiah(slaHari).replace(/\s*rupiah$/i, '').toLowerCase();
   const lokasiStr = paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi';
   const umPersen = Number(paket.persen_uang_muka ?? 0);
   const hpsBasis = Number(paket.nilai_hps || paket.nilai_pagu || 0);
   const nilaiKontrakFinal = Number(paket.nilai_kontrak || hpsBasis || 0);
-  const umNominal = Math.round(((isDraftStage7 ? hpsBasis : nilaiKontrakFinal) * umPersen) / 100);
+  const basisNominal = isDraftStage7 ? hpsBasis : nilaiKontrakFinal;
+  const umNominal = Math.round((basisNominal * umPersen) / 100);
   const caraBayar = paket.cara_pembayaran || 'Sekaligus (100% melalui SPM-LS setelah BAST 100%)';
   const basisDenda = paket.basis_denda || '1/1000 (satu perseribu) per hari dari Harga Kontrak sebelum PPN (DPP)';
-  const garansiStr = paket.ketentuan_garansi || 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%';
+  const garansiStr = paket.ketentuan_garansi || (jenisPengadaan.includes('Konstruksi')
+    ? 'Masa Pemeliharaan Konstruksi Permanen 180 Hari Kalender (6 Bulan) — Retensi / Jaminan Pemeliharaan 5%'
+    : 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%');
   const sengketaStr = paket.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP';
+  const wajibJaminan = Number(paket.wajib_jaminan_pelaksanaan ?? 0) === 1;
+  const jaminanNominal = Math.round(basisNominal * 0.05);
+
+  // Data Warisan Tahap 4 (KAK & Spesifikasi Teknis)
+  const t4Garansi = (t4.garansi_purna_jual || '').trim();
+  const t4Doa = (t4.ketentuan_doa || '').trim();
+  const t4UjiFungsi = (t4.ketentuan_uji_fungsi || '').trim();
+  const t4Pengemasan = (t4.pengemasan_pengiriman || '').trim();
+
+  // Data Spesifik SSKK Tahap 7 (dari Form UX Tahap 7 dengan default cerdas per jenis pengadaan/MAK)
+  const pengawasStr = (t7.pengawas_pekerjaan || '').trim() ||
+    `${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (PPK ${settings.nama_satker || 'KPU Kabupaten Ngawi'} dibantu Tim Teknis/Pengelola BMN)`;
+  const batasWaktuSpp = (t7.batas_waktu_spp || '').trim() ||
+    'maksimal 7 (tujuh) hari kerja / 14 (empat belas) hari kalender terhitung sejak tagihan dan kelengkapan dokumen penunjang yang tidak diperselisihkan diterima secara lengkap dan sah oleh PPK';
+  const tindakanIzinPpk = (t7.tindakan_izin_ppk || '').trim() ||
+    'Perubahan jadwal pengiriman, penyesuaian tipe/seri komponen yang setara/lebih tinggi, dan penggunaan Dokumen Kontrak untuk keperluan lain';
+  const fasilitasPpk = (t7.fasilitas_ppk || '').trim() || (isBelanjaModal
+    ? `PPK memberikan fasilitas berupa akses lokasi ruangan instalasi dan daya listrik pengujian pada saat barang tiba di ${settings.nama_satker || 'Kantor KPU Kabupaten Ngawi'}.`
+    : `PPK memberikan fasilitas berupa akses lokasi penerimaan/bongkar muat barang di ${settings.nama_satker || 'Kantor KPU Kabupaten Ngawi'}.`);
+  const dokumenTagihanStr = (t7.dokumen_penunjang_tagihan || '').trim() || (isBelanjaModal
+    ? 'Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Uji Fungsi, Berita Acara Serah Terima (BAST), Sertifikat Garansi Resmi & Daftar Serial Number BMN, Rekening Koran, dan NPWP.'
+    : 'Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Serah Terima (BAST), Rekening Koran, dan NPWP.');
+  const penyesuaianHargaStr = (t7.penyesuaian_harga || '').trim() || 'Tidak diberlakukan (Kontrak Tahun Tunggal / Lumsum).';
+
+  const telpSatker = settings.telepon_satker || '(0351) 743832';
+  const emailSatker = settings.email_satker || 'kab_ngawi@kpu.go.id';
 
   const namaPenyedia = !isDraftStage7 && penyedia && (penyedia.nama_perusahaan || penyedia.nama_badan_usaha)
     ? (penyedia.nama_perusahaan || penyedia.nama_badan_usaha)
@@ -659,6 +703,29 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ? `[DRAFT — Nilai Kontrak Final diisi setelah Negosiasi dan Penandatanganan Kontrak; Batas Tertinggi HPS: ${formatRupiah(hpsBasis)}]`
     : `${formatRupiah(nilaiKontrakFinal)} (${terbilangRupiah(nilaiKontrakFinal)})`;
 
+  const sskkHIsi = [
+    `1. ${garansiStr}.`,
+    ...(t4Garansi ? [`2. Rincian Jaminan Mutu (sesuai KAK): ${t4Garansi}`] : []),
+    t4Doa
+      ? `${t4Garansi ? '3.' : '2.'} Penggantian Unit Cacat Produksi / Dead on Arrival (sesuai KAK): ${t4Doa}`
+      : `${t4Garansi ? '3.' : '2.'} Apabila terdapat kekurangan kuantitas dan/atau kerusakan/cacat produksi (Dead on Arrival / DOA) saat pemeriksaan dan uji fungsi, pemberitahuan pemenuhan disampaikan kepada Penyedia dan wajib diganti unit baru (one-to-one replacement) maksimal 7 (tujuh) Hari Kalender setelah Berita Acara Hasil Pemeriksaan.`
+  ].join('\n');
+
+  const sskkIIsi = t4UjiFungsi
+    ? `${t4UjiFungsi} Pemeriksaan dan pengujian dilaksanakan di ${lokasiStr}.`
+    : `Pemeriksaan fisik, kelengkapan nomor seri pabrik (Serial Number), dan pengujian/uji coba operasional (Testing & Commissioning) dilaksanakan di ${lokasiStr}.`;
+
+  const sskkUIsi = t4Pengemasan
+    ? t4Pengemasan
+    : 'Dikemas dalam kotak/karton orisinil tersegel pabrik (100% Brand New In Box / BNIB) dengan pelindung busa anti-guncangan dan pembungkus kedap air serta diberi label identitas barang.';
+
+  const sskkZIsi = [
+    wajibJaminan
+      ? `1. Jaminan Pelaksanaan: WAJIB diserahkan sebesar 5% (${formatRupiah(jaminanNominal)}) dari Nilai Kontrak dalam bentuk Bank Garansi/Surety Bond sebelum penandatanganan kontrak sesuai Pasal 30 & Pasal 33 Perpres Nomor 46 Tahun 2025.`
+      : '1. Jaminan Pelaksanaan: DIKECUALIKAN / TIDAK DIPERSYARATKAN (bebas Jaminan Pelaksanaan 5% sesuai Pasal 30 ayat (2) Perpres Nomor 46 Tahun 2025 untuk E-Purchasing / Pengadaan Langsung).',
+    `2. Penyelesaian Perselisihan / Sengketa: Apabila terjadi perselisihan dalam pelaksanaan kontrak, Para Pihak sepakat menyelesaikannya melalui: ${sengketaStr}.`
+  ].join('\n');
+
   return [
     [
       'A. Pengertian',
@@ -666,11 +733,11 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'B. Korespondensi',
-      `Alamat Para Pihak sebagai berikut:\nSatuan Kerja PPK: ${settings.nama_satker || 'Komisi Pemilihan Umum Kabupaten Ngawi'}\nNama: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'}\nAlamat Kantor: ${settings.alamat_satker || 'Jl. Untung Suropati No. 48, Ngawi'}\nTelepon: (0351) 743832\ne-mail: kab_ngawi@kpu.go.id\n\nPenyedia: ${namaPenyedia}\nNama Wakil Sah: ${namaDirektur}\nAlamat: ${alamatPenyedia}`
+      `Alamat Para Pihak sebagai berikut:\nSatuan Kerja PPK: ${settings.nama_satker || 'Komisi Pemilihan Umum Kabupaten Ngawi'}\nNama: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'}\nAlamat Kantor: ${settings.alamat_satker || 'Jl. Untung Suropati No. 48, Ngawi'}\nTelepon: ${telpSatker}\ne-mail: ${emailSatker}\n\nPenyedia: ${namaPenyedia}\nNama Wakil Sah: ${namaDirektur}\nAlamat: ${alamatPenyedia}`
     ],
     [
       'C. Wakil Sah Para Pihak',
-      `Wakil Sah Para Pihak sebagai berikut:\nUntuk PPK: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (NIP. ${ppk.nip || '19840101 200912 1 001'})\nUntuk Penyedia: ${namaDirektur}\nUntuk Paket Pekerjaan: ${(paket.nama_paket || '-').toUpperCase()}\nPengawas Pekerjaan: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (PPK KPU Kabupaten Ngawi dibantu Tim Teknis/Pengelola BMN).`
+      `Wakil Sah Para Pihak sebagai berikut:\nUntuk PPK: ${ppk.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (NIP. ${ppk.nip || '19840101 200912 1 001'})\nUntuk Penyedia: ${namaDirektur}\nUntuk Paket Pekerjaan: ${(paket.nama_paket || '-').toUpperCase()}\nPengawas Pekerjaan: ${pengawasStr}.`
     ],
     [
       'D. Jenis Kontrak',
@@ -694,15 +761,15 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'H. Pemenuhan Kekurangan / Garansi Cacat Mutu',
-      `1. ${garansiStr}.\n2. Apabila terdapat kekurangan kuantitas dan/atau kerusakan/cacat produksi (Dead on Arrival / DOA) saat pemeriksaan dan uji fungsi, maka pemberitahuan pemenuhan disampaikan kepada Penyedia maksimal 7 (tujuh) Hari Kalender.\n3. Penyedia bertanggung jawab melakukan penggantian unit baru (one-to-one replacement) dan mengirimkan serta diterima KPU Kabupaten Ngawi maksimal 7 (tujuh) Hari Kalender setelah menerima Berita Acara Hasil Pemeriksaan.`
+      sskkHIsi
     ],
     [
       'I. Pemeriksaan dan Pengujian',
-      `Fungsi Pemeriksaan fisik, kelengkapan nomor seri pabrik (Serial Number), dan pengujian/uji coba operasional (Testing & Commissioning) dilaksanakan di ${lokasiStr}.`
+      sskkIIsi
     ],
     [
       'J. Pembayaran Tagihan',
-      'Batas akhir waktu yang disepakati untuk penerbitan Surat Permintaan Pembayaran (SPP-LS) oleh PPK untuk pembayaran tagihan adalah maksimal 7 (tujuh) hari kerja / 14 (empat belas) hari kalender terhitung sejak tagihan dan kelengkapan dokumen penunjang yang tidak diperselisihkan diterima secara lengkap dan sah oleh PPK.'
+      `Batas akhir waktu yang disepakati untuk penerbitan Surat Permintaan Pembayaran (SPP-LS) oleh PPK untuk pembayaran tagihan adalah ${batasWaktuSpp}.`
     ],
     [
       'K. Inspeksi Pabrikasi',
@@ -714,7 +781,7 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'M. Tindakan Penyedia yang Mensyaratkan Persetujuan PPK',
-      'Tindakan lain oleh Penyedia yang memerlukan persetujuan tertulis terlebih dahulu dari PPK adalah perubahan jadwal pengiriman, penyesuaian tipe/seri komponen yang setara/lebih tinggi, dan penggunaan Dokumen Kontrak untuk keperluan lain.'
+      `Tindakan lain oleh Penyedia yang memerlukan persetujuan tertulis terlebih dahulu dari PPK adalah ${tindakanIzinPpk}.`
     ],
     [
       'N. Kepemilikan Dokumen',
@@ -722,11 +789,11 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'O. Fasilitas',
-      'PPK memberikan fasilitas berupa akses lokasi ruangan instalasi dan daya listrik pengujian pada saat barang tiba di Kantor KPU Kabupaten Ngawi.'
+      fasilitasPpk
     ],
     [
       'P. Sumber Pembiayaan',
-      `Kontrak Pengadaan ${paket.jenis_pengadaan || 'Barang'} ini dibiayai dari ${paket.sumber_dana || 'APBN DIPA'} Satker KPU Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'} (Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}, MAK ${paket.kode_akun_mak || '532111'}).`
+      `Kontrak Pengadaan ${jenisPengadaan} ini dibiayai dari ${paket.sumber_dana || 'APBN DIPA'} Satker KPU Kabupaten Ngawi Tahun Anggaran ${paket.tahun_anggaran || '2026'} (Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}, MAK ${paket.kode_akun_mak || '532111'}).`
     ],
     [
       'Q. Pembayaran Uang Muka',
@@ -740,7 +807,7 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'S. Pembayaran Pekerjaan',
-      `PPK berkewajiban untuk melakukan Pembayaran kepada Penyedia sesuai dengan ketentuan ${bentuk} sebesar ${nilaiPembayaranStr}, sudah termasuk pajak PPN ${paket.tarif_ppn ?? 11}% dan dipungut ${paket.jenis_pph || 'PPh Pasal 22 (1,5%)'} sesuai ketentuan perpajakan APBN.\n\nDengan mekanisme pembayaran melalui Transfer SPM-LS KPPN ke Rekening Penyedia:\nNama Bank: ${namaBank}\nNomor Rekening: ${noRek}\nAtas Nama: ${atasNamaRek}\nNPWP: ${npwpPenyedia}\n\nDokumen penunjang yang dipersyaratkan untuk mengajukan tagihan pembayaran prestasi pekerjaan: Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Uji Fungsi, Berita Acara Serah Terima (BAST), Sertifikat Garansi Resmi & Daftar Serial Number BMN, Rekening Koran, dan NPWP.`
+      `PPK berkewajiban untuk melakukan Pembayaran kepada Penyedia sesuai dengan ketentuan ${bentuk} sebesar ${nilaiPembayaranStr}, sudah termasuk pajak PPN ${paket.tarif_ppn ?? 11}% dan dipungut ${paket.jenis_pph || 'PPh Pasal 22 (1,5%)'} sesuai ketentuan perpajakan APBN.\n\nDengan mekanisme pembayaran melalui Transfer SPM-LS KPPN ke Rekening Penyedia:\nNama Bank: ${namaBank}\nNomor Rekening: ${noRek}\nAtas Nama: ${atasNamaRek}\nNPWP: ${npwpPenyedia}\n\nDokumen penunjang yang dipersyaratkan untuk mengajukan tagihan pembayaran prestasi pekerjaan: ${dokumenTagihanStr}`
     ],
     [
       'T. Denda dan Ganti Rugi',
@@ -748,7 +815,7 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'U. Metode Pengepakan',
-      'Dikemas dalam kotak/karton orisinil tersegel pabrik (100% Brand New In Box / BNIB) dengan pelindung busa anti-guncangan dan pembungkus kedap air serta diberi label identitas barang.'
+      sskkUIsi
     ],
     [
       'V. Pengiriman',
@@ -764,7 +831,11 @@ function buildSskk25Rows(ctx, { isDraftStage7 = true, formatRupiah, terbilangRup
     ],
     [
       'Y. Penyesuaian Harga',
-      'Tidak diberlakukan.'
+      penyesuaianHargaStr
+    ],
+    [
+      'Z. Jaminan Pelaksanaan & Penyelesaian Perselisihan',
+      sskkZIsi
     ]
   ];
 }

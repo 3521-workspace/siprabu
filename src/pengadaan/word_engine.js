@@ -3272,6 +3272,15 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
   const umPersen = Number(paket.persen_uang_muka ?? 0);
   const umNominal = Math.round((hpsBasis * umPersen) / 100);
   const caraBayar = paket.cara_pembayaran || 'Sekaligus (100% melalui SPM-LS setelah BAST 100%)';
+  const basisDenda = paket.basis_denda || '1 permil per hari dari Harga Kontrak sebelum PPN (DPP)';
+  const wajibJaminan = Number(paket.wajib_jaminan_pelaksanaan ?? 0) === 1;
+  const sengketaStr = paket.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP';
+  const catatanPpkT7 = String(tahapRow.catatan_tahap || '')
+    .replace(/<!--TAHAP_DATA:[\s\S]*?-->/g, '')
+    .replace(/\s*\(?pada\s+Tahap\s+\d+\)?/gi, '')
+    .replace(/\s*\(Tahap\s+\d+\)/gi, '')
+    .replace(/\bTahap\s+\d+\b/gi, 'proses pengadaan')
+    .trim();
   const slaHari = Number(paket.masa_pelaksanaan_hari || 14);
   const slaTerbilang = terbilangRupiah(slaHari).replace(/\s*rupiah$/i, '').toLowerCase();
   const lokasiStr = paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi';
@@ -3445,11 +3454,15 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           children: [
             new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('4', { align: AlignmentType.CENTER, bold: true, size: 22, before: 10, after: 10 })] }),
             new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText('BAB II. Syarat-Syarat Khusus Kontrak / SSKK (Dokumen IV / Lampiran III)', { bold: true, size: 22, before: 10, after: 10 })] }),
-            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Memuat 25 (dua puluh lima) Klausul Spesifik SSKK (Huruf A s.d. Huruf Y: Pengertian, Korespondensi, Wakil Sah, SLA ${slaHari} Hari, Garansi, Pembayaran ${caraBayar}, Uang Muka ${umPersen}%, Denda 1‰ DPP, hingga Penyesuaian Harga).`, { size: 22, before: 10, after: 10 })] })
+            new TableCell({ borders: BORDER_TABLE, margins: CELL_PAD, children: [pText(`Memuat 26 (dua puluh enam) Klausul Spesifik SSKK (Huruf A s.d. Huruf Z: Pengertian, Korespondensi, Wakil Sah, SLA ${slaHari} Hari, Garansi & DOA, Uji Fungsi, Batas SPP-LS, Pembayaran ${caraBayar}, Uang Muka ${umPersen}%, Denda 1‰ DPP, Jaminan Pelaksanaan, hingga Penyelesaian Sengketa).`, { size: 22, before: 10, after: 10 })] })
           ]
         })
       ]
     }),
+    ...(catatanPpkT7 ? [
+      pSecHead('C.', 'CATATAN PENETAPAN & PENGENDALIAN PPK'),
+      pText(catatanPpkT7, { size: 22, before: 30, after: 80 })
+    ] : []),
     pText('Demikian Berita Acara Penetapan Rancangan Kontrak, SSUK, dan SSKK ini ditetapkan secara sah oleh Pejabat Pembuat Komitmen (PPK) beserta ke-3 (tiga) dokumen lampiran yang menjadi satu kesatuan tak terpisahkan untuk diserahkan sebagai bagian dari Dokumen Persiapan Pengadaan (DPP).', {
       size: 22, before: 120, after: 100, keepNext: true, keepLines: true
     }),
@@ -3541,7 +3554,7 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
         makeKvRow('Alamat Satker', settings.alamat_satker || 'Jl. Untung Suropati No. 48 Ngawi')
       ]
     }),
-    pText('Bertindak untuk dan atas nama Negara Republik Indonesia c.q. Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi, selanjutnya disebut PIHAK KESATU (PPK).', { italic: true, size: 22, color: '334155', before: 25, after: 60 }),
+    pText('Bertindak untuk dan atas nama Satuan Kerja Komisi Pemilihan Umum Kabupaten Ngawi, selanjutnya disebut PIHAK KESATU (PPK).', { italic: true, size: 22, color: '334155', before: 25, after: 60 }),
 
     pText('II. PIHAK KEDUA (PENYEDIA BARANG/JASA)', { bold: true, size: 22, color: 'B45309', before: 30, after: 25, keepNext: true }),
     new Table({
@@ -3568,8 +3581,8 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
     pNumbered('1.', `Jenis dan Sifat Perikatan: Perikatan ini menggunakan Bentuk "${bentuk}" dengan Jenis Kontrak "${jenis}" sesuai Pasal 27 dan Pasal 28 Perpres Nomor 46 Tahun 2025, di mana seluruh risiko biaya pengiriman, asuransi ekspedisi, instalasi, uji fungsi, dan pajak ditanggung sepenuhnya oleh PIHAK KEDUA.`, { size: 22, before: 30, after: 50 }),
     pNumbered('2.', `Jangka Waktu Pelaksanaan (SLA) & Tempat Penyerahan: PIHAK KEDUA wajib menyerahkan seluruh barang dalam keadaan 100% baru, orisinil, dan berfungsi baik selambat-lambatnya dalam waktu ${slaHari} (${slaTerbilang}) Hari Kalender sejak diterbitkannya ${bentuk}, diserahkan Franco ${lokasiStr}.`, { size: 22, before: 20, after: 50 }),
     pNumbered('3.', `Cara Pembayaran & Kebijakan Uang Muka: Pembayaran dilakukan secara ${caraBayar}. Kebijakan Uang Muka ditetapkan sebesar ${umPersen}% (${umPersen === 0 ? 'Tanpa Uang Muka' : `Estimasi ${formatRupiah(umNominal)} dengan Jaminan Uang Muka 100%`}).`, { size: 22, before: 20, after: 50 }),
-    pNumbered('4.', 'Sanksi Denda Keterlambatan: Apabila PIHAK KEDUA terlambat menyerahkan pekerjaan melampaui batas waktu SLA, dikenakan denda keterlambatan sebesar 1‰ (satu permil) per hari kalender keterlambatan dari nilai DPP sebelum PPN sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025.', { size: 22, before: 20, after: 50 }),
-    pNumbered('5.', 'Keterikatan pada SSUK dan SSKK: Seluruh ketentuan detail mengenai hak, kewajiban, garansi purna jual, keadaan kahar, pemutusan kontrak, dan penyelesaian sengketa tunduk sepenuhnya pada Dokumen Syarat-Syarat Umum Kontrak (SSUK) dan Syarat-Syarat Khusus Kontrak (SSKK) yang menjadi bagian tak terpisahkan dari naskah perikatan ini.', { size: 22, before: 20, after: 110, keepNext: true, keepLines: true }),
+    pNumbered('4.', `Sanksi Denda Keterlambatan: Apabila PIHAK KEDUA terlambat menyerahkan pekerjaan melampaui batas waktu SLA, dikenakan denda keterlambatan sebesar ${/permil|1‰|1\/1000/i.test(basisDenda) ? basisDenda : `1‰ (satu permil) per hari kalender dari ${basisDenda}`} sesuai Pasal 78 ayat (5) Perpres Nomor 46 Tahun 2025 jo. PMK Nomor 84 Tahun 2025.`, { size: 22, before: 20, after: 50 }),
+    pNumbered('5.', `Jaminan Pelaksanaan, Penyelesaian Sengketa & Keterikatan SSUK/SSKK: Kewajiban Jaminan Pelaksanaan 5% berstatus ${wajibJaminan ? `WAJIB diserahkan sebelum penandatanganan kontrak (${formatRupiah(Math.round(hpsBasis * 0.05))})` : 'DIKECUALIKAN sesuai Pasal 30 ayat (2) Perpres Nomor 46 Tahun 2025'}. Apabila terjadi perselisihan, diselesaikan melalui ${sengketaStr}. Seluruh ketentuan detail mengenai hak, kewajiban, garansi purna jual, keadaan kahar, dan pemutusan kontrak tunduk sepenuhnya pada BAB I SSUK (67 Klausul) dan BAB II SSKK (26 Klausul Huruf A–Z) yang menjadi bagian tak terpisahkan dari naskah perikatan ini.`, { size: 22, before: 20, after: 110, keepNext: true, keepLines: true }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       borders: BORDER_NONE,
@@ -3840,7 +3853,7 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
           margins: CELL_PAD,
           shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
           width: { size: 30, type: WidthType.PERCENTAGE },
-          children: [pText('KLAUSUL SSKK (HURUF A–Y)', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
+          children: [pText('KLAUSUL SSKK (HURUF A–Z)', { bold: true, size: 22, color: 'FFFFFF', align: AlignmentType.CENTER, before: 15, after: 15 })]
         }),
         new TableCell({
           borders: BORDER_NONE,
@@ -3905,7 +3918,7 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       spacing: { before: 40, after: 20, line: 268 },
       children: [new TextRun({ text: 'BAB II. SYARAT-SYARAT KHUSUS KONTRAK (SSKK)', bold: true, size: 26, font: 'Cambria', color: '0F172A' })]
     }),
-    pText('KETENTUAN SPESIFIK PENGIKAT SSUK (KLAUSUL HURUF A S.D. HURUF Y — FORMAT BAKU KPU KABUPATEN NGAWI)', {
+    pText('KETENTUAN SPESIFIK PENGIKAT SSUK (26 KLAUSUL HURUF A S.D. HURUF Z — FORMAT BAKU KPU KABUPATEN NGAWI)', {
       size: 22, align: AlignmentType.CENTER, color: '1E3A8A', bold: true, before: 0, after: 20, keepNext: true
     }),
     pText(`Lampiran III Berita Acara Penetapan Rancangan Kontrak Nomor: ${noRk}  |  Kode RUP: ${paket.kode_rup || 'RUP-2026-657811-01'}`, {
@@ -3919,7 +3932,7 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
       borders: BORDER_NONE,
       rows: sskkTableRows
     }),
-    pText('Demikian Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK) (Klausul Huruf A s.d. Huruf Y) ini ditetapkan oleh Pejabat Pembuat Komitmen (PPK) Satuan Kerja KPU Kabupaten Ngawi untuk mengikat pelaksanaan kontrak dan dilampirkan dalam Dokumen Persiapan Pengadaan (DPP).', {
+    pText('Demikian Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK) (26 Klausul Huruf A s.d. Huruf Z) ini ditetapkan oleh Pejabat Pembuat Komitmen (PPK) Satuan Kerja KPU Kabupaten Ngawi untuk mengikat pelaksanaan kontrak dan dilampirkan dalam Dokumen Persiapan Pengadaan (DPP).', {
       size: 22, before: 120, after: 100, keepNext: true, keepLines: true
     }),
     buildPpkSingleSignature('Ditetapkan sebagai Dokumen SSKK di Ngawi')
@@ -4339,7 +4352,7 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
           ['2', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis', [t4.nomor, `Tanggal: ${t4.tanggal}`], `Rincian ${(items || []).length} item pekerjaan, spesifikasi teknis fungsional, jadwal SLA ${slaHari} HK, & kewajiban PDN/TKDN Pasal 66.`],
           ['3', 'BA Analisa Pasar & Kertas Kerja Penilaian Katalog V6', [t5.nomor, `Tanggal: ${t5.tanggal}`], 'Survei komparasi 3 sumber harga pasar, ketersediaan stok etalase INAPROC, & afirmasi UMK Pasal 65.'],
           ['4', `Dokumen Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Kertas Kerja Harga`, [t6.nomor, `Tanggal: ${t6.tanggal}`], `Total ${formatRupiah(hpsBasis)} (termasuk PPN 11% & ongkir Franco Satker) — Pasal 26 Perpres 46/2025.`],
-          ['5', `Rancangan ${bentuk}, BAB I SSUK (67 Klausul), & BAB II SSKK (Huruf A–Y)`, [t7.nomor, `Tanggal: ${t7.tanggal}`], `Draft ${bentuk} (${jenis}), SSUK 67 Klausul, & SSKK 25 Klausul (Denda 1‰ DPP PMK 84/2025).`]
+          ['5', `Rancangan ${bentuk}, BAB I SSUK (67 Klausul), & BAB II SSKK (Huruf A–Z)`, [t7.nomor, `Tanggal: ${t7.tanggal}`], `Draft ${bentuk} (${jenis}), SSUK 67 Klausul, & SSKK 26 Klausul (Denda 1‰ DPP PMK 84/2025).`]
         ].map(([no, comp, noTglArr, substansi]) => new TableRow({
           cantSplit: true,
           children: [
@@ -4419,7 +4432,7 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         ...[
           ['1', ['KAK & Spesifikasi Teknis', '(Dokumen Persiapan PPK)'], `Dokumen No. ${t4.nomor} telah memuat spesifikasi kinerja/fungsional ${(items || []).length} item secara jelas, terukur, memenuhi kewajiban PDN/TKDN Pasal 66 Perpres 46/2025, dan tidak mengarah pada penghambatan persaingan.`, ['[✓] LENGKAP &', 'MEMENUHI SYARAT']],
           ['2', ['HPS / Referensi Harga PPK', '(Dokumen Penetapan Harga)'], `Dokumen No. ${t6.nomor} senilai ${formatRupiah(hpsBasis)} berada di bawah Pagu DIPA (${formatRupiah(paguBasis)}), disusun dari 3 sumber harga pasar sah (BA Analisa Pasar), berlaku ≤ 28 hari kerja, termasuk PPN 11% & ongkir Franco Satker, serta dijaga kerahasiaannya (Pasal 26).`, ['[✓] WAJAR, SAH &', 'TERJAGA RAHASIA']],
-          ['3', ['Rancangan Kontrak,', 'SSUK 67 Klausul & SSKK A–Y'], `Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, Garansi 1 Tahun, serta Denda 1‰ dari nilai DPP sebelum PPN sesuai PMK 84/2025.`, ['[✓] LENGKAP &', 'SESUAI REGULASI']],
+          ['3', ['Rancangan Kontrak,', 'SSUK 67 Klausul & SSKK A–Z'], `Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, Garansi 1 Tahun, serta Denda 1‰ dari nilai DPP sebelum PPN sesuai PMK 84/2025.`, ['[✓] LENGKAP &', 'SESUAI REGULASI']],
           ['4', ['Anggaran DIPA & Status', 'RUP SiRUP (Perencanaan)'], `Anggaran tersedia pada DIPA KPU Kab. Ngawi TA 2026 MAK ${paket.kode_akun_mak || '532111'} (tidak diblokir) dan Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} telah berstatus Terumumkan di SiRUP LKPP.`, ['[✓] TERSEDIA &', 'TERUMUMKAN']],
           ['5', ['Kesiapan Etalase Katalog V6', '/ Metode Pemilihan'], `Produk tayang aktif pada Katalog Elektronik V6 (INAPROC) sesuai BA Analisa Pasar No. ${t5.nomor}; siap diproses melalui negosiasi harga & teknis baik skenario Penyedia Tunggal maupun Multi-Order.`, ['[✓] SIAP TAYANG &', 'DAPAT DIPILIH']],
           ['6', ['Waktu Penggunaan &', 'Jadwal Pelaksanaan (SLA)'], `Alokasi waktu pemilihan penyedia dan masa pelaksanaan pengiriman/instalasi selama ${slaHari} Hari Kalender mencukupi dan selaras dengan jadwal pemanfaatan barang Satker.`, ['[✓] JADWAL &', 'WAKTU MEMADAI']],
@@ -4517,7 +4530,7 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
           ['7', 'Persiapan (RK-I)', `Berita Acara Penetapan Rancangan Kontrak (${bentuk}) oleh PPK`, [t7.nomor, `(${t7.tanggal})`], '[✓] Ada, Lengkap & Sah'],
           ['8', 'Persiapan (RK-II)', `Rancangan Naskah ${bentuk} (Draft Perikatan Tanpa Nama Vendor)`, [`Lampiran I`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
           ['9', 'Persiapan (SSUK)', 'Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK — 67 Klausul Baku)', [`Lampiran II`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
-          ['10', 'Persiapan (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Y)', [`Lampiran III`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah']
+          ['10', 'Persiapan (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Z)', [`Lampiran III`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah']
         ].map(([no, thp, nama, noTglArr, st]) => new TableRow({
           cantSplit: true,
           children: [

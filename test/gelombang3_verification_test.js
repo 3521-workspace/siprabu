@@ -10,9 +10,10 @@ const jsContent = fs.readFileSync(path.join(__dirname, '../public/pengadaan.js')
 
 console.log('1. Checking public/pengadaan.js Gelombang 3 UX...');
 assert(jsContent.includes('Dokumen III: BAB I — SSUK (67 Klausul)'), 'Tahap 7 card must reference SSUK 67 Klausul');
-assert(jsContent.includes('Dokumen IV: BAB II — SSKK (25 Klausul A–Y)'), 'Tahap 7 card must reference SSKK 25 Klausul A-Y');
+assert(jsContent.includes('Dokumen IV: BAB II — SSKK (26 Klausul A–Z)'), 'Tahap 7 card must reference SSKK 26 Klausul A-Z');
 assert(!jsContent.includes('Naskah SSUK (15 Pasal)'), 'Tahap 7 card must NOT contain stale 15 Pasal label');
 assert(jsContent.includes('DATA WARISAN TAHAP 1–6'), 'Tahap 7 modal must include Auto-Inherited card');
+assert(jsContent.includes('mu_t7_batas_waktu_spp') && jsContent.includes('mu_t7_pengawas_pekerjaan') && jsContent.includes('mu_t7_fasilitas_ppk'), 'Tahap 7 modal must include dynamic SSKK C/J/O fields');
 assert(jsContent.includes('3 Komponen Dokumen Resmi Tahap 8'), 'Tahap 8 card must show 3 official documents');
 assert(jsContent.includes('Live Checklist Kelengkapan 5 Berkas DPP'), 'Tahap 8 card must show live 5 DPP checklist');
 assert(jsContent.includes('DATA WARISAN TAHAP 1–7'), 'Tahap 8 modal must include Auto-Inherited card');

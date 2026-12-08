@@ -5746,17 +5746,22 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
         : 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%');
       const sengketaStr = paket.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP';
       const wajibJaminan = Number(paket.wajib_jaminan_pelaksanaan ?? 0) === 1;
+      const t7Data = (activeTRow && activeTRow.tahap_data && typeof activeTRow.tahap_data === 'object')
+        ? activeTRow.tahap_data
+        : (() => { try { return JSON.parse(activeTRow?.tahap_data_json || '{}'); } catch (_) { return {}; } })();
+      const batasSppStr = t7Data.batas_waktu_spp || 'Maks. 7 hari kerja / 14 hari kalender sejak tagihan sah diterima PPK';
+      const penyesuaianStr = t7Data.penyesuaian_harga || 'Tidak diberlakukan (Kontrak Tahun Tunggal / Lumsum)';
 
       return `
         <!-- BARIS KARTU UTAMA RANCANGAN KONTRAK -->
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-            <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Bentuk &amp; Jenis Perikatan</div>
+            <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Bentuk &amp; Jenis Perikatan (Warisan T2)</div>
             <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${cakraEsc(paket.bentuk_kontrak || 'Surat Pesanan')}</div>
             <div style="font-size:11px; color:#1e40af; font-weight:700; margin-top:2px;">Jenis: ${cakraEsc(paket.jenis_kontrak || 'Lumsum')} (Pasal 27 &amp; 28)</div>
           </div>
           <div style="background:${umPersen === 0 ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${umPersen === 0 ? '#86efac' : '#fde68a'}; border-radius:8px; padding:12px;">
-            <div style="font-size:10.5px; font-weight:700; color:${umPersen === 0 ? '#166534' : '#92400e'}; text-transform:uppercase; margin-bottom:4px;">Kebijakan Uang Muka (Pasal 29)</div>
+            <div style="font-size:10.5px; font-weight:700; color:${umPersen === 0 ? '#166534' : '#92400e'}; text-transform:uppercase; margin-bottom:4px;">Kebijakan Uang Muka (SSKK Q — Pasal 29)</div>
             <div style="font-size:14.5px; font-weight:900; color:${umPersen === 0 ? '#15803d' : '#b45309'};">
               ${umPersen === 0 ? '0% — Tanpa Uang Muka' : `${umPersen}% (${cakraFmtRp(umNominal)})`}
             </div>
@@ -5765,12 +5770,12 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
             </div>
           </div>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-            <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Jangka Waktu (SLA) &amp; Penyerahan</div>
+            <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">SLA &amp; Lokasi Franco (Warisan KAK T4)</div>
             <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${Number(paket.masa_pelaksanaan_hari || 14)} Hari Kalender</div>
             <div style="font-size:11px; color:#475569; margin-top:2px;">Franco: ${cakraEsc(paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi')}</div>
           </div>
           <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px;">
-            <div style="font-size:10.5px; font-weight:700; color:#1e40af; text-transform:uppercase; margin-bottom:4px;">Sanksi Denda 1‰ (Pasal 78)</div>
+            <div style="font-size:10.5px; font-weight:700; color:#1e40af; text-transform:uppercase; margin-bottom:4px;">Sanksi Denda 1‰ (SSKK T — Pasal 78)</div>
             <div style="font-size:14px; font-weight:800; color:#1e3a8a;">1‰ / Hari (${cakraFmtRp(dendaPerHariEst)}/hari)</div>
             <div style="font-size:11px; color:#1e40af; margin-top:2px;">Dari DPP Sebelum PPN (${cakraFmtRp(dppEst)})</div>
           </div>
@@ -5787,7 +5792,7 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:11px;">
             <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #1e3a8a; border-radius:6px; padding:7px 9px;">
               <div style="font-weight:800; color:#1e3a8a;">Dokumen I: BA Penetapan PPK</div>
-              <div style="color:#475569; margin-top:2px;">Pengesahan Rancangan Kontrak, SSUK &amp; SSKK oleh PPK.</div>
+              <div style="color:#475569; margin-top:2px;">Pengesahan Rancangan Kontrak, SSUK &amp; SSKK + Catatan PPK.</div>
             </div>
             <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #d97706; border-radius:6px; padding:7px 9px;">
               <div style="font-weight:800; color:#b45309;">Dokumen II: Rancangan ${cakraEsc(paket.bentuk_kontrak || 'Surat Pesanan')}</div>
@@ -5798,38 +5803,41 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               <div style="color:#475569; margin-top:2px;">Bagian A s.d. E: Klausul 1 (Definisi) s.d. Klausul 67 (Itikad Baik).</div>
             </div>
             <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #15803d; border-radius:6px; padding:7px 9px;">
-              <div style="font-weight:800; color:#166534;">Dokumen IV: BAB II — SSKK (25 Klausul A–Y)</div>
-              <div style="color:#475569; margin-top:2px;">25 Klausul Spesifik (Huruf A s.d. Y) Pengikat SSUK Paket Ini.</div>
+              <div style="font-weight:800; color:#166534;">Dokumen IV: BAB II — SSKK (26 Klausul A–Z)</div>
+              <div style="color:#475569; margin-top:2px;">26 Klausul Spesifik (Huruf A s.d. Z) Sinkron 1:1 dengan KAK &amp; Form PPK.</div>
             </div>
           </div>
         </div>
 
-        <!-- MATRIKS KORESPONDENSI SSUK (67 KLAUSUL) & SSKK (HURUF A–Y) -->
+        <!-- MATRIKS KORESPONDENSI SSUK (67 KLAUSUL) & SSKK (26 KLAUSUL HURUF A–Z) -->
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
             <div style="font-size:11.5px; font-weight:800; color:#1e3a8a; text-transform:uppercase;">
-              📜 Matriks Korespondensi BAB I SSUK (67 Klausul) &amp; BAB II SSKK (25 Klausul Huruf A–Y):
+              📜 Matriks Korespondensi BAB I SSUK (67 Klausul) &amp; BAB II SSKK (26 Klausul Huruf A–Z):
             </div>
             <span class="cakra-badge cakra-badge-info" style="font-size:10px;">Penetapan Tunggal PPK • Identitas Penyedia: [DRAFT]</span>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11.5px; margin-bottom:8px;">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
-              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf R &amp; S (Pembayaran &amp; Uang Muka — Pasal 29)</div>
-              <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(caraBayar)} &bull; Uang Muka: ${umPersen}%</div>
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf Q, R, S &amp; J (Uang Muka, Pembayaran &amp; Batas SPP-LS)</div>
+              <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(caraBayar)} &bull; UM: ${umPersen}%</div>
+              <div style="font-size:10.5px; color:#475569; margin-top:2px;">Batas SPP-LS: ${cakraEsc(batasSppStr)}</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
-              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf P (Jaminan Pelaksanaan 5% — Pasal 30 &amp; 33)</div>
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf Z (Jaminan Pelaksanaan 5% &amp; Penyelesaian Sengketa)</div>
               <div style="font-weight:700; color:${wajibJaminan ? '#b45309' : '#15803d'}; margin-top:2px;">
                 ${wajibJaminan ? `Wajib Jaminan Pelaksanaan 5% (${cakraFmtRp(Math.round(hpsBasis * 0.05))})` : 'Dikecualikan (Bebas Jaminan Pelaksanaan 5%)'}
               </div>
+              <div style="font-size:10.5px; color:#475569; margin-top:2px;">Sengketa: ${cakraEsc(sengketaStr)}</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
-              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf Q (Garansi Purna Jual / Pemeliharaan)</div>
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf H, I &amp; U (Garansi, DOA, Uji Fungsi &amp; Pengepakan — Warisan T4)</div>
               <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(garansiStr)}</div>
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px;">
-              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf U &amp; Y (Denda 1‰ DPP &amp; Penyelesaian Sengketa)</div>
-              <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(basisDenda)} &bull; ${cakraEsc(sengketaStr)}</div>
+              <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">SSKK Huruf T &amp; Y (Denda 1‰ DPP &amp; Penyesuaian Harga)</div>
+              <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(basisDenda)}</div>
+              <div style="font-size:10.5px; color:#475569; margin-top:2px;">Penyesuaian Harga: ${cakraEsc(penyesuaianStr)}</div>
             </div>
           </div>
           <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:6px; padding:7px 10px; font-size:11px; color:#334155; line-height:1.5;">
@@ -5844,9 +5852,9 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
 
         <!-- CATATAN PENGENDALIAN PPK TAHAP 7 -->
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
-          <div style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Catatan Penetapan Rancangan Kontrak PPK &amp; Kesiapan DPP (Tahap 8):</div>
+          <div style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Catatan Penetapan Rancangan Kontrak PPK (Tercetak di Dokumen I BA Penetapan):</div>
           <div style="font-size:11.5px; color:#1e293b; line-height:1.45;">
-            ${cakraEsc(activeTRow?.catatan_tahap || 'Rancangan Kontrak (Draft Surat Pesanan, SSUK, dan SSKK) telah ditetapkan tunggal oleh PPK dengan skema pembayaran Sekaligus 100% pasca-BAST (Uang Muka 0%). Identitas rekanan dan harga satuan kontrak dikosongkan pada tahap persiapan ini untuk diisi sesuai hasil pemilihan/negosiasi Pejabat Pengadaan pada Tahap 9.')}
+            ${cakraEsc(activeTRow?.catatan_tahap || 'Rancangan Kontrak (Draft Surat Pesanan, SSUK, dan SSKK) telah ditetapkan tunggal oleh PPK dengan skema pembayaran Sekaligus 100% pasca-BAST (Uang Muka 0%). Identitas rekanan dan harga satuan kontrak dikosongkan pada tahap persiapan ini untuk diisi sesuai hasil pemilihan/negosiasi.')}
           </div>
         </div>
       `;
@@ -12748,7 +12756,27 @@ function generateUniversalModalFields(num, paket, activeTRow) {
         : 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%');
       const curSengketa = paket.penyelesaian_sengketa || 'Musyawarah untuk Mufakat, dilanjutkan Layanan Penyelesaian Sengketa (LPS) LKPP';
       const curWajibJaminan = Number(paket.wajib_jaminan_pelaksanaan ?? 0);
-      const rekBentuk = paket.metode_pemilihan === 'E-Purchasing' ? 'Surat Pesanan' : (paguBasis <= 10000000 ? 'Bukti Pembelian' : (paguBasis <= 50000000 ? 'Kuitansi' : (paguBasis <= 200000000 ? 'SPK' : 'Surat Perjanjian')));
+      const isBelanjaModal = String(paket.kode_akun_mak || '').startsWith('53');
+      const ppkInfo = CakraState.activePaketCtx?.ppk || {};
+      const allTahaps7 = CakraState.activePaketCtx?.tahaps || [];
+      const t4Row7 = allTahaps7.find(t => Number(t.no_tahap) === 4) || {};
+      const t4Data = (t4Row7.tahap_data && typeof t4Row7.tahap_data === 'object')
+        ? t4Row7.tahap_data
+        : (() => { try { return JSON.parse(t4Row7.tahap_data_json || '{}'); } catch (_) { return {}; } })();
+      const t7Data = (activeTRow && activeTRow.tahap_data && typeof activeTRow.tahap_data === 'object')
+        ? activeTRow.tahap_data
+        : (() => { try { return JSON.parse(activeTRow?.tahap_data_json || '{}'); } catch (_) { return {}; } })();
+
+      const curPengawas = t7Data.pengawas_pekerjaan || `${ppkInfo.nama_lengkap || 'MOHAMMAD NOOR JIHAN'} (PPK KPU Kabupaten Ngawi dibantu Tim Teknis/Pengelola BMN)`;
+      const curBatasSpp = t7Data.batas_waktu_spp || 'maksimal 7 (tujuh) hari kerja / 14 (empat belas) hari kalender terhitung sejak tagihan dan kelengkapan dokumen penunjang yang tidak diperselisihkan diterima secara lengkap dan sah oleh PPK';
+      const curTindakanIzin = t7Data.tindakan_izin_ppk || 'Perubahan jadwal pengiriman, penyesuaian tipe/seri komponen yang setara/lebih tinggi, dan penggunaan Dokumen Kontrak untuk keperluan lain';
+      const curFasilitas = t7Data.fasilitas_ppk || (isBelanjaModal
+        ? 'PPK memberikan fasilitas berupa akses lokasi ruangan instalasi dan daya listrik pengujian pada saat barang tiba di Kantor KPU Kabupaten Ngawi.'
+        : 'PPK memberikan fasilitas berupa akses lokasi penerimaan/bongkar muat barang di Kantor KPU Kabupaten Ngawi.');
+      const curDokTagihan = t7Data.dokumen_penunjang_tagihan || (isBelanjaModal
+        ? 'Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Uji Fungsi, Berita Acara Serah Terima (BAST), Sertifikat Garansi Resmi & Daftar Serial Number BMN, Rekening Koran, dan NPWP.'
+        : 'Surat Permohonan Pembayaran, Kwitansi/Invoice, e-Faktur Pajak, Bukti Pemungutan Pajak, Berita Acara Pemeriksaan Hasil Pekerjaan (BAPHP), Berita Acara Serah Terima (BAST), Rekening Koran, dan NPWP.');
+      const curPenyesuaian = t7Data.penyesuaian_harga || 'Tidak diberlakukan (Kontrak Tahun Tunggal / Lumsum).';
 
       const caraBayarOptions = [
         'Sekaligus (100% melalui SPM-LS setelah BAST 100%)',
@@ -12771,80 +12799,67 @@ function generateUniversalModalFields(num, paket, activeTRow) {
         'Musyawarah untuk Mufakat, dilanjutkan Pengadilan Negeri Ngawi',
         'Musyawarah untuk Mufakat, dilanjutkan Badan Arbitrase Nasional Indonesia (BANI)'
       ];
+      const penyesuaianOptions = [
+        'Tidak diberlakukan (Kontrak Tahun Tunggal / Lumsum).',
+        'Diberlakukan sesuai ketentuan Pasal 37 Perpres PBJ (Kontrak Tahun Jamak > 12 Bulan).'
+      ];
 
       return `
-        <!-- KARTU RINGKASAN DATA WARISAN TAHAP 1-6 -->
-        <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:12px;">
-          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-            <span>📌 DATA WARISAN TAHAP 1–6 (IDENTIFIKASI, KAK, ANALISA PASAR &amp; HPS)</span>
-            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Auto-Inherited</span>
+        <!-- KARTU RINGKASAN DATA WARISAN TAHAP 1-6 (TIDAK PERLU INPUT ULANG) -->
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>📌 DATA WARISAN TAHAP 1–6 (OTOMATIS DITARIK KE DOKUMEN — TIDAK PERLU INPUT ULANG)</span>
+            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Read-Only • Single Source of Truth</span>
           </div>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:11.5px;">
-            <div><strong>Nama Paket:</strong> <span style="color:#0f172a;">${cakraEsc(paket.nama_paket || '-')}</span></div>
-            <div><strong>Subbag Pengusul:</strong> ${formatSubbagPengusulHtml(paket)}</div>
-            <div><strong>Pagu DIPA:</strong> <span style="color:#0f172a; font-weight:700;">${cakraFmtRp(paguBasis)}</span></div>
-            <div><strong>HPS Ditetapkan (T6):</strong> <span style="color:#15803d; font-weight:800;">${cakraFmtRp(hpsBasis)}</span></div>
-            <div><strong>Metode Pemilihan:</strong> <span style="color:#0369a1; font-weight:700;">${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')}</span></div>
-            <div><strong>Dokumen Rancangan:</strong> <span style="color:#1e3a8a; font-weight:700;">BA + Draft SP + SSUK (67 Klausul) + SSKK (A–Y)</span></div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:8px; font-size:11.5px; margin-bottom:8px;">
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 1–3 (IDENTIFIKASI &amp; RUP)</div>
+              <div style="font-weight:700; color:#0f172a; margin-top:2px;">${cakraEsc(paket.nama_paket || '-')}</div>
+              <div style="font-size:10.5px; color:#334155;">RUP: <b>${cakraEsc(paket.kode_rup || '-')}</b> • MAK ${cakraEsc(paket.kode_akun_mak || '532111')} • Pagu ${cakraFmtRp(paguBasis)}</div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 2 (PEMAKETAN &amp; PERIKATAN)</div>
+              <div style="font-weight:800; color:#1e3a8a; margin-top:2px;">${cakraEsc(paket.bentuk_kontrak || 'Surat Pesanan')} — Kontrak ${cakraEsc(paket.jenis_kontrak || 'Lumsum')}</div>
+              <div style="font-size:10.5px; color:#334155;">Metode: <b>${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')}</b></div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 4 (KAK &amp; SPESIFIKASI TEKNIS)</div>
+              <div style="font-weight:800; color:#0f172a; margin-top:2px;">SLA ${Number(paket.masa_pelaksanaan_hari || 14)} Hari Kalender</div>
+              <div style="font-size:10.5px; color:#334155;">Franco: ${cakraEsc(paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi')}</div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 6 (HPS &amp; PAJAK)</div>
+              <div style="font-weight:800; color:#15803d; margin-top:2px;">${cakraEsc(paket.jenis_kertas_harga || 'HPS')}: ${cakraFmtRp(hpsBasis)}</div>
+              <div style="font-size:10.5px; color:#334155;">PPN ${paket.tarif_ppn ?? 11}% • ${cakraEsc(paket.jenis_pph || 'PPh Pasal 22 (1,5%)')}</div>
+            </div>
+          </div>
+          <div style="font-size:10.5px; color:#1e40af; background:#dbeafe; border-radius:5px; padding:6px 9px;">
+            🔗 <b>Sinkronisasi Otomatis KAK Tahap 4 ke SSKK:</b> Ketentuan <b>DOA &amp; Garansi (SSKK H)</b>${t4Data.ketentuan_doa ? ' ✓' : ''}, <b>Uji Fungsi (SSKK I)</b>${t4Data.ketentuan_uji_fungsi ? ' ✓' : ''}, dan <b>Pengemasan (SSKK U)</b>${t4Data.pengemasan_pengiriman ? ' ✓' : ''} otomatis ditarik dari Tahap 4. Untuk mengubah Bentuk/Jenis Kontrak edit di <b>Tahap 2</b>; untuk mengubah SLA/Lokasi/Pengemasan edit di <b>Tahap 4</b>.
           </div>
         </div>
 
         <!-- BANNER PANDUAN REGULASI TAHAP 7 -->
-        <div style="background:linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
-          <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:4px;">
-            ⚖️ Kertas Kerja PPK Tahap 7: Penyusunan Rancangan Kontrak, BAB I SSUK (67 Klausul) &amp; BAB II SSKK (A–Y)
+        <div style="background:linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:10px 14px; margin-bottom:12px;">
+          <div style="font-size:11.5px; font-weight:800; color:#1e3a8a; margin-bottom:3px;">
+            ⚖️ Kertas Kerja PPK Tahap 7: Klausul Khusus SSKK (Huruf A–Z) &amp; Kebijakan Kontraktual
           </div>
           <div style="font-size:11px; color:#334155; line-height:1.45;">
-            Pada Tahap 7, PPK menetapkan <b>Bentuk &amp; Jenis Perikatan</b> serta klausul <b>Syarat-Syarat Khusus Kontrak (SSKK Huruf A–Y)</b> sebagai bagian dari Dokumen Persiapan Pengadaan (DPP). Identitas Penyedia, Nomor Rekening, dan Harga Kontrak hasil negosiasi otomatis berstatus <b>[DRAFT — DIISI PASCA PEMILIHAN TAHAP 9]</b> dan lembar penetapan Tahap 7 ditandatangani <b>Tunggal oleh PPK</b>.
+            Pada Tahap 7, PPK cukup menetapkan <b>klausul khusus SSKK yang belum diatur di Tahap 1–6</b> (Pembayaran, Uang Muka, Batas SPP-LS, Jaminan, Garansi, Denda 1‰ DPP, Penyelesaian Sengketa, dan Pengendalian Operasional). Identitas Penyedia &amp; Harga Kontrak otomatis berstatus <b>[DRAFT]</b> dan seluruh 4 dokumen (BA + Draft + SSUK 67 Klausul + SSKK 26 Klausul A–Z) ditandatangani <b>Tunggal oleh PPK</b>.
           </div>
         </div>
 
-        <!-- BLOK 1: BENTUK PERIKATAN, JENIS KONTRAK, SLA & LOKASI PENYERAHAN -->
+        <!-- BLOK 1: PEMBAYARAN, UANG MUKA, BATAS SPP-LS & SYARAT TAGIHAN (SSKK J, Q, R, S) -->
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
             <div style="font-size:12px; font-weight:800; color:#1e3a8a;">
-              📌 BLOK 1: BENTUK PERIKATAN, JENIS KONTRAK, JANGKA WAKTU (SLA) &amp; LOKASI PENYERAHAN
-            </div>
-            <span class="cakra-badge cakra-badge-info" style="font-size:10px;">Rekomendasi Regulasi: ${cakraEsc(rekBentuk)} (Lumsum)</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Bentuk Kontrak (Pasal 28 Perpres 46/2025) *</label>
-              <select id="mu_bentuk_kontrak" class="cakra-form-control">
-                ${['Surat Pesanan', 'SPK', 'Surat Perjanjian', 'Kuitansi', 'Bukti Pembelian', 'Kontrak Swakelola'].map(b => `<option value="${b}" ${(paket.bentuk_kontrak || rekBentuk) === b ? 'selected' : ''}>${b}${b === rekBentuk ? ' (Rekomendasi Sistem)' : ''}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Jenis Kontrak (Pasal 27 Perpres 46/2025) *</label>
-              <select id="mu_jenis_kontrak" class="cakra-form-control">
-                ${['Lumsum', 'Harga Satuan', 'Gabungan Lumsum dan Harga Satuan', 'Kontrak Payung', 'Biaya Plus Imbalan', 'Waktu Penugasan'].map(j => `<option value="${j}" ${(paket.jenis_kontrak || 'Lumsum') === j ? 'selected' : ''}>${j}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px;">
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Jangka Waktu Pelaksanaan / SLA (Hari Kalender) *</label>
-              <input type="number" min="1" max="365" id="mu_masa_pelaksanaan_hari" class="cakra-form-control cakra-mono" value="${Number(paket.masa_pelaksanaan_hari || 14)}" />
-            </div>
-            <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Lokasi Penyerahan Barang / Tempat Pekerjaan (Franco) *</label>
-              <input type="text" id="mu_lokasi_pekerjaan" class="cakra-form-control" value="${cakraEsc(paket.lokasi_pekerjaan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi')}" />
-            </div>
-          </div>
-        </div>
-
-        <!-- BLOK 2: CARA PEMBAYARAN & KEBIJAKAN UANG MUKA (PASAL 29 PERPRES 46/2025) -->
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-            <div style="font-size:12px; font-weight:800; color:#1e3a8a;">
-              💰 BLOK 2: CARA PEMBAYARAN &amp; KEBIJAKAN UANG MUKA (PASAL 29 PERPRES 46/2025 &amp; PMK APBN)
+              💰 BLOK 1: KEBIJAKAN PEMBAYARAN, UANG MUKA &amp; BATAS SPP-LS (SSKK HURUF J, Q, R, S)
             </div>
             <span class="cakra-badge cakra-badge-success" style="font-size:10px;">Basis Estimasi HPS: ${cakraFmtRp(hpsBasis)}</span>
           </div>
 
           <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:12px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Cara Pembayaran Kontrak (SSKK) *</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Sistem / Cara Pembayaran Kontrak (SSKK Huruf R) *</label>
               <select id="mu_cara_pembayaran" class="cakra-form-control" onchange="onTahap7CaraBayarChange()">
                 ${caraBayarOptions.map(cb => {
                   const isSel = curCaraBayar === cb || (cb.startsWith('Sekaligus') && curCaraBayar.toLowerCase().includes('sekaligus')) || (cb.startsWith('Termin') && curCaraBayar.toLowerCase().includes('termin')) || (cb.startsWith('Bulanan') && curCaraBayar.toLowerCase().includes('bulanan'));
@@ -12853,7 +12868,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
               </select>
             </div>
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Persentase Uang Muka (%) *</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Persentase Uang Muka (%) (SSKK Huruf Q) *</label>
               <input type="number" min="0" max="100" step="1" id="mu_persen_uang_muka" class="cakra-form-control cakra-mono" style="font-weight:800;" value="${curUm}" oninput="updateTahap7Preview(${hpsBasis}, ${paguBasis})" />
             </div>
           </div>
@@ -12878,38 +12893,49 @@ function generateUniversalModalFields(num, paket, activeTRow) {
           </div>
 
           <!-- KOTAK STATUS LIVE PREVIEW UANG MUKA -->
-          <div id="t7_uang_muka_info_box" style="padding:10px 12px; border-radius:6px; font-size:11px; line-height:1.45; background:${curUm === 0 ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${curUm === 0 ? '#86efac' : '#fde68a'}; color:${curUm === 0 ? '#166534' : '#92400e'};">
+          <div id="t7_uang_muka_info_box" style="padding:10px 12px; border-radius:6px; font-size:11px; line-height:1.45; margin-bottom:10px; background:${curUm === 0 ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${curUm === 0 ? '#86efac' : '#fde68a'}; color:${curUm === 0 ? '#166534' : '#92400e'};">
             ${curUm === 0
               ? `✅ <b>SKEMA TANPA UANG MUKA (0% — Rp 0):</b> Pembayaran dilakukan <b>Sekaligus 100%</b> melalui SPM-LS KPPN setelah barang/pekerjaan selesai 100% dan dibuktikan dengan BAST. Penyedia <b>bebas kewajiban menyerahkan Jaminan Uang Muka</b>.`
               : `⚠️ <b>SKEMA DENGAN UANG MUKA (${curUm}% — Estimasi ${cakraFmtRp(curUmRp)}):</b> Sesuai Pasal 29 Perpres 46/2025 &amp; PMK Pelaksanaan Anggaran APBN, pencairan Uang Muka <b>wajib didahului Permohonan Tertulis Penyedia + Penyerahan Jaminan Uang Muka (Bank Garansi / Surety Bond) senilai 100% dari Uang Muka (${cakraFmtRp(curUmRp)})</b>.`
             }
           </div>
+
+          <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Batas Waktu Penerbitan SPP-LS oleh PPK (SSKK Huruf J)</label>
+              <input type="text" id="mu_t7_batas_waktu_spp" class="cakra-form-control" style="font-size:11.5px;" value="${cakraEsc(curBatasSpp)}" />
+            </div>
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Dokumen Penunjang Tagihan Pembayaran (SSKK Huruf S)</label>
+              <textarea id="mu_t7_dokumen_penunjang_tagihan" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(curDokTagihan)}</textarea>
+            </div>
+          </div>
         </div>
 
-        <!-- BLOK 3: JAMINAN, GARANSI PURNA JUAL, DENDA 1‰ (SEBELUM PPN) & PENYELESAIAN SENGKETA -->
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px;">
+        <!-- BLOK 2: JAMINAN, GARANSI, DENDA 1‰ (DPP), PENYESUAIAN HARGA & SENGKETA (SSKK H, T, Y, Z) -->
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">
-            🛡️ BLOK 3: JAMINAN PELAKSANAAN, GARANSI / PEMELIHARAAN, DENDA 1‰ (DPP) &amp; PENYELESAIAN SENGKETA
+            🛡️ BLOK 2: JAMINAN, GARANSI, DENDA 1‰ (DPP), PENYESUAIAN HARGA &amp; SENGKETA (SSKK H, T, Y, Z)
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kewajiban Jaminan Pelaksanaan 5% (Pasal 30 &amp; 33)</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kewajiban Jaminan Pelaksanaan 5% (SSKK Huruf Z.1)</label>
               <select id="mu_wajib_jaminan_pelaksanaan" class="cakra-form-control">
                 <option value="0" ${curWajibJaminan === 0 ? 'selected' : ''}>Dikecualikan / Bebas Jaminan Pelaksanaan (E-Purchasing / PL B/JL ≤ 200 Jt / Konstruksi ≤ 400 Jt)</option>
                 <option value="1" ${curWajibJaminan === 1 ? 'selected' : ''}>Wajib Jaminan Pelaksanaan 5% (${cakraFmtRp(Math.round(hpsBasis * 0.05))})</option>
               </select>
             </div>
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Ketentuan Garansi Purna Jual / Masa Pemeliharaan</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kebijakan Garansi / Retensi 5% (SSKK Huruf H.1)</label>
               <select id="mu_ketentuan_garansi" class="cakra-form-control">
                 ${garansiOptions.map(g => `<option value="${g}" ${curGaransi === g ? 'selected' : ''}>${g}</option>`).join('')}
               </select>
             </div>
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Dasar Pengenaan Denda Keterlambatan 1‰ (Pasal 78 ayat 5)</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Dasar Pengenaan Denda 1‰ (SSKK Huruf T &amp; Draft Kontrak)</label>
               <select id="mu_basis_denda" class="cakra-form-control">
                 ${basisDendaOptions.map(bd => {
                   const isSel = curBasisDenda === bd || (bd.includes('Harga Kontrak') && curBasisDenda.toLowerCase().includes('kontrak') && !curBasisDenda.toLowerCase().includes('bagian')) || (bd.includes('Bagian Kontrak') && curBasisDenda.toLowerCase().includes('bagian'));
@@ -12921,10 +12947,40 @@ function generateUniversalModalFields(num, paket, activeTRow) {
               </div>
             </div>
             <div>
-              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Forum Penyelesaian Perselisihan / Sengketa (SSKK)</label>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Forum Penyelesaian Perselisihan / Sengketa (SSKK Huruf Z.2)</label>
               <select id="mu_penyelesaian_sengketa" class="cakra-form-control">
                 ${sengketaOptions.map(sg => `<option value="${sg}" ${curSengketa === sg ? 'selected' : ''}>${sg}</option>`).join('')}
               </select>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Ketentuan Penyesuaian Harga (SSKK Huruf Y)</label>
+            <select id="mu_t7_penyesuaian_harga" class="cakra-form-control">
+              ${penyesuaianOptions.map(ph => `<option value="${ph}" ${curPenyesuaian === ph || (ph.startsWith('Tidak') && curPenyesuaian.toLowerCase().startsWith('tidak')) ? 'selected' : ''}>${ph}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- BLOK 3: PENGENDALIAN OPERASIONAL SSKK (SSKK HURUF C, M, O) -->
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px;">
+          <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">
+            ⚙️ BLOK 3: PENGENDALIAN OPERASIONAL &amp; FASILITAS PPK (SSKK HURUF C, M, O)
+          </div>
+          <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Pengawas Pekerjaan / Tim Teknis (SSKK Huruf C)</label>
+              <input type="text" id="mu_t7_pengawas_pekerjaan" class="cakra-form-control" style="font-size:11.5px;" value="${cakraEsc(curPengawas)}" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div>
+                <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Tindakan Penyedia yang Wajib Izin PPK (SSKK Huruf M)</label>
+                <textarea id="mu_t7_tindakan_izin_ppk" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(curTindakanIzin)}</textarea>
+              </div>
+              <div>
+                <label style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Fasilitas yang Diberikan PPK (SSKK Huruf O)</label>
+                <textarea id="mu_t7_fasilitas_ppk" class="cakra-form-control" rows="2" style="font-size:11.5px;">${cakraEsc(curFasilitas)}</textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -15583,26 +15639,24 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
       }
     }
   } else if (num === 7) {
-    extraPaketFields.bentuk_kontrak = getStr('mu_bentuk_kontrak') || paket.bentuk_kontrak;
-    extraPaketFields.jenis_kontrak = getStr('mu_jenis_kontrak') || paket.jenis_kontrak;
+    // Bentuk/Jenis Kontrak (warisan T2) & SLA/Lokasi (warisan T4) tidak diinput ulang — dijaga utuh
     extraPaketFields.cara_pembayaran = getStr('mu_cara_pembayaran') || paket.cara_pembayaran || 'Sekaligus (100% melalui SPM-LS setelah BAST 100%)';
     const rawUmEl = document.getElementById('mu_persen_uang_muka');
     extraPaketFields.persen_uang_muka = (rawUmEl && rawUmEl.value !== '') ? Math.max(0, Number(rawUmEl.value)) : Number(paket.persen_uang_muka ?? 0);
     extraPaketFields.basis_denda = getStr('mu_basis_denda') || paket.basis_denda || '1 permil per hari dari Harga Kontrak sebelum PPN (DPP)';
     extraPaketFields.ketentuan_garansi = getStr('mu_ketentuan_garansi') || paket.ketentuan_garansi;
     extraPaketFields.penyelesaian_sengketa = getStr('mu_penyelesaian_sengketa') || paket.penyelesaian_sengketa;
-    const rawMasaEl = document.getElementById('mu_masa_pelaksanaan_hari');
-    if (rawMasaEl && rawMasaEl.value !== '') {
-      extraPaketFields.masa_pelaksanaan_hari = Math.max(1, Number(rawMasaEl.value));
-    }
-    const rawLok = getStr('mu_lokasi_pekerjaan');
-    if (rawLok) {
-      extraPaketFields.lokasi_pekerjaan = rawLok;
-    }
     const rawWajibJam = document.getElementById('mu_wajib_jaminan_pelaksanaan');
     if (rawWajibJam && rawWajibJam.value !== '') {
       extraPaketFields.wajib_jaminan_pelaksanaan = Number(rawWajibJam.value);
     }
+    // Data klausul khusus SSKK Tahap 7 (Huruf C, J, M, O, S, Y) -> disimpan ke tahap_data_json
+    tahapData.pengawas_pekerjaan = getStr('mu_t7_pengawas_pekerjaan') || '';
+    tahapData.batas_waktu_spp = getStr('mu_t7_batas_waktu_spp') || '';
+    tahapData.tindakan_izin_ppk = getStr('mu_t7_tindakan_izin_ppk') || '';
+    tahapData.fasilitas_ppk = getStr('mu_t7_fasilitas_ppk') || '';
+    tahapData.dokumen_penunjang_tagihan = getStr('mu_t7_dokumen_penunjang_tagihan') || '';
+    tahapData.penyesuaian_harga = getStr('mu_t7_penyesuaian_harga') || '';
   } else if (num === 8) {
     extraPaketFields.pelaksana_pemilihan = getStr('mu_pelaksana_pemilihan') || paket.pelaksana_pemilihan || 'Pejabat Pengadaan';
     extraPaketFields.no_reviu_dpp = getStr('mu_no_reviu_dpp') || paket.no_reviu_dpp;
