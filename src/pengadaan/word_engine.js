@@ -4000,7 +4000,7 @@ function buildStage7Sections(ctx, tahapRow, keu, isFirstStageInDoc = true) {
 }
 
 function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
-  const { paket, items, tahaps, ppk, kpa, pejabatPengadaan, settings } = ctx;
+  const { paket, items, tahaps, ppk, kpa, pejabatPengadaan, settings, subbag, subbags } = ctx;
   const noSuratPengantar = tahapRow.nomor_dokumen || `008/SP-DPP/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
   const noDpp = paket.no_reviu_dpp || tahapRow.no_reviu_dpp || (noSuratPengantar.includes('/SP-DPP/') ? noSuratPengantar.replace('/SP-DPP/', '/BA-RDPP/').replace('/PPK-PBJ/', '/PP-PBJ/') : `008/BA-RDPP/${paket.kode_paket_internal || 'PBJ-2026-001'}/PP-PBJ/KPU-NGW/V/2026`);
   const tglDppRaw = tahapRow.tanggal_dokumen || '2026-05-19';
@@ -4008,6 +4008,50 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const hariTanggalDpp = formatHariTanggalBeritaAcara(tglDppRaw);
   const tempatReviu = paket.tempat_reviu_dpp || 'Kantor Komisi Pemilihan Umum Kabupaten Ngawi, Jalan Untung Suropati Nomor 48 Ngawi';
   const kesimpulanReviu = (paket.kesimpulan_reviu_dpp || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Pemilihan Penyedia)').replace(/\s*Tahap\s*\d+/gi, '');
+
+  // Tarik referensi Nota Dinas Usulan & Disposisi KPA dari Tahap 1 (Single Source of Truth)
+  let multiPengusul8 = [];
+  if (paket.is_multi_subbag) {
+    if (Array.isArray(paket.subbags) && paket.subbags.length > 0) {
+      multiPengusul8 = paket.subbags;
+    } else if (paket.multi_pengusul_json) {
+      try {
+        multiPengusul8 = typeof paket.multi_pengusul_json === 'string'
+          ? JSON.parse(paket.multi_pengusul_json)
+          : paket.multi_pengusul_json;
+      } catch (e) { multiPengusul8 = []; }
+    }
+  }
+  if (!Array.isArray(multiPengusul8)) multiPengusul8 = [];
+  const isMultiSubbag8 = !!(paket.is_multi_subbag && multiPengusul8.length > 1);
+
+  const joinIndoList8 = (arr) => {
+    if (arr.length <= 1) return arr[0] || '';
+    if (arr.length === 2) return `${arr[0]} dan ${arr[1]}`;
+    return `${arr.slice(0, -1).join(', ')}, dan ${arr[arr.length - 1]}`;
+  };
+
+  let refNotaDinasKalimat = '';
+  if (isMultiSubbag8) {
+    const daftarNd = multiPengusul8.map(s => {
+      const namaSb = s.nama_subbag || ((subbags || []).find(x => x.kode === s.subbag)?.nama) || s.subbag || 'Pengusul';
+      const noNd = s.no_nota || `001/ND.${s.subbag || 'SUBBAG'}/KPU-Kab-014.329781/V/2026`;
+      const tglNd = formatTanggalIndo(s.tgl_nota || paket.tgl_nota_dinas_pengusul || '2026-05-04');
+      return `Subbagian ${namaSb} Nomor ${noNd} tanggal ${tglNd}`;
+    });
+    refNotaDinasKalimat = `Nota Dinas Usulan Kebutuhan Pengadaan dari ${joinIndoList8(daftarNd)}`;
+  } else {
+    const namaSbSingle = (subbag && subbag.nama)
+      || ((subbags || []).find(x => x.kode === paket.pic_subbag)?.nama)
+      || paket.pic_subbag
+      || 'Perencanaan, Data dan Informasi';
+    const noNdSingle = paket.no_nota_dinas_pengusul || `001/ND.${paket.pic_subbag || 'RENDATIN'}/KPU-Kab-014.329781/V/2026`;
+    const tglNdSingle = formatTanggalIndo(paket.tgl_nota_dinas_pengusul || '2026-05-04');
+    refNotaDinasKalimat = `Nota Dinas Usulan Kebutuhan Pengadaan dari Subbagian ${namaSbSingle} Nomor ${noNdSingle} tanggal ${tglNdSingle}`;
+  }
+  const refDisposisiKalimat = paket.no_disposisi_kpa
+    ? ` sesuai Disposisi Kuasa Pengguna Anggaran (KPA) Nomor ${paket.no_disposisi_kpa} tanggal ${formatTanggalIndo(paket.tgl_disposisi_kpa || paket.tgl_nota_dinas_pengusul || '2026-05-04')}`
+    : '';
 
   const pelaksana = paket.pelaksana_pemilihan || 'Pejabat Pengadaan';
   const metode = paket.metode_pemilihan || 'E-Purchasing';
@@ -4022,14 +4066,54 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const umPersen = Number(paket.persen_uang_muka ?? 0);
   const basisDenda = paket.basis_denda || '1 permil per hari dari Harga Kontrak sebelum PPN (DPP)';
   const garansiStr = paket.ketentuan_garansi || 'Sertifikat Garansi Purna Jual Resmi Pabrikan Minimal 1 Tahun (365 Hari Kalender) — Bebas Retensi 5%';
+  const garansiShort8 = String(garansiStr).split('—')[0].trim();
+  const dendaKalimat8 = /permil|1‰|1\/1000/i.test(basisDenda)
+    ? basisDenda
+    : `1‰ per hari dari ${basisDenda}`;
+
+  // Parse data dinamis Tahap 8 (status & catatan 7 Aspek Reviu DPP + target jadwal pemilihan)
+  let t8Data = {};
+  if (tahapRow && tahapRow.tahap_data && typeof tahapRow.tahap_data === 'object') {
+    t8Data = tahapRow.tahap_data;
+  } else if (tahapRow && tahapRow.tahap_data_json) {
+    try {
+      t8Data = typeof tahapRow.tahap_data_json === 'string'
+        ? JSON.parse(tahapRow.tahap_data_json)
+        : tahapRow.tahap_data_json;
+    } catch (_) { t8Data = {}; }
+  } else if (tahapRow && typeof tahapRow.catatan_tahap === 'string') {
+    const mData8 = tahapRow.catatan_tahap.match(/<!--TAHAP_DATA:([\s\S]*?)-->/);
+    if (mData8) {
+      try { t8Data = JSON.parse(mData8[1]); } catch (_) { t8Data = {}; }
+    }
+  }
+  const aspekReviuMap = {};
+  (Array.isArray(t8Data.aspek_reviu) ? t8Data.aspek_reviu : []).forEach(a => {
+    if (a && a.no) aspekReviuMap[Number(a.no)] = a;
+  });
+  const sanitizeNote8 = (raw) => String(raw || '')
+    .replace(/<!--TAHAP_DATA:[\s\S]*?-->/g, '')
+    .replace(/\s*\(?pada\s+Tahap\s+\d+\)?/gi, '')
+    .replace(/\s*\(Tahap\s+\d+\)/gi, '')
+    .replace(/\bTahap\s+\d+\b/gi, 'proses pengadaan')
+    .replace(/\bFase\s+[IVX]+\b/gi, 'proses pengadaan')
+    .replace(/\bSI-?PRABU\b/gi, 'sistem pengadaan')
+    .trim();
+  const catatanReviu8 = sanitizeNote8(tahapRow?.catatan_tahap);
+  const jadwalPemilihan8 = sanitizeNote8(t8Data.jadwal_pemilihan) || 'H+1 s.d. H+2 sejak Reviu DPP';
+  const jadwalReviuHasil8 = sanitizeNote8(t8Data.jadwal_reviu_hasil) || 'H+2 s.d. H+3 sejak Penetapan Pemenang';
+  const jadwalSppbjKontrak8 = sanitizeNote8(t8Data.jadwal_sppbj_kontrak) || 'H+3 s.d. H+5 sejak Reviu Hasil Pemilihan';
 
   const getTahapInfo = (no, fallbackCode, fallbackDate) => {
     const row = (tahaps || []).find(t => Number(t.no_tahap) === Number(no));
+    const hasDoc = Boolean(row && row.nomor_dokumen && row.nomor_dokumen !== '-');
+    const isDone = Boolean(row && (row.status_tahap === 'Selesai' || hasDoc));
     return {
-      nomor: (row && row.nomor_dokumen && row.nomor_dokumen !== '-')
+      nomor: hasDoc
         ? row.nomor_dokumen
         : `${String(no).padStart(3, '0')}/${fallbackCode}/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`,
-      tanggal: formatTanggalIndo((row && row.tanggal_dokumen) || fallbackDate)
+      tanggal: formatTanggalIndo((row && row.tanggal_dokumen) || fallbackDate),
+      isDone
     };
   };
 
@@ -4287,7 +4371,7 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         })
       ]
     }),
-    pBody8(`Menindaklanjuti telah terumumkannya Rencana Umum Pengadaan (RUP) pada aplikasi SiRUP LKPP serta telah ditetapkannya seluruh komponen Dokumen Persiapan Pengadaan (DPP) oleh Pejabat Pembuat Komitmen (PPK) sesuai Pasal 11 ayat (1) dan Pasal 25 Peraturan Presiden Nomor 16 Tahun 2018 sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025, Peraturan LKPP Nomor 2 Tahun 2026, serta Peraturan LKPP Nomor 3 Tahun 2026, bersama ini PPK menyerahkan 1 (satu) bundel lengkap Dokumen Persiapan Pengadaan (DPP) kepada ${pelaksana} untuk dilaksanakan proses Pemilihan Penyedia dengan rincian sebagai berikut:`, {
+    pBody8(`Menindaklanjuti ${refNotaDinasKalimat}${refDisposisiKalimat}, serta berdasarkan Pasal 11 ayat (1) dan Pasal 25 Peraturan Presiden Nomor 16 Tahun 2018 sebagaimana telah diubah terakhir dengan Peraturan Presiden Nomor 46 Tahun 2025, Peraturan LKPP Nomor 2 Tahun 2026, dan Peraturan LKPP Nomor 3 Tahun 2026, bersama ini Pejabat Pembuat Komitmen (PPK) menyerahkan 1 (satu) bundel lengkap Dokumen Persiapan Pengadaan (DPP) kepada ${pelaksana} untuk dilaksanakan proses Pemilihan Penyedia dengan rincian sebagai berikut:`, {
       before: 140, after: 90
     }),
     pSecHead('A. IDENTITAS PAKET PEKERJAAN & PARAMETER POKOK PERSIAPAN PENGADAAN', { before: 110, after: 65 }),
@@ -4432,26 +4516,79 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
         ...[
           ['1', ['KAK & Spesifikasi Teknis', '(Dokumen Persiapan PPK)'], `Dokumen No. ${t4.nomor} telah memuat spesifikasi kinerja/fungsional ${(items || []).length} item secara jelas, terukur, memenuhi kewajiban PDN/TKDN Pasal 66 Perpres 46/2025, dan tidak mengarah pada penghambatan persaingan.`, ['[✓] LENGKAP &', 'MEMENUHI SYARAT']],
           ['2', ['HPS / Referensi Harga PPK', '(Dokumen Penetapan Harga)'], `Dokumen No. ${t6.nomor} senilai ${formatRupiah(hpsBasis)} berada di bawah Pagu DIPA (${formatRupiah(paguBasis)}), disusun dari 3 sumber harga pasar sah (BA Analisa Pasar), berlaku ≤ 28 hari kerja, termasuk PPN 11% & ongkir Franco Satker, serta dijaga kerahasiaannya (Pasal 26).`, ['[✓] WAJAR, SAH &', 'TERJAGA RAHASIA']],
-          ['3', ['Rancangan Kontrak,', 'SSUK 67 Klausul & SSKK A–Z'], `Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, Garansi 1 Tahun, serta Denda 1‰ dari nilai DPP sebelum PPN sesuai PMK 84/2025.`, ['[✓] LENGKAP &', 'SESUAI REGULASI']],
+          ['3', ['Rancangan Kontrak,', 'SSUK 67 Klausul & SSKK A–Z'], `Dokumen No. ${t7.nomor} telah tepat menetapkan Bentuk "${bentuk}" (${jenis}), SLA ${slaHari} HK, Cara Bayar "${caraBayar}", Uang Muka ${umPersen}%, ${garansiShort8}, serta Denda ${dendaKalimat8} sesuai PMK 84/2025.`, ['[✓] LENGKAP &', 'SESUAI REGULASI']],
           ['4', ['Anggaran DIPA & Status', 'RUP SiRUP (Perencanaan)'], `Anggaran tersedia pada DIPA KPU Kab. Ngawi TA 2026 MAK ${paket.kode_akun_mak || '532111'} (tidak diblokir) dan Kode RUP ${paket.kode_rup || 'RUP-2026-657811-01'} telah berstatus Terumumkan di SiRUP LKPP.`, ['[✓] TERSEDIA &', 'TERUMUMKAN']],
           ['5', ['Kesiapan Etalase Katalog V6', '/ Metode Pemilihan'], `Produk tayang aktif pada Katalog Elektronik V6 (INAPROC) sesuai BA Analisa Pasar No. ${t5.nomor}; siap diproses melalui negosiasi harga & teknis baik skenario Penyedia Tunggal maupun Multi-Order.`, ['[✓] SIAP TAYANG &', 'DAPAT DIPILIH']],
           ['6', ['Waktu Penggunaan &', 'Jadwal Pelaksanaan (SLA)'], `Alokasi waktu pemilihan penyedia dan masa pelaksanaan pengiriman/instalasi selama ${slaHari} Hari Kalender mencukupi dan selaras dengan jadwal pemanfaatan barang Satker.`, ['[✓] JADWAL &', 'WAKTU MEMADAI']],
           ['7', ['Analisis Pasar & Afirmasi', 'UMK-Koperasi (Pasal 65)'], `Paket senilai ${formatRupiah(paguBasis)} (≤ Rp 15 Miliar) telah memprioritaskan pelaku usaha kualifikasi Usaha Kecil / Mikro / Koperasi sesuai amanat Pasal 65 Perpres 46/2025.`, ['[✓] PATUH AFIRMASI', 'UMK PASAL 65']]
-        ].map(([no, aspekArr, uraian, statusArr]) => new TableRow({
-          cantSplit: true,
-          children: [
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(aspekArr, { bold: true }) }),
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(uraian) }),
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: makeCellLines(statusArr, { bold: true, color: '166534', align: AlignmentType.CENTER }) })
-          ]
-        }))
+        ].map(([no, aspekArr, uraian, defaultStatusArr]) => {
+          const ov = aspekReviuMap[Number(no)] || {};
+          const stKey = String(ov.status || 'Sesuai');
+          const catAspek = sanitizeNote8(ov.catatan);
+          let statusArr = defaultStatusArr;
+          let stFill = 'F0FDF4';
+          let stColor = '166534';
+          if (stKey === 'Catatan Minor') {
+            statusArr = ['[!] SESUAI DENGAN', 'CATATAN MINOR'];
+            stFill = 'FFFBEB';
+            stColor = '92400E';
+          } else if (stKey === 'Perlu Perbaikan') {
+            statusArr = ['[✗] PERLU', 'PERBAIKAN PPK'];
+            stFill = 'FEF2F2';
+            stColor = '991B1B';
+          }
+          const uraianChildren = makeCellLines(uraian);
+          if (catAspek) {
+            uraianChildren.push(new Paragraph({
+              alignment: AlignmentType.JUSTIFY,
+              spacing: { before: 35, after: 15, line: 252 },
+              children: [
+                new TextRun({ text: stKey === 'Perlu Perbaikan' ? 'Catatan Perbaikan: ' : 'Catatan Reviu: ', bold: true, italics: true, size: 22, font: 'Cambria', color: stColor }),
+                new TextRun({ text: catAspek, italics: true, size: 22, font: 'Cambria', color: '334155' })
+              ]
+            }));
+          }
+          return new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
+              new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(aspekArr, { bold: true }) }),
+              new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: uraianChildren }),
+              new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: stFill, type: ShadingType.CLEAR }, children: makeCellLines(statusArr, { bold: true, color: stColor, align: AlignmentType.CENTER }) })
+            ]
+          });
+        })
       ]
     }),
     pSecHead('KESIMPULAN DAN REKOMENDASI BERSAMA HASIL REVIU DPP', { before: 160, after: 60 }),
-    pBody8(`Berdasarkan hasil reviu atas ke-7 (tujuh) aspek di atas, PIHAK KESATU (PPK) dan PIHAK KEDUA (${pelaksana}) bersepakat menyatakan bahwa Dokumen Persiapan Pengadaan (DPP) Paket Pekerjaan "${paket.nama_paket || '-'}" telah berstatus: [ ${kesimpulanReviu.toUpperCase()} ], dan DAPAT SEGERA DILANJUTKAN KE PROSES PELAKSANAAN PEMILIHAN PENYEDIA & NEGOSIASI HARGA/TEKNIS. Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.`, {
-      before: 20, after: 140, keepNext: true, keepLines: true
-    }),
+    ...(() => {
+      const isDikembalikan8 = /dikembalikan|perbaikan/i.test(kesimpulanReviu);
+      const isCatatanMinor8 = !isDikembalikan8 && /catatan|minor|penyempurnaan/i.test(kesimpulanReviu);
+      const rekomKalimat8 = isDikembalikan8
+        ? 'sehingga berkas DPP DIKEMBALIKAN KEPADA PPK untuk dilakukan perbaikan dan penyempurnaan terlebih dahulu sebelum proses Pemilihan Penyedia dapat dilaksanakan.'
+        : (isCatatanMinor8
+          ? 'dan DAPAT DILANJUTKAN KE PROSES PEMILIHAN PENYEDIA dengan memperhatikan catatan penyempurnaan minor sebagaimana tertuang dalam Berita Acara ini.'
+          : 'dan DAPAT SEGERA DILANJUTKAN KE PROSES PELAKSANAAN PEMILIHAN PENYEDIA & NEGOSIASI HARGA/TEKNIS.');
+      const blocks = [
+        pBody8(`Berdasarkan hasil reviu atas ke-7 (tujuh) aspek di atas, PIHAK KESATU (PPK) dan PIHAK KEDUA (${pelaksana}) bersepakat menyatakan bahwa Dokumen Persiapan Pengadaan (DPP) Paket Pekerjaan "${paket.nama_paket || '-'}" berstatus: [ ${kesimpulanReviu.toUpperCase()} ], ${rekomKalimat8}`, {
+          before: 20, after: catatanReviu8 ? 70 : 70
+        })
+      ];
+      if (catatanReviu8) {
+        blocks.push(new Paragraph({
+          alignment: AlignmentType.JUSTIFY,
+          spacing: { before: 10, after: 75, line: 268 },
+          children: [
+            new TextRun({ text: 'Catatan Reviu & Tindak Lanjut Bersama: ', bold: true, size: 22, font: 'Cambria', color: '1E3A8A' }),
+            new TextRun({ text: catatanReviu8, size: 22, font: 'Cambria', color: '1E293B' })
+          ]
+        }));
+      }
+      blocks.push(pBody8('Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.', {
+        before: 10, after: 140, keepNext: true, keepLines: true
+      }));
+      return blocks;
+    })(),
     buildDualSignatureStage8(
       'PIHAK KEDUA (YANG MENERIMA & MEREVIU DPP)',
       pelaksanaLabelUpper,
@@ -4521,24 +4658,24 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
           ]
         }),
         ...[
-          ['1', 'Perencanaan (IDK)', 'Dokumen Identifikasi Kebutuhan & Nota Dinas Usulan Subbagian', [t1.nomor, `(${t1.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['2', 'Perencanaan (PMK)', 'BA Penetapan Jenis, Cara Pengadaan, Pemaketan & Konsolidasi', [t2.nomor, `(${t2.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['3', 'Perencanaan (RUP)', `SK Penetapan RUP KPA & Pengumuman SiRUP (${paket.kode_rup || 'RUP-2026-657811-01'})`, [t3.nomor, `(${t3.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['4', 'Persiapan (SPEK)', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis Barang/Jasa', [t4.nomor, `(${t4.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['5', 'Persiapan (AP)', 'Berita Acara Analisa Pasar & Kertas Kerja Penilaian Katalog V6', [t5.nomor, `(${t5.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['6', 'Persiapan (HPS)', `BA Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Rincian Kertas Kerja (${formatRupiah(hpsBasis)})`, [t6.nomor, `(${t6.tanggal})`], '[✓] Ada, Sah & Rahasia'],
-          ['7', 'Persiapan (RK-I)', `Berita Acara Penetapan Rancangan Kontrak (${bentuk}) oleh PPK`, [t7.nomor, `(${t7.tanggal})`], '[✓] Ada, Lengkap & Sah'],
-          ['8', 'Persiapan (RK-II)', `Rancangan Naskah ${bentuk} (Draft Perikatan Tanpa Nama Vendor)`, [`Lampiran I`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
-          ['9', 'Persiapan (SSUK)', 'Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK — 67 Klausul Baku)', [`Lampiran II`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah'],
-          ['10', 'Persiapan (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Z)', [`Lampiran III`, `No. ${t7.nomor}`], '[✓] Ada, Lengkap & Sah']
-        ].map(([no, thp, nama, noTglArr, st]) => new TableRow({
+          ['1', 'Perencanaan (IDK)', 'Dokumen Identifikasi Kebutuhan & Nota Dinas Usulan Subbagian', [t1.nomor, `(${t1.tanggal})`], t1.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['2', 'Perencanaan (PMK)', 'BA Penetapan Jenis, Cara Pengadaan, Pemaketan & Konsolidasi', [t2.nomor, `(${t2.tanggal})`], t2.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['3', 'Perencanaan (RUP)', `SK Penetapan RUP KPA & Pengumuman SiRUP (${paket.kode_rup || 'RUP-2026-657811-01'})`, [t3.nomor, `(${t3.tanggal})`], t3.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['4', 'Persiapan (SPEK)', 'Kerangka Acuan Kerja (KAK) & Spesifikasi Teknis Barang/Jasa', [t4.nomor, `(${t4.tanggal})`], t4.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['5', 'Persiapan (AP)', 'Berita Acara Analisa Pasar & Kertas Kerja Penilaian Katalog V6', [t5.nomor, `(${t5.tanggal})`], t5.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['6', 'Persiapan (HPS)', `BA Penetapan ${paket.jenis_kertas_harga || 'HPS'} & Rincian Kertas Kerja (${formatRupiah(hpsBasis)})`, [t6.nomor, `(${t6.tanggal})`], t6.isDone, '[✓] Ada, Sah & Rahasia'],
+          ['7', 'Persiapan (RK-I)', `Berita Acara Penetapan Rancangan Kontrak (${bentuk}) oleh PPK`, [t7.nomor, `(${t7.tanggal})`], t7.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['8', 'Persiapan (RK-II)', `Rancangan Naskah ${bentuk} (Draft Perikatan Tanpa Nama Vendor)`, [`Lampiran I`, `No. ${t7.nomor}`], t7.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['9', 'Persiapan (SSUK)', 'Dokumen BAB I. Syarat-Syarat Umum Kontrak (SSUK — 67 Klausul Baku)', [`Lampiran II`, `No. ${t7.nomor}`], t7.isDone, '[✓] Ada, Lengkap & Sah'],
+          ['10', 'Persiapan (SSKK)', 'Dokumen BAB II. Syarat-Syarat Khusus Kontrak (SSKK — Huruf A s.d. Z)', [`Lampiran III`, `No. ${t7.nomor}`], t7.isDone, '[✓] Ada, Lengkap & Sah']
+        ].map(([no, thp, nama, noTglArr, isOk, stOk]) => new TableRow({
           cantSplit: true,
           children: [
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [pText(no, { align: AlignmentType.CENTER, size: 22, before: 10, after: 10 })] }),
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(thp, { bold: true }) }),
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(nama) }),
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(noTglArr) }),
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: 'F0FDF4', type: ShadingType.CLEAR }, children: makeCellLines(st, { bold: true, color: '166534', align: AlignmentType.CENTER }) })
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, shading: { fill: isOk ? 'F0FDF4' : 'FFFBEB', type: ShadingType.CLEAR }, children: makeCellLines(isOk ? stOk : '[!] Draft / Belum Ditetapkan', { bold: true, color: isOk ? '166534' : '92400E', align: AlignmentType.CENTER }) })
           ]
         }))
       ]
@@ -4564,13 +4701,16 @@ function buildStage8Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
           ]
         }),
         ...[
-          ['Pemilihan & Negosiasi Penyedia', `Pembuatan paket ${metode} pada Katalog V6 / SPSE, klarifikasi teknis, dan negosiasi harga.`, `${pelaksana} — BA Hasil Pemilihan & Negosiasi`],
-          ['Laporan & Reviu Hasil Pemilihan', 'Penyerahan Laporan Hasil Pemilihan dari Pejabat Pengadaan kepada PPK & Reviu Hasil Pemilihan (verifikasi KSWP & daftar hitam SiKAP).', `${pelaksana} & PPK — BA Reviu Hasil Pemilihan`],
-          ['SPPBJ, Persiapan & TTD Kontrak', `Penerbitan SPPBJ, Rapat Persiapan Penandatanganan Kontrak (Pre-Award Meeting), dan Penandatanganan ${bentuk} Final.`, `PPK & Penyedia Terpilih — Naskah ${bentuk} Sah`]
-        ].map(([ag, keg, out]) => new TableRow({
+          [['Pemilihan & Negosiasi Penyedia', `Target: ${jadwalPemilihan8}`], `Pembuatan paket ${metode} pada Katalog V6 / SPSE, klarifikasi teknis, dan negosiasi harga.`, `${pelaksana} — BA Hasil Pemilihan & Negosiasi`],
+          [['Laporan & Reviu Hasil Pemilihan', `Target: ${jadwalReviuHasil8}`], 'Penyerahan Laporan Hasil Pemilihan dari Pejabat Pengadaan kepada PPK & Reviu Hasil Pemilihan (verifikasi KSWP & daftar hitam SiKAP).', `${pelaksana} & PPK — BA Reviu Hasil Pemilihan`],
+          [['SPPBJ, Persiapan & TTD Kontrak', `Target: ${jadwalSppbjKontrak8}`], `Penerbitan SPPBJ, Rapat Persiapan Penandatanganan Kontrak (Pre-Award Meeting), dan Penandatanganan ${bentuk} Final.`, `PPK & Penyedia Terpilih — Naskah ${bentuk} Sah`]
+        ].map(([agArr, keg, out]) => new TableRow({
           cantSplit: true,
           children: [
-            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(ag, { bold: true }) }),
+            new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: [
+              pText(agArr[0], { bold: true, size: 22, before: 10, after: 10 }),
+              pText(agArr[1], { italic: true, size: 22, color: '1E40AF', before: 0, after: 10 })
+            ] }),
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(keg) }),
             new TableCell({ borders: BORDER_DATA, margins: CELL_PAD, children: makeCellLines(out) })
           ]

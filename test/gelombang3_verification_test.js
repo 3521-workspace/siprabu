@@ -15,8 +15,10 @@ assert(!jsContent.includes('Naskah SSUK (15 Pasal)'), 'Tahap 7 card must NOT con
 assert(jsContent.includes('DATA WARISAN TAHAP 1–6'), 'Tahap 7 modal must include Auto-Inherited card');
 assert(jsContent.includes('mu_t7_batas_waktu_spp') && jsContent.includes('mu_t7_pengawas_pekerjaan') && jsContent.includes('mu_t7_fasilitas_ppk'), 'Tahap 7 modal must include dynamic SSKK C/J/O fields');
 assert(jsContent.includes('3 Komponen Dokumen Resmi Tahap 8'), 'Tahap 8 card must show 3 official documents');
-assert(jsContent.includes('Live Checklist Kelengkapan 5 Berkas DPP'), 'Tahap 8 card must show live 5 DPP checklist');
+assert(jsContent.includes('Live Checklist Kelengkapan 10 Berkas DPP'), 'Tahap 8 card must show live 10 DPP checklist');
 assert(jsContent.includes('DATA WARISAN TAHAP 1–7'), 'Tahap 8 modal must include Auto-Inherited card');
+assert(jsContent.includes('mu_t8_aspek_status_') && jsContent.includes('mu_t8_jadwal_pemilihan'), 'Tahap 8 modal must include 7 Aspek Reviu & target jadwal inputs');
+assert(!jsContent.includes('mu_no_pengantar_display'), 'Tahap 8 modal must NOT duplicate Nomor Surat Penyerahan DPP');
 assert(jsContent.includes('3 Komponen Dokumen Resmi Tahap 9'), 'Tahap 9 card must show 3 official documents');
 assert(jsContent.includes('Hemat vs Pagu DIPA:'), 'Tahap 9 card must show dual efficiency (vs HPS & vs Pagu)');
 assert(jsContent.includes('DATA WARISAN TAHAP 1–8'), 'Tahap 9 modal must include Auto-Inherited card');
