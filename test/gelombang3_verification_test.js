@@ -19,7 +19,12 @@ assert(jsContent.includes('Live Checklist Kelengkapan 10 Berkas DPP'), 'Tahap 8 
 assert(jsContent.includes('DATA WARISAN TAHAP 1–7'), 'Tahap 8 modal must include Auto-Inherited card');
 assert(jsContent.includes('mu_t8_aspek_status_') && jsContent.includes('mu_t8_jadwal_pemilihan'), 'Tahap 8 modal must include 7 Aspek Reviu & target jadwal inputs');
 assert(!jsContent.includes('mu_no_pengantar_display'), 'Tahap 8 modal must NOT duplicate Nomor Surat Penyerahan DPP');
-assert(jsContent.includes('3 Komponen Dokumen Resmi Tahap 9'), 'Tahap 9 card must show 3 official documents');
+assert(jsContent.includes('4 Komponen Dokumen Resmi Tahap 9'), 'Tahap 9 card must show 4 official documents (Opsi 2)');
+assert(jsContent.includes('mu_t9_no_kk_seleksi') && jsContent.includes('mu_t9_kand_nama_') && jsContent.includes('mu_t9_kand_link_'), 'Tahap 9 modal must include Dok. I Seleksi Kandidat & Link Etalase inputs');
+assert(jsContent.includes('mu_t9_link_drive_screenshot') && jsContent.includes('onTahap9ScreenshotFiles'), 'Tahap 9 modal must include screenshot upload & archive link');
+assert(!jsContent.includes('sumS2C') && !jsContent.includes('sumS2M'), 'Tahap 9 must NOT borrow PPK Tahap 5 survey prices (Segregation of Duties)');
+assert(!jsContent.includes('SK KPA KPU Kabupaten Ngawi'), 'UI must NOT fallback PP signature/label to SK KPA');
+assert(jsContent.includes('PASAL 14 PERLEM LKPP NO. 2/2026') && !jsContent.includes('PARAMETER TRANSAKSI E-KATALOG VERSI 6.0 (KEPKA LKPP 177/2024)'), 'Tahap 9 modal must cite Perlem LKPP 2/2026 instead of stale Kepka LKPP 177/2024');
 assert(jsContent.includes('Hemat vs Pagu DIPA:'), 'Tahap 9 card must show dual efficiency (vs HPS & vs Pagu)');
 assert(jsContent.includes('DATA WARISAN TAHAP 1–8'), 'Tahap 9 modal must include Auto-Inherited card');
 console.log('   ✔ public/pengadaan.js Gelombang 3 UX verified 100%!\n');

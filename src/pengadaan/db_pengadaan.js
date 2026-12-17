@@ -293,7 +293,7 @@ async function ensurePaketMissingColumns(pool) {
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_spp_ls VARCHAR(191) DEFAULT NULL",
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_bast_kpa VARCHAR(191) DEFAULT NULL",
     "ALTER TABLE pbj_paket_tahap ADD COLUMN no_skkp TEXT NULL",
-    "ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL"
+    "ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json LONGTEXT NULL"
   ];
 
   try {
@@ -320,7 +320,8 @@ async function ensurePaketMissingColumns(pool) {
     "ALTER TABLE pbj_paket MODIFY COLUMN rkb_subkegiatan TEXT NULL",
     "ALTER TABLE pbj_paket MODIFY COLUMN cara_pembayaran TEXT NULL",
     "ALTER TABLE pbj_paket MODIFY COLUMN ketentuan_garansi TEXT NULL",
-    "ALTER TABLE pbj_paket MODIFY COLUMN penyelesaian_sengketa TEXT NULL"
+    "ALTER TABLE pbj_paket MODIFY COLUMN penyelesaian_sengketa TEXT NULL",
+    "ALTER TABLE pbj_paket_tahap MODIFY COLUMN tahap_data_json LONGTEXT NULL"
   ];
   for (const q of shrinkQueries) {
     try {
@@ -1348,9 +1349,14 @@ async function savePaket(data) {
         const [chkCol] = await pool.query("SHOW COLUMNS FROM pbj_paket_tahap LIKE 'tahap_data_json'");
         if (chkCol && chkCol.length > 0) {
           hasTahapDataJson = true;
+          if (!String(chkCol[0].Type || '').toLowerCase().includes('longtext')) {
+            try {
+              await pool.query("ALTER TABLE pbj_paket_tahap MODIFY COLUMN tahap_data_json LONGTEXT NULL");
+            } catch (_) {}
+          }
         } else {
           try {
-            await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json TEXT NULL");
+            await pool.query("ALTER TABLE pbj_paket_tahap ADD COLUMN tahap_data_json LONGTEXT NULL");
             hasTahapDataJson = true;
           } catch (eAlt) {
             hasTahapDataJson = false;

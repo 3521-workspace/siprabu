@@ -4894,9 +4894,9 @@ function buildCockpitDoDontTabHtml() {
         },
         {
           no: 9,
-          nama: 'Pelaksanaan Pemilihan / Negosiasi / BAHPL / E-Purchasing',
-          do: 'Untuk transaksi E-Purchasing Katalog V6, manfaatkan fitur Negosiasi Digital atau Mini-Kompetisi sesuai Kepka LKPP 177/2024 Lampiran III. Lakukan negosiasi harga serendah mungkin untuk menghasilkan penghematan anggaran (efisiensi belanja negara).',
-          dont: 'Nilai hasil penawaran akhir / negosiasi dilarang melampaui nilai HPS/Referensi Harga. Dilarang menunjuk penyedia yang terkena sanksi Daftar Hitam LKPP.'
+          nama: 'Pelaksanaan Pemilihan / Seleksi Kandidat / Negosiasi / BAHP',
+          do: 'Lakukan penelusuran independen min. 3 kandidat di Katalog V6 (Pasal 14 Perlem LKPP 2/2026 jo. Kepka 93/2025), lampirkan tautan etalase & screenshot di Dok. I, verifikasi 7 aspek wajib (NIB/KBLI/AHU, SiKAP, PDN/TKDN, harga ≤ HPS, KSWP Valid DJP, Pemilik Manfaat/BO di akun.inaproc.id/bo.ahu.go.id bebas benturan kepentingan, serta cek daftar-hitam.inaproc.id), lalu negosiasikan harga serendah mungkin.',
+          dont: 'Dilarang mengklaim survei PPK Tahap 5 sebagai bukti seleksi PP, dilarang menyepakati harga melebihi HPS (Pasal 50), dan dilarang menunjuk penyedia berstatus KSWP Tidak Valid, memiliki kesamaan BO/benturan kepentingan, atau tercatat aktif pada Daftar Hitam Nasional LKPP.'
         }
       ]
     },
@@ -5867,8 +5867,8 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
       const allTahaps8 = CakraState.activePaketCtx?.tahaps || [];
       const noSpDpp = activeTRow.nomor_dokumen || `008/SP-DPP/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
       const noBaRdpp = activeTRow.no_reviu_dpp || paket.no_reviu_dpp || `008/BA-RDPP/${paket.kode_paket_internal || 'PBJ-2026-001'}/PP-PBJ/KPU-NGW/V/2026`;
-      const nipPpLabel8 = (ppInfo.nip && ppInfo.nip !== '-') ? `NIP. ${ppInfo.nip}` : 'SK KPA KPU Kabupaten Ngawi';
-      let subPelaksana = `${ppInfo.nama_lengkap || 'INDRAYU FATIKA MAHARDIKA'} (${nipPpLabel8})`;
+      const nipPpLabel8 = (ppInfo.nip && ppInfo.nip !== '-') ? `NIP. ${ppInfo.nip}` : '';
+      let subPelaksana = nipPpLabel8 ? `${ppInfo.nama_lengkap || 'INDRAYU FATIKA MAHARDIKA'} (${nipPpLabel8})` : `${ppInfo.nama_lengkap || 'INDRAYU FATIKA MAHARDIKA'}`;
       let badgePelaksana = 'Pasal 12 & 13 Perpres PBJ';
       if (pelaksanaStr === 'Pokja Pemilihan') {
         subPelaksana = paket.nama_pokja || 'Pokja Pemilihan UKPBJ KPU Provinsi Jawa Timur';
@@ -6024,6 +6024,8 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
 
     case 9: {
       const metodeStr = paket.metode_pemilihan || 'E-Purchasing';
+      const subMetodeEp9 = paket.sub_metode_epurchasing || 'Negosiasi Harga';
+      const isMiniK9 = metodeStr === 'E-Purchasing' && /mini/i.test(subMetodeEp9);
       const paguNum9 = Number(paket.nilai_pagu || 0);
       const hpsNum = Number(paket.nilai_hps || paguNum9 || 0);
       const penAwal = Number(paket.nilai_penawaran_awal || hpsNum);
@@ -6034,45 +6036,121 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
       const efisiensiPaguPct = paguNum9 > 0 ? ((efisiensiPaguRp / paguNum9) * 100).toFixed(2) : '0.00';
       const rawNoBahp9 = activeTRow.nomor_dokumen || paket.no_bahp || activeTRow.no_bahp || autoDocNo(9, activeTRow.tanggal_dokumen);
       const noDocBA = (String(rawNoBahp9).includes('/XI/2026') && paket.no_bahp && !String(paket.no_bahp).includes('/XI/2026')) ? paket.no_bahp : rawNoBahp9;
-      const noBaNego = activeTRow.no_ba_nego || paket.no_ba_nego || (metodeStr === 'E-Purchasing' ? ('009/BA-KTND/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026') : ('009/BA-KTNH/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026'));
-      const idPaketRef = metodeStr === 'E-Purchasing' ? (paket.id_paket_katalog || 'ID-KAT-2026-657811-001') : (paket.no_undangan_penawaran || '009/SPP-PL/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026');
-      const docLabel = metodeStr === 'E-Purchasing' ? 'Berita Acara Hasil Pemilihan (BAHP-EP)' : (metodeStr === 'Tender' ? 'Berita Acara Hasil Pemilihan (BAHP Tender)' : 'Berita Acara Hasil Pengadaan Langsung (BAHPL)');
-      const labelRef = metodeStr === 'E-Purchasing' ? 'ID Transaksi Katalog V6' : 'No. Undangan SPP';
+      const kodePel9 = (paket.pelaksana_pemilihan === 'Pokja Pemilihan') ? 'POKJA-PBJ' : (paket.pelaksana_pemilihan === 'PPK Mandiri' ? 'PPK-PBJ' : 'PP-PBJ');
+      const noBaNego = activeTRow.no_ba_nego || paket.no_ba_nego || (metodeStr === 'E-Purchasing' ? ('009/BA-KTND/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePel9 + '/KPU-NGW/V/2026') : ('009/BA-KTNH/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePel9 + '/KPU-NGW/V/2026'));
+      const idPaketRef = metodeStr === 'E-Purchasing' ? (paket.id_paket_katalog || 'ID-KAT-2026-657811-001') : (metodeStr === 'Tender' ? (paket.kode_tender_spse || '65781109') : (paket.no_undangan_penawaran || '009/SPP-PL/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026'));
+      const docLabel = metodeStr === 'E-Purchasing' ? 'BA Hasil Pemilihan (BAHP-EP)' : (metodeStr === 'Tender' ? 'BA Hasil Pemilihan (BAHP Tender)' : (metodeStr === 'Pengadaan Langsung' ? 'BA Hasil Pengadaan Langsung (BAHPL)' : 'BA Hasil Penunjukan Langsung'));
+      const labelRef = metodeStr === 'E-Purchasing' ? 'Bukti Registrasi Katalog V6' : (metodeStr === 'Tender' ? 'Pengumuman Tender SPSE' : 'Surat Permintaan / Undangan');
       const items9 = CakraState.activePaketCtx?.items || [];
+
+      const t9DataCockpit = (activeTRow && activeTRow.tahap_data && typeof activeTRow.tahap_data === 'object')
+        ? activeTRow.tahap_data
+        : (() => { try { return JSON.parse(activeTRow?.tahap_data_json || '{}'); } catch (_) { return {}; } })();
+      const noKkSeleksi9 = t9DataCockpit.no_kk_seleksi || ((isMiniK9 ? '009/BA-EMK/' : (metodeStr === 'Tender' ? '009/BA-EPT/' : '009/KK-SKP/')) + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePel9 + '/KPU-NGW/V/2026');
+      const labelDok1 = isMiniK9 ? 'BA Evaluasi Mini-Kompetisi (BA-EMK)' : (metodeStr === 'Tender' ? 'BA Evaluasi Peserta Tender (BA-EPT)' : 'Kertas Kerja Seleksi Kandidat (KK-SKP)');
+      // Ruang Kerja Independen Pejabat Pengadaan (Pasal 12 Perpres 46/2025) — TIDAK mengambil data survei PPK Tahap 5
+      const kandidatCockpit = (Array.isArray(t9DataCockpit.kandidat_penyedia) && t9DataCockpit.kandidat_penyedia.length > 0)
+        ? t9DataCockpit.kandidat_penyedia
+        : [
+            { nama: penyedia?.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI', kualifikasi: `${penyedia?.kualifikasi_usaha || 'Usaha Kecil'} (UMK)`, harga_tayang: penAwal, link_produk: metodeStr === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-01' : '', status: 'Terpilih' },
+            { nama: 'PT. NUSANTARA KOMPUTER MADIUN', kualifikasi: 'Usaha Menengah', harga_tayang: Math.round(hpsNum * 1.015), link_produk: metodeStr === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-02' : '', status: 'Pembanding' },
+            { nama: 'CV. SINAR MANDIRI TEKNOLOGI SURABAYA', kualifikasi: 'Usaha Kecil (UMK)', harga_tayang: Math.round(hpsNum * 1.025), link_produk: metodeStr === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-03' : '', status: 'Pembanding' }
+          ];
+      const screenshotsCockpit9 = Array.isArray(t9DataCockpit.screenshots) ? t9DataCockpit.screenshots.filter(s => s && s.dataUrl) : [];
+      const linkDriveScCockpit9 = String(t9DataCockpit.link_drive_screenshot || '').trim();
+      const catatanClean9 = String(activeTRow?.catatan_tahap || '').replace(/<!--TAHAP_DATA:[\s\S]*?-->/g, '').trim();
+      const badgeReg9 = metodeStr === 'E-Purchasing'
+        ? (isMiniK9 ? 'Perlem LKPP 2/2026 jo. Kepka 93/2025' : 'Perpres 46/2025 • Perlem LKPP 2/2026')
+        : 'Perpres 46/2025 • Perlem LKPP 3/2026';
 
       return `
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <!-- 3 KOMPONEN DOKUMEN RESMI TAHAP 9 -->
+          <!-- 4 KOMPONEN DOKUMEN RESMI TAHAP 9 (OPSI 2 — BERBASIS REGULASI TERBARU) -->
           <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
               <div style="font-size:11.5px; font-weight:800; color:#0369a1; text-transform:uppercase;">
-                📂 3 Komponen Dokumen Resmi Tahap 9 (${cakraEsc(metodeStr)} — Tercetak Otomatis di Word/PDF):
+                📂 4 Komponen Dokumen Resmi Tahap 9 (${cakraEsc(metodeStr)}${metodeStr === 'E-Purchasing' ? ' — ' + cakraEsc(subMetodeEp9) : ''} — Tercetak Otomatis di Word/PDF):
               </div>
-              <span class="cakra-badge cakra-badge-success" style="font-size:10px;">Pasal 38 &amp; 50 Perpres 46/2025</span>
+              <span class="cakra-badge cakra-badge-success" style="font-size:10px;">${cakraEsc(badgeReg9)}</span>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; font-size:11px;">
-              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #0284c7; border-radius:6px; padding:7px 9px;">
-                <div style="font-weight:800; color:#0369a1;">Dokumen I: ${cakraEsc(labelRef)}</div>
-                <div class="cakra-mono" style="font-size:10px; color:#0f172a; font-weight:700; margin-top:2px;">${cakraEsc(idPaketRef)}</div>
-                <div style="color:#475569; margin-top:2px;">Bukti pendaftaran &amp; transaksi digital ${cakraEsc(paket.sub_metode_epurchasing || 'Negosiasi Harga')}.</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:11px;">
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #7c3aed; border-radius:6px; padding:8px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                <div>
+                  <div style="font-weight:800; color:#6d28d9;">Dokumen I: ${cakraEsc(labelDok1)}</div>
+                  <div class="cakra-mono" style="font-size:9.5px; color:#5b21b6; font-weight:700; margin-top:2px;">${cakraEsc(noKkSeleksi9)}</div>
+                  <div style="color:#475569; margin-top:2px;">Matriks seleksi ${kandidatCockpit.length} kandidat (PDN/TKDN, UMK &amp; harga) + justifikasi.</div>
+                </div>
+                <button type="button" class="cakra-btn cakra-btn-outline cakra-btn-sm" onclick="window.open('/api/cakra/download/docx/${paket.id}?tahap=9&subdoc=1','_blank')" style="font-size:10px; padding:4px 7px; width:100%; font-weight:700; color:#6d28d9; border-color:#c4b5fd;">
+                  📄 Unduh Dok. I (Seleksi)
+                </button>
               </div>
-              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #d97706; border-radius:6px; padding:7px 9px;">
-                <div style="font-weight:800; color:#b45309;">Dokumen II: BA Klarifikasi &amp; Negosiasi</div>
-                <div class="cakra-mono" style="font-size:10px; color:#1e40af; font-weight:700; margin-top:2px;">${cakraEsc(noBaNego)}</div>
-                <div style="color:#475569; margin-top:2px;">Klarifikasi spek KAK, garansi &amp; negosiasi harga 2 pihak.</div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #0284c7; border-radius:6px; padding:8px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                <div>
+                  <div style="font-weight:800; color:#0369a1;">Dokumen II: ${cakraEsc(labelRef)}</div>
+                  <div class="cakra-mono" style="font-size:9.5px; color:#0f172a; font-weight:700; margin-top:2px;">${cakraEsc(idPaketRef)}</div>
+                  <div style="color:#475569; margin-top:2px;">Pendaftaran/undangan resmi menindaklanjuti Dok. I.</div>
+                </div>
+                <button type="button" class="cakra-btn cakra-btn-outline cakra-btn-sm" onclick="window.open('/api/cakra/download/docx/${paket.id}?tahap=9&subdoc=2','_blank')" style="font-size:10px; padding:4px 7px; width:100%; font-weight:700; color:#0369a1; border-color:#7dd3fc;">
+                  📄 Unduh Dok. II (Registrasi)
+                </button>
               </div>
-              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #15803d; border-radius:6px; padding:7px 9px;">
-                <div style="font-weight:800; color:#166534;">Dokumen III: ${cakraEsc(docLabel)}</div>
-                <div class="cakra-mono" style="font-size:10px; color:#15803d; font-weight:700; margin-top:2px;">${cakraEsc(noDocBA)}</div>
-                <div style="color:#475569; margin-top:2px;">Penetapan pemenang &amp; penyerahan hasil ke PPK (Tahap 10).</div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #d97706; border-radius:6px; padding:8px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                <div>
+                  <div style="font-weight:800; color:#b45309;">Dokumen III: BA Klarifikasi &amp; Negosiasi</div>
+                  <div class="cakra-mono" style="font-size:9.5px; color:#1e40af; font-weight:700; margin-top:2px;">${cakraEsc(noBaNego)}</div>
+                  <div style="color:#475569; margin-top:2px;">Klarifikasi spek KAK, garansi T7 &amp; negosiasi harga 2 pihak.</div>
+                </div>
+                <button type="button" class="cakra-btn cakra-btn-outline cakra-btn-sm" onclick="window.open('/api/cakra/download/docx/${paket.id}?tahap=9&subdoc=3','_blank')" style="font-size:10px; padding:4px 7px; width:100%; font-weight:700; color:#b45309; border-color:#fcd34d;">
+                  📄 Unduh Dok. III (BA-Nego)
+                </button>
               </div>
+              <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:3px solid #15803d; border-radius:6px; padding:8px 9px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                <div>
+                  <div style="font-weight:800; color:#166534;">Dokumen IV: ${cakraEsc(docLabel)}</div>
+                  <div class="cakra-mono" style="font-size:9.5px; color:#15803d; font-weight:700; margin-top:2px;">${cakraEsc(noDocBA)}</div>
+                  <div style="color:#475569; margin-top:2px;">Penetapan pemenang final (KSWP, BO &amp; Daftar Hitam) ke PPK.</div>
+                </div>
+                <button type="button" class="cakra-btn cakra-btn-outline cakra-btn-sm" onclick="window.open('/api/cakra/download/docx/${paket.id}?tahap=9&subdoc=4','_blank')" style="font-size:10px; padding:4px 7px; width:100%; font-weight:700; color:#166534; border-color:#86efac;">
+                  📄 Unduh Dok. IV (BAHP)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RINGKASAN SELEKSI KANDIDAT PENYEDIA (SINKRON 1:1 DOKUMEN I — RUANG KERJA INDEPENDEN PP) -->
+          <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; flex-wrap:wrap; gap:6px;">
+              <div style="font-size:11px; font-weight:800; color:#5b21b6; text-transform:uppercase;">
+                🔎 Ringkasan Seleksi ${kandidatCockpit.length} Kandidat Penyedia (Ruang Kerja Independen PP • Dok. I):
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="cakra-badge cakra-badge-purple" style="font-size:9.5px;">Prioritas PDN/TKDN → UMK → Harga</span>
+                <span class="cakra-badge ${screenshotsCockpit9.length > 0 ? 'cakra-badge-green' : 'cakra-badge-info'}" style="font-size:9.5px;">📷 ${screenshotsCockpit9.length} Bukti Screenshot${linkDriveScCockpit9 ? ' + Link Arsip' : ''}</span>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:7px;">
+              ${kandidatCockpit.map((k, idx) => {
+                const isWin = /terpilih|peringkat\s*1|pemenang/i.test(String(k.status || (idx === 0 ? 'Terpilih' : 'Pembanding')));
+                const isFail = /gugur|tidak\s*memenuhi/i.test(String(k.status || ''));
+                const linkK = String(k.link_produk || '').trim();
+                return `
+                  <div style="background:${isWin ? '#f0fdf4' : (isFail ? '#fef2f2' : '#f8fafc')}; border:1px solid ${isWin ? '#86efac' : (isFail ? '#fca5a5' : '#e2e8f0')}; border-radius:6px; padding:7px 9px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <div style="font-size:11px; font-weight:800; color:${isWin ? '#166534' : '#0f172a'};">${idx + 1}. ${cakraEsc(k.nama || '-')}</div>
+                      <span class="cakra-badge ${isWin ? 'cakra-badge-green' : (isFail ? 'cakra-badge-danger' : 'cakra-badge-info')}" style="font-size:9px; white-space:nowrap;">${isWin ? '✓ Peringkat 1' : (isFail ? '✗ Gugur' : 'Pembanding')}</span>
+                    </div>
+                    <div style="font-size:10px; color:#475569; margin-top:2px;">${cakraEsc(k.kualifikasi || 'UMK')} • Tayang: <b>${cakraFmtRp(Number(k.harga_tayang || 0))}</b></div>
+                    ${linkK ? `<div style="font-size:9.5px; color:#1d4ed8; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cakraEsc(linkK)}">🔗 ${cakraEsc(linkK)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
 
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:12px;">
             <!-- KOLOM 1: REKANAN PENYEDIA TERPILIH & LEGALITAS LENGKAP -->
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Rekanan Penyedia Terpilih</div>
+              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Rekanan Penyedia Terpilih (Peringkat #1)</div>
               <div style="font-size:13.5px; font-weight:800; color:#15803d;">${cakraEsc(penyedia?.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI')}</div>
               <div style="font-size:11px; color:#334155; margin-top:2px;">Pimpinan: <b>${cakraEsc(penyedia?.nama_direktur || 'HENDRA SURYAWAN')}</b> (${cakraEsc(penyedia?.kualifikasi_usaha || 'Usaha Kecil')})</div>
               <div style="font-size:10.5px; color:#1e40af; font-weight:700; margin-top:2px;">NPWP: ${cakraEsc(penyedia?.npwp || '01.445.882.9-646.000')}</div>
@@ -6091,7 +6169,7 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
 
             <!-- KOLOM 3: PELAKSANA & OBJEK ITEM PEMILIHAN -->
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Pelaksana &amp; Objek Pemilihan (${items9.length} Item)</div>
+              <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Pelaksana (Warisan T8) &amp; Objek (${items9.length} Item)</div>
               <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:4px;">${cakraEsc(paket.pelaksana_pemilihan || 'Pejabat Pengadaan')}</div>
               <div style="font-size:10.5px; color:#475569; margin-bottom:4px;">Lokasi: ${cakraEsc(paket.tempat_pemilihan || 'Kantor KPU Kabupaten Ngawi')}</div>
               ${items9.map((it, idx) => `
@@ -6101,6 +6179,13 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               `).join('')}
             </div>
           </div>
+
+          ${catatanClean9 ? `
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
+              <div style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px;">Catatan Penetapan Hasil Pemilihan (Tercetak di Dokumen IV BAHP):</div>
+              <div style="font-size:11.5px; color:#1e293b; line-height:1.45;">${cakraEsc(catatanClean9)}</div>
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -8638,9 +8723,9 @@ function buildPanduanDoDontContentHtml() {
     },
     {
       no: 9,
-      nama: 'Pelaksanaan Pemilihan, Negosiasi Digital Katalog v6, & BAHPL',
-      do: 'Pejabat Pengadaan melaksanakan transaksi di E-Katalog v6, lakukan negosiasi harga teknis secara transparan, dan buat Berita Acara Evaluasi & Negosiasi (BAHPL).',
-      dont: 'Dilarang mengundang penyedia yang masuk dalam Daftar Hitam (Blacklist) LKPP, dan dilarang menyepakati harga negosiasi yang melebihi HPS/Pagu.'
+      nama: 'Pelaksanaan Pemilihan, Seleksi Kandidat, Verifikasi & BAHP',
+      do: 'Pejabat Pengadaan menyeleksi kandidat secara independen (simpan link etalase & screenshot di Dok. I), memverifikasi NIB/KBLI/AHU, KSWP Valid, Pemilik Manfaat (BO) bebas benturan kepentingan, dan cek bebas Daftar Hitam di daftar-hitam.inaproc.id, lalu melakukan negosiasi harga & menerbitkan BAHP.',
+      dont: 'Dilarang mengundang/menunjuk penyedia yang masuk Daftar Hitam (Blacklist) LKPP atau KSWP Tidak Valid, dan dilarang menyepakati harga negosiasi melebihi HPS/Pagu.'
     },
     {
       no: 10,
@@ -13052,7 +13137,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
 
       // Nama Pejabat murni TANPA GELAR sesuai aturan baku satker
       const namaPP = (ppData.nama_lengkap || 'INDRAYU FATIKA MAHARDIKA').trim();
-      const nipPPDisplay = (ppData.nip && ppData.nip !== '-') ? `NIP. ${ppData.nip}` : 'SK KPA KPU Kabupaten Ngawi';
+      const nipPPDisplay = (ppData.nip && ppData.nip !== '-') ? `NIP. ${ppData.nip}` : 'Pejabat Pengadaan Barang/Jasa';
       const namaPPK = (ppkData.nama_lengkap || 'MOHAMMAD NOOR JIHAN').trim();
       const nipPPK = ppkData.nip || '19840101 200912 1 001';
 
@@ -13348,18 +13433,17 @@ function generateUniversalModalFields(num, paket, activeTRow) {
     case 9: {
       const curMetode = paket.metode_pemilihan || 'E-Purchasing';
       const curPelaksana = paket.pelaksana_pemilihan || 'Pejabat Pengadaan';
+      const curSubMetode = paket.sub_metode_epurchasing || 'Negosiasi Harga';
       const curTempat = paket.tempat_pemilihan || 'Kantor KPU Kabupaten Ngawi, Jl. Untung Suropati No. 48 Ngawi';
+      const kodePelModal9 = curPelaksana === 'Pokja Pemilihan' ? 'POKJA-PBJ' : (curPelaksana === 'PPK Mandiri' ? 'PPK-PBJ' : 'PP-PBJ');
+      const isMiniModal9 = curMetode === 'E-Purchasing' && /mini/i.test(curSubMetode);
 
       const defaultIdKat = paket.id_paket_katalog || ('ID-KAT-' + (paket.tahun_anggaran || '2026') + '-' + (paket.kode_paket_internal || '001'));
-      const defaultNoSpp = paket.no_undangan_penawaran || ('009/SPP-PL/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026');
+      const defaultNoSpp = paket.no_undangan_penawaran || ('009/SPP-PL/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePelModal9 + '/KPU-NGW/V/2026');
       const defaultNoSuratPen = paket.no_surat_penawaran || '015/PFW-GP/V/2026';
       const defaultTglSuratPen = paket.tgl_surat_penawaran || '2026-05-20';
       const defaultKodeSpse = paket.kode_tender_spse || '65781109';
-
-      const defaultNoBaNego = activeTRow.no_ba_nego || paket.no_ba_nego || (curMetode === 'E-Purchasing' ? ('009/BA-KTND/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026') : ('009/BA-KTNH/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026'));
-      const rawBahpInit = activeTRow.nomor_dokumen || paket.no_bahp || activeTRow.no_bahp || '';
-      const cleanBahpInit = String(rawBahpInit).includes('/XI/2026') ? '' : rawBahpInit;
-      const defaultNoBahp = cleanBahpInit || (curMetode === 'E-Purchasing' ? ('009/BAHP-EP/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026') : (curMetode === 'Tender' ? ('009/BAHP/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/POKJA-PBJ/KPU-NGW/V/2026') : ('009/BAHPL/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/PP-PBJ/KPU-NGW/V/2026')));
+      const defaultNoBaNego = activeTRow.no_ba_nego || paket.no_ba_nego || (curMetode === 'E-Purchasing' ? ('009/BA-KTND/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePelModal9 + '/KPU-NGW/V/2026') : (curMetode === 'Tender' ? ('009/BAEPK/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/POKJA-PBJ/KPU-NGW/V/2026') : ('009/BA-KTNH/' + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePelModal9 + '/KPU-NGW/V/2026')));
 
       const hpsNum = Number(paket.nilai_hps || paket.nilai_pagu || 0);
       const paguNum = Number(paket.nilai_pagu || 0);
@@ -13370,165 +13454,273 @@ function generateUniversalModalFields(num, paket, activeTRow) {
       const curPenyediaId = Number(paket.penyedia_id || (penyediaList[0] ? penyediaList[0].id : 1));
       const curPenyedia = penyediaList.find(p => Number(p.id) === curPenyediaId) || penyediaList[0] || {};
 
+      const t9DataM = (activeTRow && activeTRow.tahap_data && typeof activeTRow.tahap_data === 'object')
+        ? activeTRow.tahap_data
+        : (() => { try { return JSON.parse(activeTRow?.tahap_data_json || '{}'); } catch (_) { return {}; } })();
+      const curNoKkSeleksi = t9DataM.no_kk_seleksi || ((isMiniModal9 ? '009/BA-EMK/' : (curMetode === 'Tender' ? '009/BA-EPT/' : '009/KK-SKP/')) + (paket.kode_paket_internal || 'PBJ-2026-001') + '/' + kodePelModal9 + '/KPU-NGW/V/2026');
+      const slaM9 = Number(paket.masa_pelaksanaan_hari || 14);
+
+      // Ruang Kerja Independen Pejabat Pengadaan (Pasal 12 Perpres 46/2025):
+      // DILARANG mengklaim data survei pasar PPK (Tahap 5) sebagai data seleksi PP.
+      const defaultKandidatsM9 = [
+        {
+          nama: curPenyedia.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI',
+          kualifikasi: `${curPenyedia.kualifikasi_usaha || 'Usaha Kecil'} (UMK)`,
+          tkdn: 'PDN / TKDN ≥ 25%',
+          harga_tayang: penawaranAwalNum,
+          link_produk: curMetode === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-01' : '',
+          evaluasi: `Spesifikasi 100% sesuai KAK, stok siap kirim (SLA ${slaM9} HK Franco Satker), garansi resmi onsite pabrikan, rating & performa etalase sangat baik.`,
+          status: 'Terpilih'
+        },
+        {
+          nama: 'PT. NUSANTARA KOMPUTER MADIUN',
+          kualifikasi: 'Usaha Menengah',
+          tkdn: 'PDN / TKDN ≥ 25%',
+          harga_tayang: Math.round(hpsNum * 1.015),
+          link_produk: curMetode === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-02' : '',
+          evaluasi: 'Spesifikasi memenuhi KAK, namun harga tayang saat penelusuran melebihi batas HPS dan estimasi stok inden 21 HK.',
+          status: 'Pembanding'
+        },
+        {
+          nama: 'CV. SINAR MANDIRI TEKNOLOGI SURABAYA',
+          kualifikasi: 'Usaha Kecil (UMK)',
+          tkdn: 'PDN / TKDN ≥ 25%',
+          harga_tayang: Math.round(hpsNum * 1.025),
+          link_produk: curMetode === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-03' : '',
+          evaluasi: 'Harga tayang lebih tinggi di atas batas HPS serta biaya pengiriman & instalasi luar kota belum termasuk dalam paket.',
+          status: 'Pembanding'
+        }
+      ];
+      const curKandidatsM9 = (Array.isArray(t9DataM.kandidat_penyedia) && t9DataM.kandidat_penyedia.length > 0)
+        ? t9DataM.kandidat_penyedia.map(k => ({ ...k }))
+        : defaultKandidatsM9.map(k => ({ ...k }));
+      while (curKandidatsM9.length < 3) {
+        curKandidatsM9.push({ ...defaultKandidatsM9[curKandidatsM9.length] });
+      }
+      window._cakraT9Screenshots = Array.isArray(t9DataM.screenshots)
+        ? t9DataM.screenshots.filter(s => s && s.dataUrl).slice(0, 3).map(s => ({ ...s }))
+        : [];
+      const curLinkDriveScreenshot9 = t9DataM.link_drive_screenshot || '';
+      const curJustifikasi9 = t9DataM.justifikasi_seleksi || `Berdasarkan perbandingan objektif terhadap 3 (tiga) kandidat penyedia dengan menerapkan urutan prioritas PDN/TKDN (Pasal 66), Afirmasi UMK-Koperasi (Pasal 65), kesesuaian spesifikasi teknis KAK, harga tayang di bawah HPS (${cakraFmtRp(hpsNum)}), kesiapan stok sesuai SLA ${slaM9} hari kalender, serta dukungan layanan purna jual resmi, maka ${curPenyedia.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI'} ditetapkan sebagai Kandidat Peringkat 1 untuk ditindaklanjuti pada proses transaksi, klarifikasi teknis, dan negosiasi harga.`;
+      const curCatatanKlarif9 = t9DataM.catatan_klarifikasi || '';
+
       return `
-        <!-- KARTU RINGKASAN DATA WARISAN TAHAP 1-8 -->
-        <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:12px;">
-          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-            <span>📌 DATA WARISAN TAHAP 1–8 (DPP, HPS &amp; REVIU PEJABAT PENGADAAN)</span>
-            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Auto-Inherited</span>
+        <!-- KARTU RINGKASAN DATA WARISAN TAHAP 1-8 (SINGLE SOURCE OF TRUTH — ZERO REDUNDANT) -->
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>📌 DATA WARISAN TAHAP 1–8 (OTOMATIS DITARIK KE 4 DOKUMEN TAHAP 9 — TIDAK PERLU INPUT ULANG)</span>
+            <span class="cakra-badge cakra-badge-primary" style="font-size:10px;">Read-Only • Single Source of Truth</span>
           </div>
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px; font-size:11.5px;">
-            <div><strong>Nama Paket:</strong> <span style="color:#0f172a;">${cakraEsc(paket.nama_paket || '-')}</span></div>
-            <div><strong>Subbag Pengusul:</strong> ${formatSubbagPengusulHtml(paket)}</div>
-            <div><strong>Pagu DIPA / HPS (T6):</strong> <span style="color:#15803d; font-weight:800;">${cakraFmtRp(paguNum)} / ${cakraFmtRp(hpsNum)}</span></div>
-            <div><strong>No. BA Reviu DPP (T8):</strong> <span class="cakra-mono" style="color:#1e3a8a; font-weight:700;">${cakraEsc(paket.no_reviu_dpp || '008/BA-RDPP/PBJ-2026-001/PP-PBJ/KPU-NGW/V/2026')}</span></div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:8px; font-size:11px;">
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 2 &amp; 8 (METODE &amp; PELAKSANA)</div>
+              <div style="font-weight:800; color:#1e3a8a; margin-top:2px;">${cakraEsc(curMetode)} • ${cakraEsc(curPelaksana)}</div>
+              <div class="cakra-mono" style="font-size:9.5px; color:#475569; margin-top:2px;">BA-RDPP: ${cakraEsc(paket.no_reviu_dpp || '-')}</div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 6 (PAGU &amp; BATAS HPS)</div>
+              <div style="font-weight:800; color:#15803d; margin-top:2px;">Pagu ${cakraFmtRp(paguNum)} / HPS ${cakraFmtRp(hpsNum)}</div>
+              <div style="font-size:10px; color:#334155;">Subbag: ${formatSubbagPengusulHtml(paket)}</div>
+            </div>
+            <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:7px 9px;">
+              <div style="font-size:10px; color:#64748b; font-weight:700;">TAHAP 4 &amp; 7 (SLA, FRANCO &amp; GARANSI)</div>
+              <div style="font-weight:700; color:#0f172a; margin-top:2px;">SLA ${slaM9} HK • ${cakraEsc(paket.bentuk_kontrak || 'Surat Pesanan')}</div>
+              <div style="font-size:10px; color:#334155;">${cakraEsc((paket.ketentuan_garansi || 'Garansi Resmi Pabrikan Min. 1 Tahun').split('—')[0].trim())}</div>
+            </div>
+          </div>
+          <div style="font-size:10px; color:#1e40af; background:#dbeafe; border-radius:5px; padding:5px 8px; margin-top:7px;">
+            🔗 Untuk mengubah <b>Metode Pemilihan</b> edit di <b>Tahap 2</b>; untuk mengubah <b>Pelaksana Pemilihan</b> edit di <b>Tahap 8</b>. Nomor <b>BAHP (Dok. IV)</b> otomatis menggunakan kolom <b>Nomor Dokumen</b> di bagian atas modal.
           </div>
         </div>
 
-        <!-- BANNER REGULASI TAHAP 9 -->
-        <div style="background:linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
-          <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between;">
-            <span>⚖️ Kertas Kerja Tahap 9: Pelaksanaan Pemilihan Penyedia, Negosiasi &amp; Penetapan Hasil (BAHP/BAHPL)</span>
-            <span class="cakra-badge cakra-badge-info" style="font-size:10px;">Pasal 12, 13, 38 &amp; 50 Perpres 46/2025</span>
+        <!-- BANNER REGULASI TAHAP 9 (PERPRES 46/2025 + PERLEM LKPP 2/2026 & 3/2026) -->
+        <div style="background:linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:8px; padding:10px 14px; margin-bottom:12px;">
+          <div style="font-size:11.5px; font-weight:800; color:#1e3a8a; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>⚖️ Kertas Kerja Tahap 9: Seleksi Kandidat, Registrasi, Negosiasi &amp; Penetapan Hasil (4 Dokumen Resmi)</span>
+            <span class="cakra-badge cakra-badge-info" style="font-size:10px;">Perpres 46/2025 • Perlem LKPP 2/2026 &amp; 3/2026</span>
           </div>
           <div style="font-size:11px; color:#334155; line-height:1.45;">
-            Tahap 9 merupakan inti <b>Fase III (Pemilihan Penyedia)</b>. Pejabat Pengadaan / Pokja melaksanakan transaksi pemilihan sesuai metode yang ditetapkan, mengklarifikasi kepatuhan spesifikasi teknis KAK &amp; SLA garansi, menegosiasikan harga serendah mungkin untuk <b>efisiensi belanja negara</b>, serta menetapkan Berita Acara Hasil Pemilihan resmi.
+            Melaksanakan 4 alur akuntabel: <b>(1) Kertas Kerja / BA Seleksi Kandidat Penyedia</b> (perbandingan objektif PDN/TKDN, UMK &amp; harga), <b>(2) Bukti Registrasi / Undangan</b>, <b>(3) BA Klarifikasi &amp; Negosiasi</b>, serta <b>(4) BAHP Final</b> (verifikasi KSWP, Daftar Hitam &amp; Pemilik Manfaat/BO).
           </div>
         </div>
 
-        <!-- BLOK 1: METODE PEMILIHAN & ADMINISTRASI TAHAP 9 (DINAMIS 4 MODA) -->
+        <!-- BLOK 1: ADMINISTRASI DOKUMEN I–III & PARAMETER METODE (ZERO-REDUNDANT) -->
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">
-            📌 BLOK 1: METODE PEMILIHAN &amp; ADMINISTRASI TAHAP 9
+            📌 BLOK 1: ADMINISTRASI DOKUMEN I–III &amp; LOKASI PEMILIHAN (${cakraEsc(curMetode.toUpperCase())})
           </div>
-          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:12px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Metode Pemilihan Penyedia *</label>
-              <select id="mu_metode_pemilihan" class="cakra-form-control" style="font-weight:700; color:#1e40af;" onchange="onTahap9MetodeChange()">
-                <option value="E-Purchasing" ${curMetode === 'E-Purchasing' ? 'selected' : ''}>🛒 E-Purchasing (Katalog Elektronik Versi 6.0)</option>
-                <option value="Pengadaan Langsung" ${curMetode === 'Pengadaan Langsung' ? 'selected' : ''}>🏪 Pengadaan Langsung (Toko Lokal / Non-Katalog)</option>
-                <option value="Tender" ${curMetode === 'Tender' ? 'selected' : ''}>⚖️ Tender / Seleksi (SPSE > Rp 200 Juta)</option>
-                <option value="Penunjukan Langsung" ${curMetode === 'Penunjukan Langsung' ? 'selected' : ''}>🚨 Penunjukan Langsung (Darurat / Khusus / Paten)</option>
-              </select>
+              <label style="font-size:10.5px; font-weight:700; color:#6d28d9; margin-bottom:2px; display:block;">Nomor Dok. I — Kertas Kerja / BA Seleksi Kandidat *</label>
+              <input type="text" id="mu_t9_no_kk_seleksi" class="cakra-form-control cakra-mono" style="font-weight:700; border-color:#c4b5fd;" value="${cakraEsc(curNoKkSeleksi)}" />
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Pelaksana Pemilihan *</label>
-              <select id="mu_pelaksana_pemilihan" class="cakra-form-control" style="font-weight:700;" onchange="onTahap9PelaksanaChange()">
-                ${['Pejabat Pengadaan', 'Pokja Pemilihan', 'PPK Mandiri'].map(p => `<option value="${p}" ${curPelaksana === p ? 'selected' : ''}>${p}</option>`).join('')}
-              </select>
+              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Tempat / Lokasi Pemilihan &amp; Negosiasi *</label>
+              <input type="text" id="mu_tempat_pemilihan" class="cakra-form-control" value="${cakraEsc(curTempat)}" />
             </div>
           </div>
-          <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Tempat / Lokasi Klarifikasi &amp; Negosiasi *</label>
-            <input type="text" id="mu_tempat_pemilihan" class="cakra-form-control" value="${cakraEsc(curTempat)}" />
-          </div>
+
+          ${curMetode === 'E-Purchasing' ? `
+            <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:10px 12px;">
+              <div style="font-size:11px; font-weight:800; color:#166534; margin-bottom:8px;">
+                🛒 PARAMETER KATALOG ELEKTRONIK V6 (PASAL 14 PERLEM LKPP NO. 2/2026)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">ID Paket Transaksi Katalog V6 (Dok. II) *</label>
+                  <input type="text" id="mu_id_paket_katalog" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultIdKat)}" />
+                </div>
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Mekanisme E-Purchasing (Pasal 14) *</label>
+                  <select id="mu_sub_metode_epurchasing" class="cakra-form-control" style="font-weight:700;">
+                    <option value="Negosiasi Harga" ${/negosiasi/i.test(curSubMetode) ? 'selected' : ''}>Negosiasi Harga</option>
+                    <option value="Mini-Kompetisi" ${/mini/i.test(curSubMetode) ? 'selected' : ''}>Mini-Kompetisi (Kepka 93/2025)</option>
+                    <option value="Pembelian Langsung" ${/langsung/i.test(curSubMetode) ? 'selected' : ''}>Pembelian Langsung</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#166534; margin-bottom:2px; display:block;">Nomor BA Klarifikasi &amp; Nego (Dok. III) *</label>
+                  <input type="text" id="mu_no_ba_nego" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
+                </div>
+              </div>
+            </div>
+          ` : (curMetode === 'Pengadaan Langsung' ? `
+            <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:6px; padding:10px 12px;">
+              <div style="font-size:11px; font-weight:800; color:#9a3412; margin-bottom:8px;">
+                🏪 ADMINISTRASI PENGADAAN LANGSUNG (PERPRES 46/2025 JO. PERLEM LKPP NO. 3/2026)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 0.8fr 1fr; gap:8px;">
+                <div>
+                  <label style="font-size:10px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">No. SPP (Dok. II) *</label>
+                  <input type="text" id="mu_no_undangan_penawaran" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSpp)}" />
+                </div>
+                <div>
+                  <label style="font-size:10px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">No. Surat Penawaran *</label>
+                  <input type="text" id="mu_no_surat_penawaran" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSuratPen)}" />
+                </div>
+                <div>
+                  <label style="font-size:10px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Tgl. Penawaran *</label>
+                  <input type="date" id="mu_tgl_surat_penawaran" class="cakra-form-control" value="${cakraEsc(defaultTglSuratPen)}" />
+                </div>
+                <div>
+                  <label style="font-size:10px; font-weight:700; color:#9a3412; display:block; margin-bottom:2px;">No. BA-KTNH (Dok. III) *</label>
+                  <input type="text" id="mu_no_ba_nego" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
+                </div>
+              </div>
+            </div>
+          ` : (curMetode === 'Tender' ? `
+            <div style="background:#faf5ff; border:1px solid #d8b4fe; border-radius:6px; padding:10px 12px;">
+              <div style="font-size:11px; font-weight:800; color:#6b21a8; margin-bottom:8px;">
+                ⚖️ TENDER / SELEKSI SPSE (PERPRES 46/2025 JO. PERLEM LKPP NO. 3/2026)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Kode Tender SPSE (Dok. II) *</label>
+                  <input type="text" id="mu_kode_tender_spse" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultKodeSpse)}" />
+                </div>
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#6b21a8; display:block; margin-bottom:2px;">Nomor BA Pembuktian &amp; Klarifikasi (BAEPK — Dok. III) *</label>
+                  <input type="text" id="mu_no_ba_nego" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:6px; padding:10px 12px;">
+              <div style="font-size:11px; font-weight:800; color:#991b1b; margin-bottom:8px;">
+                🚨 PENUNJUKAN LANGSUNG (PASAL 41 PERPRES 46/2025 JO. PERLEM LKPP NO. 3/2026)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Nomor Undangan Penunjukan Langsung (Dok. II) *</label>
+                  <input type="text" id="mu_no_undangan_penawaran" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSpp)}" />
+                </div>
+                <div>
+                  <label style="font-size:10.5px; font-weight:700; color:#991b1b; display:block; margin-bottom:2px;">Nomor BA Evaluasi &amp; Nego (Dok. III) *</label>
+                  <input type="text" id="mu_no_ba_nego" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
+                </div>
+              </div>
+            </div>
+          `))}
         </div>
 
-        <!-- BLOK 2: PARAMETER SPESIFIK SESUAI METODE PEMILIHAN (DINAMIS) -->
-        <!-- 2A. KHUSUS E-PURCHASING -->
-        <div id="t9_box_epurchasing" style="display:${curMetode === 'E-Purchasing' ? 'block' : 'none'}; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
-          <div style="font-size:11.5px; font-weight:800; color:#166534; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-            <span>🛒 PARAMETER TRANSAKSI E-KATALOG VERSI 6.0 (KEPKA LKPP 177/2024)</span>
-            <span class="cakra-badge cakra-badge-green" style="font-size:10px;">Platform Digital LKPP</span>
+        <!-- BLOK 2 (1:1 DOKUMEN I): RUANG KERJA INDEPENDEN PEJABAT PENGADAAN — SELEKSI KANDIDAT, LINK ETALASE & SCREENSHOT -->
+        <div style="background:#ffffff; border:1.5px solid #c4b5fd; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <div style="font-size:12px; font-weight:800; color:#5b21b6;">
+              🔎 BLOK 2: KERTAS KERJA SELEKSI &amp; PERBANDINGAN KANDIDAT PENYEDIA (TERCETAK DI DOKUMEN I)
+            </div>
+            <span class="cakra-badge cakra-badge-purple" style="font-size:10px;">Ruang Kerja Independen PP • Pasal 12 Perpres 46/2025</span>
           </div>
-          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:10px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">ID Paket Transaksi Katalog V6 *</label>
-              <input type="text" id="mu_id_paket_katalog" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultIdKat)}" placeholder="cth: ID-KAT-2026-657811-001" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Mekanisme Transaksi Katalog *</label>
-              <select id="mu_sub_metode_epurchasing" class="cakra-form-control">
-                <option value="Negosiasi Harga Digital" ${(paket.sub_metode_epurchasing || 'Negosiasi Harga Digital') === 'Negosiasi Harga Digital' ? 'selected' : ''}>Negosiasi Harga Digital</option>
-                <option value="Mini-Kompetisi" ${paket.sub_metode_epurchasing === 'Mini-Kompetisi' ? 'selected' : ''}>Mini-Kompetisi</option>
-                <option value="Pembelian Langsung" ${paket.sub_metode_epurchasing === 'Pembelian Langsung' ? 'selected' : ''}>Pembelian Langsung (Direct Purchase)</option>
-              </select>
-            </div>
+          <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:6px; padding:7px 10px; margin-bottom:9px; font-size:10.5px; color:#4c1d95; line-height:1.45;">
+            🛡️ <b>Pemisahan Kewenangan (Segregation of Duties — Pasal 11 vs Pasal 12 Perpres 46/2025):</b> Kertas kerja ini adalah hasil penelusuran &amp; seleksi <b>independen Pejabat Pengadaan</b> (terpisah dari Analisa Pasar PPK pada tahap persiapan). Isi tautan etalase Katalog V6 masing-masing kandidat dan unggah bukti tangkapan layar (screenshot) sebagai jejak audit sah.
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#166534; margin-bottom:2px; display:block;">Nomor BA Negosiasi Digital (BA-KTND) *</label>
-              <input type="text" id="mu_no_ba_nego_ep" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#166534; margin-bottom:2px; display:block;">Nomor BA Hasil Pemilihan (BAHP-EP) *</label>
-              <input type="text" id="mu_no_bahp_ep" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBahp)}" oninput="const nd = document.getElementById('mu_nomor_dokumen'); if(nd) nd.value = this.value;" />
-            </div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+            ${curKandidatsM9.slice(0, 3).map((k, idx) => `
+              <div style="background:${idx === 0 ? '#f0fdf4' : '#f8fafc'}; border:1px solid ${idx === 0 ? '#86efac' : '#e2e8f0'}; border-radius:6px; padding:8px 10px;">
+                <div style="display:grid; grid-template-columns:1.5fr 1fr 0.9fr 0.9fr 0.9fr; gap:6px; margin-bottom:6px;">
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Kandidat #${idx + 1} (Nama Penyedia) *</label>
+                    <input type="text" id="mu_t9_kand_nama_${idx}" class="cakra-form-control" style="font-size:11px; font-weight:700; padding:4px 7px;" value="${cakraEsc(k.nama || '')}" />
+                  </div>
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Kualifikasi Usaha</label>
+                    <input type="text" id="mu_t9_kand_kual_${idx}" class="cakra-form-control" style="font-size:11px; padding:4px 7px;" value="${cakraEsc(k.kualifikasi || 'Usaha Kecil (UMK)')}" />
+                  </div>
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Status PDN/TKDN</label>
+                    <input type="text" id="mu_t9_kand_tkdn_${idx}" class="cakra-form-control" style="font-size:11px; padding:4px 7px;" value="${cakraEsc(k.tkdn || 'PDN / TKDN ≥ 25%')}" />
+                  </div>
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Harga Tayang (Rp)</label>
+                    <input type="number" id="mu_t9_kand_harga_${idx}" class="cakra-form-control cakra-mono" style="font-size:11px; font-weight:700; padding:4px 7px;" value="${Number(k.harga_tayang || 0)}" />
+                  </div>
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Hasil Seleksi</label>
+                    <select id="mu_t9_kand_status_${idx}" class="cakra-form-control" style="font-size:11px; font-weight:700; padding:4px 6px;">
+                      <option value="Terpilih" ${/terpilih|peringkat\s*1|pemenang/i.test(String(k.status || '')) ? 'selected' : ''}>✓ Terpilih (#1)</option>
+                      <option value="Pembanding" ${(!k.status || /pembanding/i.test(String(k.status))) ? 'selected' : ''}>Pembanding</option>
+                      <option value="Gugur" ${/gugur|tidak\s*memenuhi/i.test(String(k.status || '')) ? 'selected' : ''}>✗ Gugur</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:6px;">
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#1d4ed8; display:block;">🔗 ${curMetode === 'E-Purchasing' ? 'Link Produk / Etalase Katalog V6' : 'Link Referensi SiKAP / SPSE / Produk'}</label>
+                    <input type="url" id="mu_t9_kand_link_${idx}" class="cakra-form-control cakra-mono" style="font-size:10px; padding:4px 7px; color:#1d4ed8;" value="${cakraEsc(k.link_produk || '')}" placeholder="https://katalog.inaproc.id/produk/..." />
+                  </div>
+                  <div>
+                    <label style="font-size:9.5px; font-weight:700; color:#475569; display:block;">Evaluasi Teknis, Stok, Garansi &amp; Alasan Seleksi</label>
+                    <input type="text" id="mu_t9_kand_eval_${idx}" class="cakra-form-control" style="font-size:10.5px; padding:4px 7px;" value="${cakraEsc(k.evaluasi || '')}" placeholder="Uraian evaluasi teknis, garansi, stok &amp; alasan seleksi..." />
+                  </div>
+                </div>
+              </div>
+            `).join('')}
           </div>
-        </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:10.5px; font-weight:700; color:#5b21b6; margin-bottom:3px; display:block;">Justifikasi Objektif Penetapan Kandidat Peringkat 1 (Bagian C Dokumen I) *</label>
+            <textarea id="mu_t9_justifikasi_seleksi" class="cakra-form-control" rows="2" style="font-size:11px;">${cakraEsc(curJustifikasi9)}</textarea>
+          </div>
 
-        <!-- 2B. KHUSUS PENGADAAN LANGSUNG -->
-        <div id="t9_box_pl" style="display:${curMetode === 'Pengadaan Langsung' ? 'block' : 'none'}; background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
-          <div style="font-size:11.5px; font-weight:800; color:#9a3412; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-            <span>🏪 ADMINISTRASI PENGADAAN LANGSUNG (PASAL 50 PERPRES PBJ)</span>
-            <span class="cakra-badge cakra-badge-amber" style="font-size:10px;">Toko Lokal / Rekanan Terdaftar</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:10px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Nomor Surat Permintaan Penawaran (SPP) *</label>
-              <input type="text" id="mu_no_undangan_penawaran_pl" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSpp)}" />
+          <!-- LAMPIRAN BUKTI TANGKAPAN LAYAR (SCREENSHOT) — BAGIAN D DOKUMEN I -->
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:6px; padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <div style="font-size:11px; font-weight:800; color:#1e3a8a;">
+                📷 Lampiran Bukti Tangkapan Layar (Screenshot) Penelusuran ${curMetode === 'E-Purchasing' ? 'Katalog V6' : 'Penyedia'} (Bagian D Dok. I)
+              </div>
+              <label for="mu_t9_screenshot_input" class="cakra-btn cakra-btn-outline cakra-btn-sm" style="cursor:pointer; font-size:10.5px; padding:4px 9px; font-weight:700; color:#1d4ed8; border-color:#93c5fd; background:#ffffff;">
+                + Unggah Screenshot (Maks. 3 JPG/PNG)
+              </label>
+              <input type="file" id="mu_t9_screenshot_input" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" onchange="onTahap9ScreenshotFiles(this)" />
+            </div>
+            <div style="font-size:10px; color:#475569; margin-bottom:8px;">
+              Gambar otomatis dioptimasi dan <b>langsung disisipkan (embed)</b> pada Bagian D Dokumen I (.docx/.pdf) sebagai bukti sah harga tayang &amp; stok saat seleksi (anti-perubahan link/harga).
+            </div>
+            <div id="t9_screenshot_list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-bottom:8px;">
+              ${renderTahap9ScreenshotListHtml(window._cakraT9Screenshots)}
             </div>
             <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Nomor Surat Penawaran Penyedia *</label>
-              <input type="text" id="mu_no_surat_penawaran_pl" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSuratPen)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Tanggal Surat Penawaran *</label>
-              <input type="date" id="mu_tgl_surat_penawaran_pl" class="cakra-form-control" value="${cakraEsc(defaultTglSuratPen)}" />
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#9a3412; margin-bottom:2px; display:block;">Nomor BA Klarifikasi &amp; Negosiasi (BA-KTNH) *</label>
-              <input type="text" id="mu_no_ba_nego_pl" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#9a3412; margin-bottom:2px; display:block;">Nomor BA Hasil Pengadaan Langsung (BAHPL) *</label>
-              <input type="text" id="mu_no_bahp_pl" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBahp)}" oninput="const nd = document.getElementById('mu_nomor_dokumen'); if(nd) nd.value = this.value;" />
-            </div>
-          </div>
-        </div>
-
-        <!-- 2C. KHUSUS TENDER -->
-        <div id="t9_box_tender" style="display:${curMetode === 'Tender' ? 'block' : 'none'}; background:#faf5ff; border:1px solid #d8b4fe; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
-          <div style="font-size:11.5px; font-weight:800; color:#6b21a8; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-            <span>⚖️ TENDER / SELEKSI SPSE (POKJA PEMILIHAN UKPBJ)</span>
-            <span class="cakra-badge cakra-badge-purple" style="font-size:10px;">Pasal 51 Perpres PBJ</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Kode Tender SPSE *</label>
-              <input type="text" id="mu_kode_tender_spse" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultKodeSpse)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#6b21a8; margin-bottom:2px; display:block;">Nomor BA Evaluasi (BAEPK) *</label>
-              <input type="text" id="mu_no_ba_nego_tender" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#6b21a8; margin-bottom:2px; display:block;">Nomor BA Hasil Pemilihan (BAHP) *</label>
-              <input type="text" id="mu_no_bahp_tender" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBahp)}" oninput="const nd = document.getElementById('mu_nomor_dokumen'); if(nd) nd.value = this.value;" />
-            </div>
-          </div>
-        </div>
-
-        <!-- 2D. KHUSUS PENUNJUKAN LANGSUNG -->
-        <div id="t9_box_penluk" style="display:${curMetode === 'Penunjukan Langsung' ? 'block' : 'none'}; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
-          <div style="font-size:11.5px; font-weight:800; color:#991b1b; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-            <span>🚨 PENUNJUKAN LANGSUNG (PASAL 41 PERPRES PBJ)</span>
-            <span class="cakra-badge cakra-badge-danger" style="font-size:10px;">Kriteria Khusus / Darurat</span>
-          </div>
-          <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:10px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:2px; display:block;">Nomor Undangan Penunjukan Langsung *</label>
-              <input type="text" id="mu_no_undangan_penawaran_penluk" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoSpp)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#991b1b; margin-bottom:2px; display:block;">Nomor BA Evaluasi &amp; Nego *</label>
-              <input type="text" id="mu_no_ba_nego_penluk" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBaNego)}" />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#991b1b; margin-bottom:2px; display:block;">Nomor BAH-Penluk *</label>
-              <input type="text" id="mu_no_bahp_penluk" class="cakra-form-control cakra-mono" style="font-weight:700;" value="${cakraEsc(defaultNoBahp)}" oninput="const nd = document.getElementById('mu_nomor_dokumen'); if(nd) nd.value = this.value;" />
+              <label style="font-size:10px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Tautan Folder Arsip Digital Bukti Screenshot (Google Drive / Opsional)</label>
+              <input type="url" id="mu_t9_link_drive_screenshot" class="cakra-form-control cakra-mono" style="font-size:10.5px; padding:5px 8px;" value="${cakraEsc(curLinkDriveScreenshot9)}" placeholder="https://drive.google.com/drive/folders/..." />
             </div>
           </div>
         </div>
@@ -13536,7 +13728,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
         <!-- BLOK 3: PENETAPAN CALON REKANAN PENYEDIA TERPILIH & FORM LEGALITAS (EDITABLE) -->
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-            <span>👥 BLOK 3: PENETAPAN REKANAN PENYEDIA &amp; FORM LEGALITAS (NIB, KBLI, NPWP, BANK)</span>
+            <span>👥 BLOK 3: PENETAPAN REKANAN PENYEDIA TERPILIH (#1) &amp; LEGALITAS (NIB, KBLI, NPWP, BANK)</span>
             <span class="cakra-badge cakra-badge-success" style="font-size:10px;">Legalitas OSS-RBA &amp; Pajak</span>
           </div>
           <div style="margin-bottom:10px;">
@@ -13547,7 +13739,6 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             <div style="font-size:10px; color:#64748b; margin-top:2px;">Memilih rekanan akan mengisi otomatis seluruh form isian legalitas di bawah. Anda dapat mengedit isian secara langsung.</div>
           </div>
 
-          <!-- FORM ISIAN DETAIL LEGALITAS & REKENING PENYEDIA -->
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px; display:flex; flex-direction:column; gap:10px;">
             <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:10px;">
               <div>
@@ -13590,10 +13781,10 @@ function generateUniversalModalFields(num, paket, activeTRow) {
           </div>
         </div>
 
-        <!-- BLOK 4: KALKULATOR NEGOSIASI HARGA & EFISIENSI ANGGARAN (LIVE CALCULATOR) -->
+        <!-- BLOK 4: KALKULATOR NEGOSIASI HARGA, EFISIENSI & CATATAN KLARIFIKASI (DOK. III) -->
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:12px;">
           <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-            <span>💰 BLOK 4: HASIL NEGOSIASI HARGA &amp; EFISIENSI BELANJA NEGARA</span>
+            <span>💰 BLOK 4: HASIL NEGOSIASI HARGA &amp; CATATAN KLARIFIKASI (TERCETAK DI DOK. III &amp; IV)</span>
             <span class="cakra-badge cakra-badge-info" style="font-size:10.5px;">HPS: ${cakraFmtRp(hpsNum)}</span>
           </div>
 
@@ -13610,18 +13801,22 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             </div>
           </div>
 
-          <!-- BOX INFORMASI LIVE EFISIENSI ANGGARAN -->
-          <div id="t9_efisiensi_box" style="background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:10px 12px;">
+          <div id="t9_efisiensi_box" style="background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:10px 12px; margin-bottom:10px;">
             <!-- Dinamis diperbarui oleh updateTahap9EfisiensiPreview() -->
+          </div>
+
+          <div>
+            <label style="font-size:10.5px; font-weight:700; color:#334155; margin-bottom:3px; display:block;">Catatan Klarifikasi Teknis / Kesepakatan Tambahan (Opsional — Tercetak di Dok. III Poin A.4)</label>
+            <input type="text" id="mu_t9_catatan_klarifikasi" class="cakra-form-control" style="font-size:11px;" value="${cakraEsc(curCatatanKlarif9)}" placeholder="cth: Penyedia menyanggupi instalasi awal OS &amp; pelatihan singkat operator SIDALIH tanpa biaya tambahan..." />
           </div>
         </div>
 
         <!-- BLOK 5: INTEGRITAS & PERSYARATAN KUALIFIKASI -->
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:11px; color:#334155;">
-          <div style="font-weight:700; color:#0f172a; margin-bottom:3px;">🛡️ Klausul Integritas &amp; Verifikasi Kualifikasi (Bebas Benturan Kepentingan):</div>
+          <div style="font-weight:700; color:#0f172a; margin-bottom:3px;">🛡️ Klausul Integritas &amp; Verifikasi Kualifikasi (Perpres 46/2025 jo. Perlem LKPP 2/2026 &amp; 3/2026):</div>
           <div>• <b>KSWP &amp; Pajak</b>: Terkonfirmasi Valid melalui Konfirmasi Status Wajib Pajak (DJP Kemenkeu).</div>
           <div>• <b>Daftar Hitam</b>: Calon penyedia terverifikasi TIDAK tercatat dalam sanksi Daftar Hitam Nasional LKPP (SiKAP).</div>
-          <div>• <b>Bebas Benturan Kepentingan</b>: Pejabat Pengadaan / Pokja dan Penyedia menyatakan tidak memiliki hubungan afiliasi atau benturan kepentingan (Pasal 7 Perpres 46/2025).</div>
+          <div>• <b>Pemilik Manfaat (Beneficial Ownership) &amp; Bebas Benturan Kepentingan</b>: Teridentifikasi bebas afiliasi/benturan kepentingan (Pasal 7 Perpres 46/2025 jo. Perpres 13/2018).</div>
         </div>
       `;
     }
@@ -15796,10 +15991,8 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
     tahapData.jadwal_reviu_hasil = getStr('mu_t8_jadwal_reviu_hasil') || '';
     tahapData.jadwal_sppbj_kontrak = getStr('mu_t8_jadwal_sppbj_kontrak') || '';
   } else if (num === 9) {
-    const metode = getStr('mu_metode_pemilihan') || paket.metode_pemilihan || 'E-Purchasing';
-    extraPaketFields.metode_pemilihan = metode;
-    extraPaketFields.pelaksana_pemilihan = getStr('mu_pelaksana_pemilihan') || paket.pelaksana_pemilihan || 'Pejabat Pengadaan';
-    
+    // Metode Pemilihan (warisan T2) & Pelaksana Pemilihan (warisan T8) dijaga utuh — tidak diinput ulang
+    const metode = paket.metode_pemilihan || 'E-Purchasing';
     const selPId = getNum('mu_penyedia_id') || paket.penyedia_id;
     extraPaketFields.penyedia_id = selPId;
     extraPaketFields.nama_bank_penyedia = getStr('mu_penyedia_bank') || paket.nama_bank_penyedia;
@@ -15829,31 +16022,39 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
     extraPaketFields.nilai_penawaran_awal = getNum('mu_nilai_penawaran_awal') || paket.nilai_penawaran_awal;
     extraPaketFields.nilai_kontrak = getNum('mu_nilai_kontrak') || paket.nilai_kontrak;
     extraPaketFields.tempat_pemilihan = getStr('mu_tempat_pemilihan') || paket.tempat_pemilihan;
+    extraPaketFields.no_ba_nego = getStr('mu_no_ba_nego') || paket.no_ba_nego;
+    extraPaketFields.no_bahp = nomorDokumen || paket.no_bahp;
 
     if (metode === 'E-Purchasing') {
       extraPaketFields.id_paket_katalog = getStr('mu_id_paket_katalog') || paket.id_paket_katalog;
       extraPaketFields.sub_metode_epurchasing = getStr('mu_sub_metode_epurchasing') || paket.sub_metode_epurchasing;
-      extraPaketFields.no_ba_nego = getStr('mu_no_ba_nego_ep') || paket.no_ba_nego;
-      extraPaketFields.no_bahp = getStr('mu_no_bahp_ep') || paket.no_bahp;
     } else if (metode === 'Pengadaan Langsung') {
-      extraPaketFields.no_undangan_penawaran = getStr('mu_no_undangan_penawaran_pl') || paket.no_undangan_penawaran;
-      extraPaketFields.no_surat_penawaran = getStr('mu_no_surat_penawaran_pl') || paket.no_surat_penawaran;
-      extraPaketFields.tgl_surat_penawaran = getStr('mu_tgl_surat_penawaran_pl') || paket.tgl_surat_penawaran;
-      extraPaketFields.no_ba_nego = getStr('mu_no_ba_nego_pl') || paket.no_ba_nego;
-      extraPaketFields.no_bahp = getStr('mu_no_bahp_pl') || paket.no_bahp;
+      extraPaketFields.no_undangan_penawaran = getStr('mu_no_undangan_penawaran') || paket.no_undangan_penawaran;
+      extraPaketFields.no_surat_penawaran = getStr('mu_no_surat_penawaran') || paket.no_surat_penawaran;
+      extraPaketFields.tgl_surat_penawaran = getStr('mu_tgl_surat_penawaran') || paket.tgl_surat_penawaran;
     } else if (metode === 'Tender') {
       extraPaketFields.kode_tender_spse = getStr('mu_kode_tender_spse') || paket.kode_tender_spse;
-      extraPaketFields.no_ba_nego = getStr('mu_no_ba_nego_tender') || paket.no_ba_nego;
-      extraPaketFields.no_bahp = getStr('mu_no_bahp_tender') || paket.no_bahp;
     } else {
-      extraPaketFields.no_undangan_penawaran = getStr('mu_no_undangan_penawaran_penluk') || paket.no_undangan_penawaran;
-      extraPaketFields.no_ba_nego = getStr('mu_no_ba_nego_penluk') || paket.no_ba_nego;
-      extraPaketFields.no_bahp = getStr('mu_no_bahp_penluk') || paket.no_bahp;
+      extraPaketFields.no_undangan_penawaran = getStr('mu_no_undangan_penawaran') || paket.no_undangan_penawaran;
     }
 
-    if (extraPaketFields.no_bahp) {
-      nomorDokumen = extraPaketFields.no_bahp;
-    }
+    // Simpan data Dok. I (Seleksi Kandidat Penyedia, Link Etalase, Screenshot) & Catatan Klarifikasi (Dok. III) ke tahap_data_json
+    tahapData.no_kk_seleksi = getStr('mu_t9_no_kk_seleksi') || '';
+    tahapData.justifikasi_seleksi = getStr('mu_t9_justifikasi_seleksi') || '';
+    tahapData.catatan_klarifikasi = getStr('mu_t9_catatan_klarifikasi') || '';
+    tahapData.link_drive_screenshot = getStr('mu_t9_link_drive_screenshot') || '';
+    tahapData.screenshots = Array.isArray(window._cakraT9Screenshots)
+      ? window._cakraT9Screenshots.filter(s => s && s.dataUrl).slice(0, 3)
+      : [];
+    tahapData.kandidat_penyedia = [0, 1, 2].map(idx => ({
+      nama: getStr(`mu_t9_kand_nama_${idx}`) || '',
+      kualifikasi: getStr(`mu_t9_kand_kual_${idx}`) || '',
+      tkdn: getStr(`mu_t9_kand_tkdn_${idx}`) || '',
+      harga_tayang: getNum(`mu_t9_kand_harga_${idx}`) || 0,
+      link_produk: getStr(`mu_t9_kand_link_${idx}`) || '',
+      status: getStr(`mu_t9_kand_status_${idx}`) || (idx === 0 ? 'Terpilih' : 'Pembanding'),
+      evaluasi: getStr(`mu_t9_kand_eval_${idx}`) || ''
+    })).filter(k => k.nama);
   } else if (num === 10) {
     extraPaketFields.no_ba_reviu_ppk = getStr('mu_no_ba_reviu_ppk') || paket.no_ba_reviu_ppk;
     extraPaketFields.tgl_reviu_ppk = getStr('mu_tgl_reviu_ppk') || paket.tgl_reviu_ppk;
@@ -16414,7 +16615,7 @@ function onTahap8PelaksanaChange() {
   const ppkData = CakraState.activePaketCtx?.ppk || {};
   const ppData = CakraState.activePaketCtx?.pejabatPengadaan || {};
   const namaPP = (ppData.nama_lengkap || 'INDRAYU FATIKA MAHARDIKA').trim();
-  const nipPPDisplay = (ppData.nip && ppData.nip !== '-') ? `NIP. ${ppData.nip}` : 'SK KPA KPU Kabupaten Ngawi';
+  const nipPPDisplay = (ppData.nip && ppData.nip !== '-') ? `NIP. ${ppData.nip}` : 'Pejabat Pengadaan Barang/Jasa';
   const namaPPK = (ppkData.nama_lengkap || 'MOHAMMAD NOOR JIHAN').trim();
   const nipPPK = ppkData.nip || '19840101 200912 1 001';
 
@@ -17283,6 +17484,10 @@ function onTahap9PenyediaChange() {
 
   const namaInp = document.getElementById('mu_penyedia_nama');
   if (namaInp) namaInp.value = found.nama_perusahaan || '';
+  const kand0Nama = document.getElementById('mu_t9_kand_nama_0');
+  if (kand0Nama && found.nama_perusahaan) kand0Nama.value = found.nama_perusahaan;
+  const kand0Kual = document.getElementById('mu_t9_kand_kual_0');
+  if (kand0Kual && found.kualifikasi_usaha) kand0Kual.value = `${found.kualifikasi_usaha} (UMK)`;
   
   const dirInp = document.getElementById('mu_penyedia_direktur');
   if (dirInp) dirInp.value = cleanDir;
@@ -17357,6 +17562,101 @@ function updateTahap9EfisiensiPreview() {
   }
 }
 window.updateTahap9EfisiensiPreview = updateTahap9EfisiensiPreview;
+
+function renderTahap9ScreenshotListHtml(list) {
+  const arr = Array.isArray(list) ? list : [];
+  if (arr.length === 0) {
+    return `<div style="grid-column:1 / -1; text-align:center; padding:12px; color:#64748b; font-size:10.5px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">Belum ada tangkapan layar (screenshot) diunggah. Klik <b>+ Unggah Screenshot</b> untuk melampirkan bukti etalase/harga tayang Katalog V6 (maks. 3 gambar).</div>`;
+  }
+  return arr.map((sc, sIdx) => `
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:7px; display:flex; flex-direction:column; gap:5px;">
+      <div style="position:relative; border-radius:4px; overflow:hidden; background:#0f172a; height:110px; display:flex; align-items:center; justify-content:center;">
+        <img src="${sc.dataUrl}" alt="Bukti ${sIdx + 1}" style="max-width:100%; max-height:100%; object-fit:contain;" />
+        <button type="button" onclick="removeTahap9Screenshot(${sIdx})" title="Hapus gambar" style="position:absolute; top:4px; right:4px; background:rgba(220,38,38,0.92); color:#fff; border:none; border-radius:4px; font-size:10px; font-weight:700; padding:2px 6px; cursor:pointer;">✕</button>
+      </div>
+      <input type="text" class="cakra-form-control" style="font-size:10px; padding:3px 6px;" value="${cakraEsc(sc.caption || `Tangkapan Layar Etalase Katalog V6 #${sIdx + 1}`)}" oninput="onTahap9ScreenshotCaption(${sIdx}, this.value)" placeholder="Keterangan bukti screenshot..." />
+    </div>
+  `).join('');
+}
+window.renderTahap9ScreenshotListHtml = renderTahap9ScreenshotListHtml;
+
+function refreshTahap9ScreenshotList() {
+  const box = document.getElementById('t9_screenshot_list');
+  if (box) box.innerHTML = renderTahap9ScreenshotListHtml(window._cakraT9Screenshots || []);
+}
+window.refreshTahap9ScreenshotList = refreshTahap9ScreenshotList;
+
+function onTahap9ScreenshotCaption(idx, val) {
+  if (!Array.isArray(window._cakraT9Screenshots) || !window._cakraT9Screenshots[idx]) return;
+  window._cakraT9Screenshots[idx].caption = String(val || '');
+}
+window.onTahap9ScreenshotCaption = onTahap9ScreenshotCaption;
+
+function removeTahap9Screenshot(idx) {
+  if (!Array.isArray(window._cakraT9Screenshots)) return;
+  window._cakraT9Screenshots.splice(idx, 1);
+  refreshTahap9ScreenshotList();
+}
+window.removeTahap9Screenshot = removeTahap9Screenshot;
+
+function onTahap9ScreenshotFiles(inputEl) {
+  if (!inputEl || !inputEl.files || !inputEl.files.length) return;
+  if (!Array.isArray(window._cakraT9Screenshots)) window._cakraT9Screenshots = [];
+  const remaining = Math.max(0, 3 - window._cakraT9Screenshots.length);
+  if (remaining <= 0) {
+    if (typeof showToast === 'function') showToast('Maksimal 3 bukti tangkapan layar (screenshot). Hapus salah satu terlebih dahulu.', 'warning');
+    inputEl.value = '';
+    return;
+  }
+  const files = Array.from(inputEl.files).slice(0, remaining);
+  let processed = 0;
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1100;
+        let w = img.naturalWidth || img.width || 900;
+        let h = img.naturalHeight || img.height || 520;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        const cleanName = String(file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        window._cakraT9Screenshots.push({
+          dataUrl,
+          caption: cleanName || `Tangkapan Layar Etalase Katalog V6 #${window._cakraT9Screenshots.length + 1}`,
+          width: w,
+          height: h,
+          name: file.name || ''
+        });
+        processed++;
+        if (processed >= files.length) {
+          refreshTahap9ScreenshotList();
+          inputEl.value = '';
+        }
+      };
+      img.onerror = () => {
+        processed++;
+        if (processed >= files.length) {
+          refreshTahap9ScreenshotList();
+          inputEl.value = '';
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+window.onTahap9ScreenshotFiles = onTahap9ScreenshotFiles;
 
 
 // =============================================================================
