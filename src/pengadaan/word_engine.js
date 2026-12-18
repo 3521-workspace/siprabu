@@ -26,7 +26,9 @@ const {
   ShadingType,
   TabStopType,
   PageNumber,
-  ImageRun
+  ImageRun,
+  HeightRule,
+  VerticalAlign
 } = require('docx');
 
 const KPU_LOGO_PATH = path.join(__dirname, '../../public/assets/kpu_logo_official.png');
@@ -4979,7 +4981,6 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   const kandidatList9 = (Array.isArray(t9Data.kandidat_penyedia) && t9Data.kandidat_penyedia.length > 0)
     ? t9Data.kandidat_penyedia
     : defaultKandidatList;
-  const screenshots9 = Array.isArray(t9Data.screenshots) ? t9Data.screenshots.filter(s => s && s.dataUrl) : [];
   const linkDriveScreenshot9 = sanitizeNote9(t9Data.link_drive_screenshot);
   const jumlahKandidat9 = kandidatList9.length;
   const jumlahKandidatTerbilang = terbilangInt(jumlahKandidat9).toLowerCase();
@@ -5357,88 +5358,163 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
   });
 
   // Lampiran Bukti Tangkapan Layar (Screenshot) Penelusuran Mandiri Pejabat Pengadaan
-  const lampiranScreenshotBlocks = [];
-  lampiranScreenshotBlocks.push(
+  // Ringkasan referensi lampiran pada halaman 2 (sebelum TTD) + Halaman Khusus Tempel Screenshot 3 Kotak (setelah TTD)
+  const lampiranRefBlocks = [
     pSecHead(
       metode === 'E-Purchasing'
         ? 'D. LAMPIRAN BUKTI TANGKAPAN LAYAR (SCREENSHOT) PENELUSURAN ETALASE KATALOG V6'
         : 'D. LAMPIRAN BUKTI DUKUNG PENELUSURAN & EVALUASI KANDIDAT PENYEDIA',
-      { before: 150, after: 55 }
+      { before: 140, after: 45 }
+    ),
+    pBody9(
+      metode === 'E-Purchasing'
+        ? 'Sebagai bukti dukung audit permanen atas harga tayang, nilai TKDN, kualifikasi UMK, dan ketersediaan stok pada saat penelusuran, tangkapan layar (screenshot) halaman etalase masing-masing kandidat ditempelkan pada halaman khusus Lampiran di bagian akhir dokumen ini, sedangkan berkas gambar resolusi asli tersimpan pada folder arsip digital (Google Drive).'
+        : 'Sebagai bukti dukung audit permanen atas penelusuran kualifikasi dan perbandingan penawaran kandidat, tangkapan layar (screenshot) ditempelkan pada halaman khusus Lampiran di bagian akhir dokumen ini, sedangkan berkas resolusi asli tersimpan pada folder arsip digital.',
+      { before: 10, after: linkDriveScreenshot9 ? 30 : 60 }
     )
-  );
+  ];
   if (linkDriveScreenshot9) {
-    lampiranScreenshotBlocks.push(
+    lampiranRefBlocks.push(
       new Paragraph({
         alignment: AlignmentType.JUSTIFY,
-        spacing: { before: 10, after: 55, line: 260 },
+        spacing: { before: 10, after: 60, line: 250 },
         children: [
-          new TextRun({ text: 'Tautan Arsip Digital Bukti Penelusuran: ', bold: true, size: 22, font: 'Cambria', color: '1E3A8A' }),
-          new TextRun({ text: linkDriveScreenshot9, italics: true, size: 22, font: 'Cambria', color: '1D4ED8' })
+          new TextRun({ text: 'Tautan Folder Arsip Digital (File Asli): ', bold: true, size: 22, font: 'Cambria', color: '1E3A8A' }),
+          new TextRun({ text: linkDriveScreenshot9.replace(/\//g, '/\u200B'), italics: true, size: 22, font: 'Cambria', color: '1D4ED8' })
         ]
       })
     );
   }
-  if (screenshots9.length > 0) {
-    screenshots9.forEach((sc, sIdx) => {
-      try {
-        const mB64 = String(sc.dataUrl || '').match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/i);
-        if (!mB64) return;
-        const imgBuf = Buffer.from(mB64[2], 'base64');
-        const origW = Number(sc.width || 900);
-        const origH = Number(sc.height || 520);
-        const targetW = 480;
-        const targetH = Math.max(120, Math.min(340, Math.round((origH / Math.max(1, origW)) * targetW)));
-        lampiranScreenshotBlocks.push(
-          pText(`Bukti ${sIdx + 1}: ${sanitizeNote9(sc.caption) || (metode === 'E-Purchasing' ? `Tangkapan Layar Etalase Katalog Elektronik V6 #${sIdx + 1}` : `Bukti Evaluasi Penyedia #${sIdx + 1}`)}`, {
-            bold: true, size: 22, color: '1E3A8A', before: 50, after: 35, keepNext: true
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { before: 20, after: 90 },
-            children: [
-              new ImageRun({
-                data: imgBuf,
-                transformation: { width: targetW, height: targetH }
-              })
-            ]
-          })
-        );
-      } catch (_) {}
-    });
-  } else {
-    lampiranScreenshotBlocks.push(
+
+  // Halaman Khusus Lampiran: 3 Kotak Tempel Screenshot dalam 1 Halaman (Opsi 2)
+  const BORDER_PASTE_BOX = {
+    top: { style: BorderStyle.SINGLE, size: 6, color: '64748B' },
+    bottom: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' },
+    left: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' },
+    right: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' },
+    insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+    insideVertical: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+  };
+  const pasteCandidates = [0, 1, 2].map(i => kandidatList9[i] || { nama: `Kandidat Penyedia #${i + 1}`, link_produk: '', status: i === 0 ? 'Terpilih' : 'Pembanding' });
+  const lampiranPastePageBlocks = [
+    new Paragraph({
+      pageBreakBefore: true,
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 25, line: 245 },
+      keepNext: true,
+      children: [
+        new TextRun({
+          text: metode === 'E-Purchasing'
+            ? 'LAMPIRAN: BUKTI TANGKAPAN LAYAR (SCREENSHOT) PENELUSURAN ETALASE KATALOG V6'
+            : 'LAMPIRAN: BUKTI TANGKAPAN LAYAR (SCREENSHOT) PENELUSURAN KANDIDAT PENYEDIA',
+          bold: true, size: 23, font: 'Cambria', color: '0F172A'
+        })
+      ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 20, line: 235 },
+      keepNext: true,
+      children: [
+        new TextRun({ text: `${doc0Short} Nomor: ${doc0No}  |  Tanggal: ${tglTahap9Str}`, bold: true, size: 22, font: 'Cambria', color: '1E3A8A' })
+      ]
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 85, line: 235 },
+      keepNext: true,
+      children: [
+        new TextRun({ text: 'Tautan Folder Arsip Digital (File Asli): ', bold: true, italics: true, size: 22, font: 'Cambria', color: '334155' }),
+        new TextRun({
+          text: linkDriveScreenshot9 ? linkDriveScreenshot9.replace(/\//g, '/\u200B') : '[Diisi tautan folder Google Drive arsip bukti screenshot]',
+          italics: true, size: 22, font: 'Cambria', color: linkDriveScreenshot9 ? '1D4ED8' : '64748B'
+        })
+      ]
+    })
+  ];
+  pasteCandidates.forEach((k, idx) => {
+    const namaK = sanitizeNote9(k.nama) || `Kandidat Penyedia #${idx + 1}`;
+    const stK = /terpilih|peringkat\s*1|pemenang/i.test(String(k.status || '')) ? 'Peringkat 1 — Terpilih' : (/gugur/i.test(String(k.status || '')) ? 'Gugur' : `Pembanding ${idx + 1}`);
+    const linkK = sanitizeNote9(k.link_produk);
+    lampiranPastePageBlocks.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: BORDER_DATA,
+        columnWidths: [9360],
+        borders: BORDER_PASTE_BOX,
         rows: [
           new TableRow({
             cantSplit: true,
             children: [
               new TableCell({
-                borders: BORDER_DATA,
-                margins: { top: 90, bottom: 90, left: 130, right: 130 },
-                shading: { fill: 'F8FAFC', type: ShadingType.CLEAR },
+                width: { size: 9360, type: WidthType.DXA },
+                borders: {
+                  top: { style: BorderStyle.SINGLE, size: 6, color: '64748B' },
+                  bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                  left: { style: BorderStyle.SINGLE, size: 6, color: '64748B' },
+                  right: { style: BorderStyle.SINGLE, size: 6, color: '64748B' }
+                },
+                shading: { fill: idx === 0 ? 'F0FDF4' : 'EFF6FF', type: ShadingType.CLEAR },
+                margins: { top: 40, bottom: 40, left: 100, right: 100 },
                 children: [
-                  pText(
-                    metode === 'E-Purchasing'
-                      ? '[ LAMPIRAN BUKTI TANGKAPAN LAYAR ETALASE KATALOG ELEKTRONIK V6 ]'
-                      : '[ LAMPIRAN BUKTI PENELUSURAN SIKAP / SPSE ]',
-                    { bold: true, align: AlignmentType.CENTER, size: 22, color: '1E3A8A', before: 10, after: 35 }
-                  ),
-                  pText(
-                    metode === 'E-Purchasing'
-                      ? 'Pejabat Pengadaan melampirkan cetakan/tangkapan layar (screenshot) halaman etalase produk tayang pada Katalog Elektronik V6 (katalog.inaproc.id) yang menampilkan tanggal penelusuran, nama penyedia, nilai TKDN, kualifikasi UMK, ketersediaan stok, serta harga tayang seluruh kandidat yang dibandingkan sebagai bukti dukung audit permanen.'
-                      : 'Pelaksana Pemilihan melampirkan tangkapan layar (screenshot) hasil penelusuran data kualifikasi pada SiKAP/SPSE dan bukti perbandingan penawaran sebagai bukti dukung audit permanen.',
-                    { italic: true, size: 22, color: '475569', before: 0, after: 10 }
-                  )
+                  new Paragraph({
+                    alignment: AlignmentType.JUSTIFY,
+                    spacing: { before: 0, after: 0, line: 230 },
+                    children: [
+                      new TextRun({ text: `Bukti ${idx + 1} — ${namaK} (${stK})`, bold: true, size: 22, font: 'Cambria', color: idx === 0 ? '166534' : '1E3A8A' }),
+                      ...(linkK ? [new TextRun({ text: `  |  ${linkK.replace(/\//g, '/\u200B')}`, italics: true, size: 22, font: 'Cambria', color: '475569' })] : [])
+                    ]
+                  })
+                ]
+              })
+            ]
+          }),
+          new TableRow({
+            cantSplit: true,
+            height: { value: 2950, rule: HeightRule.ATLEAST },
+            children: [
+              new TableCell({
+                width: { size: 9360, type: WidthType.DXA },
+                borders: {
+                  top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                  bottom: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' },
+                  left: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' },
+                  right: { style: BorderStyle.DASHED, size: 6, color: '94A3B8' }
+                },
+                verticalAlign: VerticalAlign.CENTER,
+                shading: { fill: 'FAFAFA', type: ShadingType.CLEAR },
+                margins: { top: 60, bottom: 60, left: 120, right: 120 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { before: 0, after: 0 },
+                    children: [
+                      new TextRun({
+                        text: `[ Klik di area ini lalu tempel / Paste (Ctrl+V) tangkapan layar Kandidat #${idx + 1} ]`,
+                        italics: true, size: 22, font: 'Cambria', color: '94A3B8'
+                      })
+                    ]
+                  })
                 ]
               })
             ]
           })
         ]
-      })
+      }),
+      new Paragraph({ spacing: { before: 0, after: idx < 2 ? 75 : 30 }, children: [] })
     );
-  }
+  });
+  lampiranPastePageBlocks.push(
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 0, line: 230 },
+      children: [
+        new TextRun({
+          text: 'Catatan: Apabila diperlukan verifikasi detail resolusi penuh (harga, TKDN, stok, & timestamp), berkas tangkapan layar asli dapat diakses pada tautan folder Google Drive di atas.',
+          italics: true, size: 22, font: 'Cambria', color: '64748B'
+        })
+      ]
+    })
+  );
 
   const doc0Children = [
     ...buildKopSuratKpu(settings),
@@ -5460,11 +5536,12 @@ function buildStage9Sections(ctx, tahapRow, keu, isFirstStageInDoc) {
     }),
     pSecHead('C. JUSTIFIKASI OBJEKTIF PENETAPAN KANDIDAT TERPILIH', { before: 140, after: 55 }),
     pBody9(justifikasiSeleksi9, { before: 15, after: 75 }),
-    ...lampiranScreenshotBlocks,
+    ...lampiranRefBlocks,
     pBody9('Demikian Kertas Kerja / Berita Acara Seleksi Kandidat Penyedia ini dibuat dengan sebenarnya sebagai dasar akuntabilitas pelaksanaan pemilihan penyedia.', {
       before: 110, after: 130, keepNext: true, keepLines: true
     }),
-    buildSingleSignatureStage9('DIBUAT & DITETAPKAN OLEH:', ppTtdLabel, 'Ditetapkan di Ngawi, ' + tglTahap9Str)
+    buildSingleSignatureStage9('DIBUAT & DITETAPKAN OLEH:', ppTtdLabel, 'Ditetapkan di Ngawi, ' + tglTahap9Str),
+    ...lampiranPastePageBlocks
   ];
 
   // =========================================================================

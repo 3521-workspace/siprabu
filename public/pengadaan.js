@@ -4895,7 +4895,7 @@ function buildCockpitDoDontTabHtml() {
         {
           no: 9,
           nama: 'Pelaksanaan Pemilihan / Seleksi Kandidat / Negosiasi / BAHP',
-          do: 'Lakukan penelusuran independen min. 3 kandidat di Katalog V6 (Pasal 14 Perlem LKPP 2/2026 jo. Kepka 93/2025), lampirkan tautan etalase & screenshot di Dok. I, verifikasi 7 aspek wajib (NIB/KBLI/AHU, SiKAP, PDN/TKDN, harga ≤ HPS, KSWP Valid DJP, Pemilik Manfaat/BO di akun.inaproc.id/bo.ahu.go.id bebas benturan kepentingan, serta cek daftar-hitam.inaproc.id), lalu negosiasikan harga serendah mungkin.',
+          do: 'Lakukan penelusuran independen min. 3 kandidat di Katalog V6 (Pasal 14 Perlem LKPP 2/2026 jo. Kepka 93/2025), catat tautan etalase & simpan screenshot resolusi penuh di folder Google Drive arsip (serta tempelkan pada halaman khusus Lampiran Dok. I), verifikasi 7 aspek wajib (NIB/KBLI/AHU, SiKAP, PDN/TKDN, harga ≤ HPS, KSWP Valid DJP, Pemilik Manfaat/BO di akun.inaproc.id/bo.ahu.go.id bebas benturan kepentingan, serta cek daftar-hitam.inaproc.id), lalu negosiasikan harga serendah mungkin.',
           dont: 'Dilarang mengklaim survei PPK Tahap 5 sebagai bukti seleksi PP, dilarang menyepakati harga melebihi HPS (Pasal 50), dan dilarang menunjuk penyedia berstatus KSWP Tidak Valid, memiliki kesamaan BO/benturan kepentingan, atau tercatat aktif pada Daftar Hitam Nasional LKPP.'
         }
       ]
@@ -6056,7 +6056,6 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
             { nama: 'PT. NUSANTARA KOMPUTER MADIUN', kualifikasi: 'Usaha Menengah', harga_tayang: Math.round(hpsNum * 1.015), link_produk: metodeStr === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-02' : '', status: 'Pembanding' },
             { nama: 'CV. SINAR MANDIRI TEKNOLOGI SURABAYA', kualifikasi: 'Usaha Kecil (UMK)', harga_tayang: Math.round(hpsNum * 1.025), link_produk: metodeStr === 'E-Purchasing' ? 'https://katalog.inaproc.id/produk/etalase-kandidat-03' : '', status: 'Pembanding' }
           ];
-      const screenshotsCockpit9 = Array.isArray(t9DataCockpit.screenshots) ? t9DataCockpit.screenshots.filter(s => s && s.dataUrl) : [];
       const linkDriveScCockpit9 = String(t9DataCockpit.link_drive_screenshot || '').trim();
       const catatanClean9 = String(activeTRow?.catatan_tahap || '').replace(/<!--TAHAP_DATA:[\s\S]*?-->/g, '').trim();
       const badgeReg9 = metodeStr === 'E-Purchasing'
@@ -6125,7 +6124,9 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="cakra-badge cakra-badge-purple" style="font-size:9.5px;">Prioritas PDN/TKDN → UMK → Harga</span>
-                <span class="cakra-badge ${screenshotsCockpit9.length > 0 ? 'cakra-badge-green' : 'cakra-badge-info'}" style="font-size:9.5px;">📷 ${screenshotsCockpit9.length} Bukti Screenshot${linkDriveScCockpit9 ? ' + Link Arsip' : ''}</span>
+                ${linkDriveScCockpit9
+                  ? `<a href="${cakraEsc(linkDriveScCockpit9)}" target="_blank" rel="noopener noreferrer" class="cakra-badge cakra-badge-green" style="font-size:9.5px; text-decoration:none;">📁 Arsip Screenshot Drive ↗</a>`
+                  : `<span class="cakra-badge cakra-badge-info" style="font-size:9.5px;">📁 Arsip Screenshot: Belum diisi</span>`}
               </div>
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:7px;">
@@ -8724,7 +8725,7 @@ function buildPanduanDoDontContentHtml() {
     {
       no: 9,
       nama: 'Pelaksanaan Pemilihan, Seleksi Kandidat, Verifikasi & BAHP',
-      do: 'Pejabat Pengadaan menyeleksi kandidat secara independen (simpan link etalase & screenshot di Dok. I), memverifikasi NIB/KBLI/AHU, KSWP Valid, Pemilik Manfaat (BO) bebas benturan kepentingan, dan cek bebas Daftar Hitam di daftar-hitam.inaproc.id, lalu melakukan negosiasi harga & menerbitkan BAHP.',
+      do: 'Pejabat Pengadaan menyeleksi kandidat secara independen (simpan link etalase & tautan folder Google Drive screenshot resolusi asli, lalu tempel di halaman Lampiran Dok. I), memverifikasi NIB/KBLI/AHU, KSWP Valid, Pemilik Manfaat (BO) bebas benturan kepentingan, dan cek bebas Daftar Hitam di daftar-hitam.inaproc.id, lalu melakukan negosiasi harga & menerbitkan BAHP.',
       dont: 'Dilarang mengundang/menunjuk penyedia yang masuk Daftar Hitam (Blacklist) LKPP atau KSWP Tidak Valid, dan dilarang menyepakati harga negosiasi melebihi HPS/Pagu.'
     },
     {
@@ -13497,9 +13498,6 @@ function generateUniversalModalFields(num, paket, activeTRow) {
       while (curKandidatsM9.length < 3) {
         curKandidatsM9.push({ ...defaultKandidatsM9[curKandidatsM9.length] });
       }
-      window._cakraT9Screenshots = Array.isArray(t9DataM.screenshots)
-        ? t9DataM.screenshots.filter(s => s && s.dataUrl).slice(0, 3).map(s => ({ ...s }))
-        : [];
       const curLinkDriveScreenshot9 = t9DataM.link_drive_screenshot || '';
       const curJustifikasi9 = t9DataM.justifikasi_seleksi || `Berdasarkan perbandingan objektif terhadap 3 (tiga) kandidat penyedia dengan menerapkan urutan prioritas PDN/TKDN (Pasal 66), Afirmasi UMK-Koperasi (Pasal 65), kesesuaian spesifikasi teknis KAK, harga tayang di bawah HPS (${cakraFmtRp(hpsNum)}), kesiapan stok sesuai SLA ${slaM9} hari kalender, serta dukungan layanan purna jual resmi, maka ${curPenyedia.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI'} ditetapkan sebagai Kandidat Peringkat 1 untuk ditindaklanjuti pada proses transaksi, klarifikasi teknis, dan negosiasi harga.`;
       const curCatatanKlarif9 = t9DataM.catatan_klarifikasi || '';
@@ -13652,7 +13650,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             <span class="cakra-badge cakra-badge-purple" style="font-size:10px;">Ruang Kerja Independen PP • Pasal 12 Perpres 46/2025</span>
           </div>
           <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:6px; padding:7px 10px; margin-bottom:9px; font-size:10.5px; color:#4c1d95; line-height:1.45;">
-            🛡️ <b>Pemisahan Kewenangan (Segregation of Duties — Pasal 11 vs Pasal 12 Perpres 46/2025):</b> Kertas kerja ini adalah hasil penelusuran &amp; seleksi <b>independen Pejabat Pengadaan</b> (terpisah dari Analisa Pasar PPK pada tahap persiapan). Isi tautan etalase Katalog V6 masing-masing kandidat dan unggah bukti tangkapan layar (screenshot) sebagai jejak audit sah.
+            🛡️ <b>Pemisahan Kewenangan (Segregation of Duties — Pasal 11 vs Pasal 12 Perpres 46/2025):</b> Kertas kerja ini adalah hasil penelusuran &amp; seleksi <b>independen Pejabat Pengadaan</b> (terpisah dari Analisa Pasar PPK pada tahap persiapan). Isi tautan etalase Katalog V6 masing-masing kandidat dan cantumkan tautan folder Google Drive bukti tangkapan layar (screenshot) sebagai jejak audit sah.
           </div>
           <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
             ${curKandidatsM9.slice(0, 3).map((k, idx) => `
@@ -13701,26 +13699,17 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             <textarea id="mu_t9_justifikasi_seleksi" class="cakra-form-control" rows="2" style="font-size:11px;">${cakraEsc(curJustifikasi9)}</textarea>
           </div>
 
-          <!-- LAMPIRAN BUKTI TANGKAPAN LAYAR (SCREENSHOT) — BAGIAN D DOKUMEN I -->
+          <!-- TAUTAN FOLDER ARSIP BUKTI TANGKAPAN LAYAR (SCREENSHOT) — LAMPIRAN DOKUMEN I -->
           <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:6px; padding:10px 12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-              <div style="font-size:11px; font-weight:800; color:#1e3a8a;">
-                📷 Lampiran Bukti Tangkapan Layar (Screenshot) Penelusuran ${curMetode === 'E-Purchasing' ? 'Katalog V6' : 'Penyedia'} (Bagian D Dok. I)
-              </div>
-              <label for="mu_t9_screenshot_input" class="cakra-btn cakra-btn-outline cakra-btn-sm" style="cursor:pointer; font-size:10.5px; padding:4px 9px; font-weight:700; color:#1d4ed8; border-color:#93c5fd; background:#ffffff;">
-                + Unggah Screenshot (Maks. 3 JPG/PNG)
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+              <label for="mu_t9_link_drive_screenshot" style="font-size:11px; font-weight:800; color:#1e3a8a; margin:0;">
+                📁 Tautan Folder Arsip Digital Bukti Screenshot (Google Drive) — Lampiran Dok. I
               </label>
-              <input type="file" id="mu_t9_screenshot_input" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" onchange="onTahap9ScreenshotFiles(this)" />
+              ${curLinkDriveScreenshot9 ? `<a href="${cakraEsc(curLinkDriveScreenshot9)}" target="_blank" rel="noopener noreferrer" class="cakra-btn cakra-btn-outline cakra-btn-sm" style="font-size:10px; padding:3px 8px; font-weight:700; color:#15803d; border-color:#86efac; background:#f0fdf4; text-decoration:none;">Buka Folder ↗</a>` : ''}
             </div>
-            <div style="font-size:10px; color:#475569; margin-bottom:8px;">
-              Gambar otomatis dioptimasi dan <b>langsung disisipkan (embed)</b> pada Bagian D Dokumen I (.docx/.pdf) sebagai bukti sah harga tayang &amp; stok saat seleksi (anti-perubahan link/harga).
-            </div>
-            <div id="t9_screenshot_list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-bottom:8px;">
-              ${renderTahap9ScreenshotListHtml(window._cakraT9Screenshots)}
-            </div>
-            <div>
-              <label style="font-size:10px; font-weight:700; color:#334155; display:block; margin-bottom:2px;">Tautan Folder Arsip Digital Bukti Screenshot (Google Drive / Opsional)</label>
-              <input type="url" id="mu_t9_link_drive_screenshot" class="cakra-form-control cakra-mono" style="font-size:10.5px; padding:5px 8px;" value="${cakraEsc(curLinkDriveScreenshot9)}" placeholder="https://drive.google.com/drive/folders/..." />
+            <input type="url" id="mu_t9_link_drive_screenshot" class="cakra-form-control cakra-mono" style="font-size:10.5px; padding:6px 9px;" value="${cakraEsc(curLinkDriveScreenshot9)}" placeholder="https://drive.google.com/drive/folders/..." />
+            <div style="font-size:10px; color:#475569; margin-top:5px; line-height:1.4;">
+              Simpan file tangkapan layar (screenshot) <b>resolusi asli</b> pada folder Google Drive di atas agar database tetap ringan dan bukti detail tetap tajam saat audit. Pada hasil cetak <b>Dokumen I (.docx)</b> sudah disediakan otomatis <b>1 halaman khusus Lampiran (3 kotak)</b> untuk menempel (<i>Ctrl+V</i>) hasil screenshot tiap kandidat.
             </div>
           </div>
         </div>
@@ -16043,9 +16032,6 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
     tahapData.justifikasi_seleksi = getStr('mu_t9_justifikasi_seleksi') || '';
     tahapData.catatan_klarifikasi = getStr('mu_t9_catatan_klarifikasi') || '';
     tahapData.link_drive_screenshot = getStr('mu_t9_link_drive_screenshot') || '';
-    tahapData.screenshots = Array.isArray(window._cakraT9Screenshots)
-      ? window._cakraT9Screenshots.filter(s => s && s.dataUrl).slice(0, 3)
-      : [];
     tahapData.kandidat_penyedia = [0, 1, 2].map(idx => ({
       nama: getStr(`mu_t9_kand_nama_${idx}`) || '',
       kualifikasi: getStr(`mu_t9_kand_kual_${idx}`) || '',
@@ -17562,101 +17548,6 @@ function updateTahap9EfisiensiPreview() {
   }
 }
 window.updateTahap9EfisiensiPreview = updateTahap9EfisiensiPreview;
-
-function renderTahap9ScreenshotListHtml(list) {
-  const arr = Array.isArray(list) ? list : [];
-  if (arr.length === 0) {
-    return `<div style="grid-column:1 / -1; text-align:center; padding:12px; color:#64748b; font-size:10.5px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px;">Belum ada tangkapan layar (screenshot) diunggah. Klik <b>+ Unggah Screenshot</b> untuk melampirkan bukti etalase/harga tayang Katalog V6 (maks. 3 gambar).</div>`;
-  }
-  return arr.map((sc, sIdx) => `
-    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:7px; display:flex; flex-direction:column; gap:5px;">
-      <div style="position:relative; border-radius:4px; overflow:hidden; background:#0f172a; height:110px; display:flex; align-items:center; justify-content:center;">
-        <img src="${sc.dataUrl}" alt="Bukti ${sIdx + 1}" style="max-width:100%; max-height:100%; object-fit:contain;" />
-        <button type="button" onclick="removeTahap9Screenshot(${sIdx})" title="Hapus gambar" style="position:absolute; top:4px; right:4px; background:rgba(220,38,38,0.92); color:#fff; border:none; border-radius:4px; font-size:10px; font-weight:700; padding:2px 6px; cursor:pointer;">✕</button>
-      </div>
-      <input type="text" class="cakra-form-control" style="font-size:10px; padding:3px 6px;" value="${cakraEsc(sc.caption || `Tangkapan Layar Etalase Katalog V6 #${sIdx + 1}`)}" oninput="onTahap9ScreenshotCaption(${sIdx}, this.value)" placeholder="Keterangan bukti screenshot..." />
-    </div>
-  `).join('');
-}
-window.renderTahap9ScreenshotListHtml = renderTahap9ScreenshotListHtml;
-
-function refreshTahap9ScreenshotList() {
-  const box = document.getElementById('t9_screenshot_list');
-  if (box) box.innerHTML = renderTahap9ScreenshotListHtml(window._cakraT9Screenshots || []);
-}
-window.refreshTahap9ScreenshotList = refreshTahap9ScreenshotList;
-
-function onTahap9ScreenshotCaption(idx, val) {
-  if (!Array.isArray(window._cakraT9Screenshots) || !window._cakraT9Screenshots[idx]) return;
-  window._cakraT9Screenshots[idx].caption = String(val || '');
-}
-window.onTahap9ScreenshotCaption = onTahap9ScreenshotCaption;
-
-function removeTahap9Screenshot(idx) {
-  if (!Array.isArray(window._cakraT9Screenshots)) return;
-  window._cakraT9Screenshots.splice(idx, 1);
-  refreshTahap9ScreenshotList();
-}
-window.removeTahap9Screenshot = removeTahap9Screenshot;
-
-function onTahap9ScreenshotFiles(inputEl) {
-  if (!inputEl || !inputEl.files || !inputEl.files.length) return;
-  if (!Array.isArray(window._cakraT9Screenshots)) window._cakraT9Screenshots = [];
-  const remaining = Math.max(0, 3 - window._cakraT9Screenshots.length);
-  if (remaining <= 0) {
-    if (typeof showToast === 'function') showToast('Maksimal 3 bukti tangkapan layar (screenshot). Hapus salah satu terlebih dahulu.', 'warning');
-    inputEl.value = '';
-    return;
-  }
-  const files = Array.from(inputEl.files).slice(0, remaining);
-  let processed = 0;
-  files.forEach((file) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 1100;
-        let w = img.naturalWidth || img.width || 900;
-        let h = img.naturalHeight || img.height || 520;
-        if (w > maxW) {
-          h = Math.round((h * maxW) / w);
-          w = maxW;
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-        const cleanName = String(file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
-        window._cakraT9Screenshots.push({
-          dataUrl,
-          caption: cleanName || `Tangkapan Layar Etalase Katalog V6 #${window._cakraT9Screenshots.length + 1}`,
-          width: w,
-          height: h,
-          name: file.name || ''
-        });
-        processed++;
-        if (processed >= files.length) {
-          refreshTahap9ScreenshotList();
-          inputEl.value = '';
-        }
-      };
-      img.onerror = () => {
-        processed++;
-        if (processed >= files.length) {
-          refreshTahap9ScreenshotList();
-          inputEl.value = '';
-        }
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-window.onTahap9ScreenshotFiles = onTahap9ScreenshotFiles;
 
 
 // =============================================================================

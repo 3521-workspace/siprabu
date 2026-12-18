@@ -21,7 +21,7 @@ assert(jsContent.includes('mu_t8_aspek_status_') && jsContent.includes('mu_t8_ja
 assert(!jsContent.includes('mu_no_pengantar_display'), 'Tahap 8 modal must NOT duplicate Nomor Surat Penyerahan DPP');
 assert(jsContent.includes('4 Komponen Dokumen Resmi Tahap 9'), 'Tahap 9 card must show 4 official documents (Opsi 2)');
 assert(jsContent.includes('mu_t9_no_kk_seleksi') && jsContent.includes('mu_t9_kand_nama_') && jsContent.includes('mu_t9_kand_link_'), 'Tahap 9 modal must include Dok. I Seleksi Kandidat & Link Etalase inputs');
-assert(jsContent.includes('mu_t9_link_drive_screenshot') && jsContent.includes('onTahap9ScreenshotFiles'), 'Tahap 9 modal must include screenshot upload & archive link');
+assert(jsContent.includes('mu_t9_link_drive_screenshot') && !jsContent.includes('mu_t9_screenshot_input'), 'Tahap 9 modal must use Google Drive folder link instead of base64 image upload');
 assert(!jsContent.includes('sumS2C') && !jsContent.includes('sumS2M'), 'Tahap 9 must NOT borrow PPK Tahap 5 survey prices (Segregation of Duties)');
 assert(!jsContent.includes('SK KPA KPU Kabupaten Ngawi'), 'UI must NOT fallback PP signature/label to SK KPA');
 assert(jsContent.includes('PASAL 14 PERLEM LKPP NO. 2/2026') && !jsContent.includes('PARAMETER TRANSAKSI E-KATALOG VERSI 6.0 (KEPKA LKPP 177/2024)'), 'Tahap 9 modal must cite Perlem LKPP 2/2026 instead of stale Kepka LKPP 177/2024');
