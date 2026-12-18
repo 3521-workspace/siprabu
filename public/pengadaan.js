@@ -6202,10 +6202,20 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
 
       const noBaReviu = activeTRow.nomor_dokumen || paket.no_ba_reviu_ppk || `010/BA-REV/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
       const tglReviu = activeTRow.tanggal_dokumen || paket.tgl_reviu_ppk || '2026-05-22';
-      const kesimpulan = paket.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)';
+      const kesimpulan = (paket.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)').replace(/Lanjut SPPBJ Tahap 11/gi, 'Lanjut Penerbitan SPPBJ');
       const statusKswp = paket.status_kswp || 'Valid / Konfirmasi Sesuai';
       const statusBlacklist = paket.status_daftar_hitam || 'Tidak Tercantum (Bebas Sanksi Daftar Hitam)';
-      const boNama = paket.bo_nama || 'Hendra Suryawan';
+      const isBlacklisted = /tercantum|sanksi aktif/i.test(statusBlacklist) && !/tidak\s+tercantum|bebas/i.test(statusBlacklist);
+      const isDitolak = /ditolak/i.test(kesimpulan);
+      const isKlarif = /klarifikasi/i.test(kesimpulan);
+      const kesimpColor = isDitolak ? '#dc2626' : (isKlarif ? '#b45309' : '#15803d');
+      const kesimpIcon = isDitolak ? '❌' : (isKlarif ? '⚠️' : '✅');
+      const kbliText = penyedia?.kbli || '46511 (Komputer & Perlengkapan)';
+      const t9RefRow = (CakraState.activePaketCtx?.tahaps || []).find(t => Number(t.no_tahap) === 9) || {};
+      const noBahpDisp = t9RefRow.nomor_dokumen || paket.no_bahp || '009/BAHP-EP/...';
+      const metodeT10 = paket.metode_pemilihan || 'E-Purchasing';
+      const shortBahpDisp = metodeT10 === 'E-Purchasing' ? 'BAHP-EP' : (metodeT10 === 'Pengadaan Langsung' ? 'BAHPL' : 'BAHP');
+      const boNama = paket.bo_nama || penyedia?.nama_direktur || 'Bambang Sudarmanto';
       const boNik = paket.bo_nik || '3521011504820003';
       const boPosisi = paket.bo_posisi || 'Pemilik Modal / Direktur (100%)';
       const boBenturan = paket.bo_benturan_kepentingan || 'Bebas Benturan Kepentingan';
@@ -6216,12 +6226,12 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
           <!-- KARTU 1: HASIL & KEPUTUSAN REVIU PPK -->
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
             <div style="font-size:10.5px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:4px;">KEPUTUSAN REVIU HASIL PEMILIHAN (PPK)</div>
-            <div style="font-size:13.5px; font-weight:800; color:#15803d; margin-bottom:4px;">✅ ${cakraEsc(kesimpulan)}</div>
+            <div style="font-size:13.5px; font-weight:800; color:${kesimpColor}; margin-bottom:4px;">${kesimpIcon} ${cakraEsc(kesimpulan)}</div>
             <div style="font-size:11.5px; color:#1e293b; margin-top:4px;">
               <b>No. BA Reviu:</b> <span class="cakra-mono" style="color:#1e40af; font-weight:700;">${cakraEsc(noBaReviu)}</span>
             </div>
             <div style="font-size:11px; color:#64748b; margin-top:2px;">
-              <b>Tanggal Reviu:</b> ${cakraEsc(tglReviu)} | <b>Dasar:</b> BAHP-EP No. ${cakraEsc(paket.no_bahp || '009/BAHP-EP/...')}
+              <b>Tanggal Reviu:</b> ${cakraEsc(tglReviu)} | <b>Dasar:</b> ${cakraEsc(shortBahpDisp)} No. ${cakraEsc(noBahpDisp)}
             </div>
             <div style="font-size:10.5px; color:#64748b; margin-top:4px; padding-top:4px; border-top:1px dashed #e2e8f0;">
               Penelaah: <b>MOHAMMAD NOOR JIHAN</b> (PPK) bersama Pejabat Pengadaan
@@ -6235,15 +6245,15 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               🏢 <b>${cakraEsc(paket.nama_penyedia || 'CV. GRAFIKA PRATAMA NGAWI')}</b>
             </div>
             <div style="font-size:10.5px; color:#334155; margin-bottom:4px;">
-              <b>KBLI Sah:</b> <span style="background:#dcfce7; color:#166534; font-weight:700; padding:1px 5px; border-radius:4px; border:1px solid #86efac;">46511 (Komputer &amp; Perlengkapan)</span>
+              <b>KBLI Sah:</b> <span style="background:#dcfce7; color:#166534; font-weight:700; padding:1px 5px; border-radius:4px; border:1px solid #86efac;">${cakraEsc(kbliText)}</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
               <span style="font-size:11px; color:#166534;"><b>Status KSWP DJP:</b></span>
               <span style="font-size:11.5px; font-weight:800; color:#15803d;">✅ ${cakraEsc(statusKswp)}</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-size:11px; color:#166534;"><b>SiKAP / Inaproc:</b></span>
-              <span style="font-size:11.5px; font-weight:800; color:#15803d;">✅ ${cakraEsc(statusBlacklist)}</span>
+              <span style="font-size:11px; color:#166534;"><b>Daftar Hitam Nasional:</b></span>
+              <span style="font-size:11.5px; font-weight:800; color:${isBlacklisted ? '#dc2626' : '#15803d'};">${isBlacklisted ? '❌' : '✅'} ${cakraEsc(statusBlacklist)}</span>
             </div>
             <div style="font-size:11px; color:#166534; margin-top:4px; padding-top:4px; border-top:1px dashed #86efac;">
               <b>Pemilik Manfaat (BO):</b> ${cakraEsc(boNama)} (NIK: ${cakraEsc(boNik)})
@@ -6297,7 +6307,7 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               <b>Penyedia:</b> <span style="color:#15803d; font-weight:700;">${cakraEsc(paket.nama_penyedia || 'CV. GRAFIKA PRATAMA NGAWI')}</span>
             </div>
             <div style="font-size:10.5px; color:#475569; margin-top:2px;">
-              <b>KBLI:</b> 46511 (Komputer) | <b>Pimpinan:</b> Hendra Suryawan
+              <b>KBLI:</b> ${cakraEsc((penyedia?.kbli || '46511 (Komputer)').split(' ')[0])} | <b>Pimpinan:</b> ${cakraEsc(penyedia?.nama_direktur || 'BAMBANG SUDARMANTO')}
             </div>
             <div style="font-size:10.5px; color:#64748b; margin-top:4px;">
               Ditetapkan oleh: <b>MOHAMMAD NOOR JIHAN</b> (PPK Satker 657811)
@@ -6589,7 +6599,7 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
               <div style="font-size:11px; font-weight:800; color:#b45309; margin-top:4px;" class="cakra-mono">${cakraEsc(noSsuk)}</div>
               <div style="font-size:11px; color:#475569; margin-top:6px; padding-top:6px; border-top:1px dashed #e2e8f0; line-height:1.45;">
                 <b>Standar:</b> 67 Klausul Baku LKPP<br/>
-                <b>Perpres:</b> No. 16/2018 jo. No. 12/2021<br/>
+                <b>Perpres:</b> No. 16/2018 jo. No. 46/2025<br/>
                 <b>Sengketa:</b> Pengadilan Negeri Ngawi
               </div>
             </div>
@@ -6705,7 +6715,7 @@ function buildStageSpecificResumeBody(stageNo, paket, activeTRow, items, penyedi
       
       const penyedia = CakraState.activePaketCtx?.penyedia || (CakraState.penyedias || []).find(p => String(p.id) === String(paket.id_penyedia)) || {};
       const penyediaNama = penyedia.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI';
-      const penyediaDirektur = penyedia.nama_direktur || 'Hendra Suryawan';
+      const penyediaDirektur = penyedia.nama_direktur || 'Bambang Sudarmanto';
       
       let picTeknisi = paket.pic_teknisi_rekanan || '';
       if (!picTeknisi || picTeknisi.includes('ANUGERAH BERKAH') || picTeknisi.includes('Bambang Irawan')) {
@@ -7840,9 +7850,11 @@ function renderUniversalStageCard(stageNo, activeStageDef, activeTRow, paket, it
           </div>
           <div>
             <div style="font-size:10.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Pejabat Penanggung Jawab</div>
-            <div style="font-size:12.5px; font-weight:800; color:#1e40af; margin-top:2px;">${[4, 5, 6, 7].includes(num) ? 'Pejabat Pembuat Komitmen (PPK)' : (num === 3 ? 'Kuasa Pengguna Anggaran (Sekretaris KPU Kab. Ngawi)' : (num === 8 ? 'PPK & Pejabat Pengadaan' : (num === 9 ? 'Pejabat Pengadaan' : 'PPK / Pejabat Pengadaan KPU Kab. Ngawi')))}</div>
+            <div style="font-size:12.5px; font-weight:800; color:#1e40af; margin-top:2px;">${[4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 17, 18].includes(num) ? 'Pejabat Pembuat Komitmen (PPK)' : (num === 3 ? 'Kuasa Pengguna Anggaran (Sekretaris KPU Kab. Ngawi)' : (num === 8 ? 'PPK & Pejabat Pengadaan' : (num === 9 ? 'Pejabat Pengadaan' : (num === 12 ? 'PPK & Penyedia (Rapat PAM)' : 'PPK / Pejabat Pengadaan KPU Kab. Ngawi'))))}</div>
           </div>
         </div>
+
+        ${renderStageSubdocBar(num, paket)}
 
         <!-- BARIS 2: PARAMETER SUBSTANTIF KHUSUS TAHAP -->
         ${buildStageSpecificResumeBody(num, paket, activeTRow, items, penyedia, rekomendasi)}
@@ -10049,8 +10061,8 @@ function openModalTahapUniversal(stageNo) {
   const catatanInp = document.getElementById('mu_catatan_tahap');
 
   const defaultDocNo = generateAutoStageDocNumber(num, paket.kode_paket_internal, activeTRow.tanggal_dokumen || '2026-05-18');
-  if (noDokInp) noDokInp.value = activeTRow.nomor_dokumen || defaultDocNo;
-  if (tglDokInp) tglDokInp.value = activeTRow.tanggal_dokumen || '2026-05-18';
+  if (noDokInp) noDokInp.value = activeTRow.nomor_dokumen || (num === 10 && paket.no_ba_reviu_ppk ? paket.no_ba_reviu_ppk : defaultDocNo);
+  if (tglDokInp) tglDokInp.value = activeTRow.tanggal_dokumen || (num === 10 ? (paket.tgl_reviu_ppk || '2026-05-22') : '2026-05-18');
   if (linkDriveInp) linkDriveInp.value = activeTRow.link_drive_dokumen || '';
   if (catatanInp) catatanInp.value = activeTRow.catatan_tahap || '';
 
@@ -10070,10 +10082,10 @@ function openModalTahapUniversal(stageNo) {
     }
   }
 
-  // Inject dynamic stage fields
+  // Inject dynamic stage fields (dengan Kartu Data Warisan Read-Only baku untuk Tahap 10–18)
   const container = document.getElementById('mu_stage_fields_container');
   if (container) {
-    container.innerHTML = generateUniversalModalFields(num, paket, activeTRow);
+    container.innerHTML = renderStageWarisanCard(num, paket) + generateUniversalModalFields(num, paket, activeTRow);
   }
 
   modal.style.display = 'flex';
@@ -11787,6 +11799,103 @@ function formatSubbagPengusulHtml(paket) {
   return `<span style="font-weight:700; color:#1e40af;">Subbag ${cakraEsc(paket.pic_subbag || 'KUL')}</span>`;
 }
 window.formatSubbagPengusulHtml = formatSubbagPengusulHtml;
+
+function renderStageSubdocBar(num, paket) {
+  const map = {
+    10: ['Dok. I (BA-REV)', 'Dok. II (LUT-BO)', 'Dok. III (Persetujuan SPPBJ)'],
+    11: ['Dok. I (SPPBJ)', 'Dok. II (Surat Kesanggupan)'],
+    12: ['Dok. I (Undangan PAM)', 'Dok. II (BA-PAM)', 'Dok. III (Uji Tuntas Legalitas)', 'Dok. IV (Daftar Hadir & Notulen)'],
+    13: ['Dok. I (Surat Pesanan)', 'Dok. II (SSKK)', 'Dok. III (SSUK)', 'Dok. IV (BoQ Final)', 'Dok. V (Resume SAKTI)'],
+    14: ['Dok. I (SPP / SPMK)', 'Dok. II (BA-SPL Lokasi)'],
+    15: ['Dok. I (LAP-WAS)', 'Dok. II (BA-KOM Uji Fungsi)']
+  };
+  const docs = map[Number(num)];
+  if (!docs || !paket || !paket.id) return '';
+  return `
+    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:9px 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+        <span style="font-size:11px; font-weight:800; color:#0369a1; text-transform:uppercase;">📂 ${docs.length} Komponen Dokumen Resmi Tahap ${num} (Unduh Satuan .DOCX):</span>
+        <span class="cakra-badge cakra-badge-info" style="font-size:9.5px;">Siap Cetak • Bebas Label Internal</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:6px;">
+        ${docs.map((label, idx) => `
+          <button type="button" class="cakra-btn cakra-btn-outline cakra-btn-sm" onclick="window.open('/api/cakra/download/docx/${paket.id}?tahap=${num}&subdoc=${idx + 1}','_blank')" style="font-size:10px; padding:5px 8px; font-weight:700; color:#0369a1; border-color:#7dd3fc; background:#ffffff; text-align:center;">
+            📄 Unduh ${cakraEsc(label)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+window.renderStageSubdocBar = renderStageSubdocBar;
+
+function renderStageWarisanCard(num, paket) {
+  const n = Number(num);
+  if (n < 10 || n > 18 || !paket) return '';
+  const penyedia = CakraState.activePaketCtx?.penyedia || {};
+  const tahaps = CakraState.activePaketCtx?.tahaps || [];
+  const getTNo = (t) => (tahaps.find(x => Number(x.no_tahap) === t) || {}).nomor_dokumen || '';
+  const pagu = Number(paket.nilai_pagu || 0);
+  const hps = Number(paket.nilai_hps || pagu || 0);
+  const kontrak = Number(paket.nilai_kontrak || hps || 0);
+  const hematHps = Math.max(0, hps - kontrak);
+  const refs = [];
+  if (n >= 10) refs.push(`BAHP: ${getTNo(9) || paket.no_bahp || '-'}`);
+  if (n >= 11) refs.push(`BA-REV: ${getTNo(10) || paket.no_ba_reviu_ppk || '-'}`);
+  if (n >= 12) refs.push(`SPPBJ: ${getTNo(11) || paket.no_sppbj || '-'}`);
+  if (n >= 13) refs.push(`BA-PAM: ${getTNo(12) || paket.no_ba_pam || '-'}`);
+  if (n >= 14) refs.push(`Kontrak: ${getTNo(13) || paket.no_kontrak || '-'}`);
+  if (n >= 15) refs.push(`SPP: ${getTNo(14) || paket.no_spp || '-'}`);
+  if (n >= 17) refs.push(`BAST: ${getTNo(16) || paket.no_bast || '-'}`);
+  const recentRefs = refs.slice(-3);
+  let t9DriveLinkHtml = '';
+  if (n === 10) {
+    const t9Row = tahaps.find(x => Number(x.no_tahap) === 9) || {};
+    let t9Data = t9Row.tahap_data || {};
+    if (typeof t9Data === 'string') { try { t9Data = JSON.parse(t9Data); } catch (_) { t9Data = {}; } }
+    if (!t9Data.link_drive_screenshot && t9Row.tahap_data_json) {
+      try {
+        const parsed = typeof t9Row.tahap_data_json === 'string' ? JSON.parse(t9Row.tahap_data_json) : t9Row.tahap_data_json;
+        if (parsed && parsed.link_drive_screenshot) t9Data = parsed;
+      } catch (_) {}
+    }
+    if (t9Data.link_drive_screenshot && String(t9Data.link_drive_screenshot).trim()) {
+      const safeUrl = cakraEsc(String(t9Data.link_drive_screenshot).trim());
+      t9DriveLinkHtml = `<div style="margin-top:4px;"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:3px; font-size:9.5px; font-weight:700; color:#1d4ed8; text-decoration:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">📁 Buka Folder Screenshot T9 ↗</a></div>`;
+    }
+  }
+  return `
+    <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:11px 13px; margin-bottom:12px;">
+      <div style="font-size:10.5px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span>📌 DATA WARISAN TAHAP 1–${n - 1} (OTOMATIS DITARIK KE DOKUMEN — TIDAK PERLU INPUT ULANG)</span>
+        <span class="cakra-badge cakra-badge-primary" style="font-size:9.5px;">Read-Only • Single Source of Truth</span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:7px; font-size:10.5px;">
+        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:6px 9px;">
+          <div style="font-size:9.5px; color:#64748b; font-weight:700;">RUP, METODE &amp; PELAKSANA</div>
+          <div style="font-weight:800; color:#1e3a8a; margin-top:2px;">${cakraEsc(paket.metode_pemilihan || 'E-Purchasing')} • ${cakraEsc(paket.pelaksana_pemilihan || 'Pejabat Pengadaan')}</div>
+          <div class="cakra-mono" style="font-size:9.5px; color:#475569; margin-top:1px;">RUP: ${cakraEsc(paket.kode_rup || '-')} | MAK: ${cakraEsc(paket.kode_akun_mak || '532111')}</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:6px 9px;">
+          <div style="font-size:9.5px; color:#64748b; font-weight:700;">PAGU, HPS &amp; NILAI KONTRAK (T9)</div>
+          <div style="font-weight:800; color:#15803d; margin-top:2px;">Kontrak: ${cakraFmtRp(kontrak)}</div>
+          <div style="font-size:9.5px; color:#334155;">HPS: ${cakraFmtRp(hps)} | Hemat: ${cakraFmtRp(hematHps)}</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:6px 9px;">
+          <div style="font-size:9.5px; color:#64748b; font-weight:700;">PENYEDIA TERPILIH (T9)</div>
+          <div style="font-weight:800; color:#0f172a; margin-top:2px;">${cakraEsc(penyedia.nama_perusahaan || paket.nama_penyedia || '-')}</div>
+          <div style="font-size:9.5px; color:#475569;">${cakraEsc(penyedia.nama_direktur || '-')} | NPWP: ${cakraEsc(penyedia.npwp || '-')}</div>
+        </div>
+        <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:6px; padding:6px 9px;">
+          <div style="font-size:9.5px; color:#64748b; font-weight:700;">NOMOR DOKUMEN RUJUKAN</div>
+          ${recentRefs.map(r => `<div class="cakra-mono" style="font-size:9px; color:#334155; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${cakraEsc(r)}">${cakraEsc(r)}</div>`).join('')}
+          ${t9DriveLinkHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+window.renderStageWarisanCard = renderStageWarisanCard;
 
 function generateUniversalModalFields(num, paket, activeTRow) {
   switch (num) {
@@ -13811,17 +13920,21 @@ function generateUniversalModalFields(num, paket, activeTRow) {
     }
 
     case 10: {
-      const defaultNoBa = activeTRow.nomor_dokumen || paket.no_ba_reviu_ppk || `010/BA-REV/${paket.kode_paket_internal || 'PBJ-2026-001'}/PPK-PBJ/KPU-NGW/V/2026`;
-      const defaultTgl = activeTRow.tanggal_dokumen || paket.tgl_reviu_ppk || '2026-05-22';
-      const defaultKesimpulan = paket.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)';
+      const kode10 = paket.kode_paket_internal || 'PBJ-2026-001';
+      let t10Data = activeTRow.tahap_data || activeTRow.tahap_data_json || {};
+      if (typeof t10Data === 'string') { try { t10Data = JSON.parse(t10Data); } catch (_) { t10Data = {}; } }
+      const defaultNoLutBo = t10Data.no_lut_bo || `010/LUT-BO/${kode10}/PPK-PBJ/KPU-NGW/V/2026`;
+      const defaultNoStRev = t10Data.no_st_rev || `010/ST-REV/${kode10}/PPK-PBJ/KPU-NGW/V/2026`;
+      const defaultSumberBo = t10Data.sumber_bukti_bo || '';
+      const defaultKesimpulan = (paket.kesimpulan_reviu_ppk || 'Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)').replace(/Lanjut SPPBJ Tahap 11/gi, 'Lanjut Penerbitan SPPBJ');
       const defaultKswp = paket.status_kswp || 'Valid / Konfirmasi Sesuai';
       const defaultBlacklist = paket.status_daftar_hitam || 'Tidak Tercantum (Bebas Sanksi Daftar Hitam)';
-      const defaultBoNama = paket.bo_nama || 'Hendra Suryawan';
+      const defaultBoNama = paket.bo_nama || (CakraState.activePaketCtx?.penyedia?.nama_direktur) || 'Bambang Sudarmanto';
       const defaultBoNik = paket.bo_nik || '3521011504820003';
       const defaultBoPosisi = paket.bo_posisi || 'Pemilik Modal / Direktur (100%)';
       const defaultBoBenturan = paket.bo_benturan_kepentingan || 'Bebas Benturan Kepentingan';
       const defaultSpek = paket.evaluasi_spek_sla || 'Sesuai 100% KAK & Garansi Resmi 1 Tahun Pabrikan On-Site';
-      const defaultCatatan = paket.catatan_reviu_ppk || 'PPK telah meneliti Berita Acara Hasil Pemilihan (BAHP-EP) dan seluruh berkas pendukung. Memenuhi syarat legalitas, teknis, harga, KSWP valid, bebas sanksi daftar hitam, dan bebas benturan kepentingan. Disetujui penuh untuk diterbitkan SPPBJ.';
+      const defaultCatatan = paket.catatan_reviu_ppk || 'PPK telah meneliti Berita Acara Hasil Pemilihan dan seluruh berkas pendukung. Memenuhi syarat legalitas, teknis, harga, KSWP valid, bebas sanksi daftar hitam, dan bebas benturan kepentingan. Disetujui penuh untuk diterbitkan SPPBJ.';
 
       return `
         <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:12px;">
@@ -13830,23 +13943,26 @@ function generateUniversalModalFields(num, paket, activeTRow) {
 
         <!-- BLOK 1: NASKAH DINAS BERITA ACARA REVIU PPK -->
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
-          <div style="font-size:11px; font-weight:800; color:#1e293b; text-transform:uppercase; margin-bottom:8px;">
-            📄 1. Naskah Berita Acara Reviu &amp; Keputusan PPK
+          <div style="font-size:11px; font-weight:800; color:#1e293b; text-transform:uppercase; margin-bottom:6px;">
+            📄 1. Penomoran Dokumen &amp; Keputusan PPK
           </div>
-          <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px; margin-bottom:10px;">
+          <div style="font-size:10px; color:#475569; background:#eff6ff; border:1px dashed #93c5fd; border-radius:6px; padding:6px 9px; margin-bottom:10px;">
+            ℹ️ <b>Nomor &amp; Tanggal Dok. I (BA-REV)</b> otomatis mengikuti isian <b>Nomor Dokumen</b> &amp; <b>Tanggal Dokumen</b> pada bagian atas modal ini (tidak perlu input ulang).
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Nomor BA Reviu PPK</label>
-              <input type="text" id="mu_no_ba_reviu_ppk" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoBa)}" placeholder="Nomor Berita Acara Reviu PPK" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Nomor Dok. II — LUT-BO (Uji Tuntas &amp; BO)</label>
+              <input type="text" id="mu_t10_no_lut_bo" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoLutBo)}" placeholder="010/LUT-BO/..." />
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Tanggal Reviu PPK</label>
-              <input type="date" id="mu_tgl_reviu_ppk" class="cakra-form-control" value="${cakraEsc(defaultTgl)}" />
+              <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Nomor Dok. III — Surat Persetujuan / ST-REV</label>
+              <input type="text" id="mu_t10_no_st_rev" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultNoStRev)}" placeholder="010/ST-REV/..." />
             </div>
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kesimpulan &amp; Keputusan PPK</label>
+            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kesimpulan &amp; Keputusan PPK (Tercetak Dinamis di Dok. I &amp; Dok. III)</label>
             <select id="mu_kesimpulan_reviu_ppk" class="cakra-form-control" style="font-weight:700; color:#15803d;">
-              <option value="Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)" ${defaultKesimpulan.includes('Disetujui') ? 'selected' : ''}>✅ Disetujui Penuh (Dokumen Lengkap, Lanjut SPPBJ Tahap 11)</option>
+              <option value="Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)" ${defaultKesimpulan.includes('Disetujui') ? 'selected' : ''}>✅ Disetujui Penuh (Dokumen Lengkap, Lanjut Penerbitan SPPBJ)</option>
               <option value="Perlu Klarifikasi Tambahan kepada Pejabat Pengadaan" ${defaultKesimpulan.includes('Klarifikasi') ? 'selected' : ''}>⚠️ Perlu Klarifikasi Tambahan kepada Pejabat Pengadaan</option>
               <option value="Ditolak (Tidak Memenuhi Syarat Regulasi / KAK)" ${defaultKesimpulan.includes('Ditolak') ? 'selected' : ''}>❌ Ditolak (Tidak Memenuhi Syarat Regulasi / KAK)</option>
             </select>
@@ -13855,8 +13971,12 @@ function generateUniversalModalFields(num, paket, activeTRow) {
 
         <!-- BLOK 2: INSTRUMEN UJI TUNTAS KUALIFIKASI & INTEGRITAS -->
         <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:12px; margin-bottom:12px;">
-          <div style="font-size:11px; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:8px;">
-            🛡️ 2. Instrumen Uji Tuntas Integritas &amp; Kualifikasi Penyedia
+          <div style="font-size:11px; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>🛡️ 2. Instrumen Uji Tuntas Integritas &amp; Kualifikasi Penyedia</span>
+            <span style="display:inline-flex; gap:6px; font-size:9.5px; text-transform:none; font-weight:700;">
+              <a href="https://akun.inaproc.id" target="_blank" rel="noopener noreferrer" style="color:#166534; text-decoration:none; background:#dcfce7; border:1px solid #86efac; border-radius:4px; padding:2px 6px;">akun.inaproc.id ↗</a>
+              <a href="https://daftar-hitam.inaproc.id" target="_blank" rel="noopener noreferrer" style="color:#166534; text-decoration:none; background:#dcfce7; border:1px solid #86efac; border-radius:4px; padding:2px 6px;">daftar-hitam.inaproc.id ↗</a>
+            </span>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
@@ -13867,10 +13987,10 @@ function generateUniversalModalFields(num, paket, activeTRow) {
               </select>
             </div>
             <div>
-              <label style="font-size:11px; font-weight:700; color:#166534; margin-bottom:4px; display:block;">Status Daftar Hitam (SiKAP LKPP)</label>
+              <label style="font-size:11px; font-weight:700; color:#166534; margin-bottom:4px; display:block;">Status Daftar Hitam Nasional (daftar-hitam.inaproc.id)</label>
               <select id="mu_status_daftar_hitam" class="cakra-form-control">
                 <option value="Tidak Tercantum (Bebas Sanksi Daftar Hitam)" ${defaultBlacklist.includes('Tidak') ? 'selected' : ''}>Tidak Tercantum (Bebas Sanksi)</option>
-                <option value="Tercantum Sanksi Aktif" ${defaultBlacklist.includes('Tercantum') ? 'selected' : ''}>Tercantum Sanksi Aktif</option>
+                <option value="Tercantum Sanksi Aktif" ${!defaultBlacklist.includes('Tidak') && defaultBlacklist.includes('Tercantum') ? 'selected' : ''}>Tercantum Sanksi Aktif</option>
               </select>
             </div>
           </div>
@@ -13885,8 +14005,9 @@ function generateUniversalModalFields(num, paket, activeTRow) {
 
         <!-- BLOK 3: BENEFICIAL OWNERSHIP (PERPRES 13/2018) -->
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:12px;">
-          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:8px;">
-            👥 3. Validasi Pemilik Manfaat Korporasi (Beneficial Ownership)
+          <div style="font-size:11px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>👥 3. Validasi Pemilik Manfaat Korporasi (Beneficial Ownership)</span>
+            <a href="https://bo.ahu.go.id" target="_blank" rel="noopener noreferrer" style="font-size:9.5px; text-transform:none; font-weight:700; color:#1e40af; text-decoration:none; background:#dbeafe; border:1px solid #93c5fd; border-radius:4px; padding:2px 6px;">bo.ahu.go.id ↗</a>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
             <div>
@@ -13898,9 +14019,15 @@ function generateUniversalModalFields(num, paket, activeTRow) {
               <input type="text" id="mu_bo_nik" class="cakra-form-control cakra-mono" value="${cakraEsc(defaultBoNik)}" placeholder="NIK KTP Pemilik Manfaat" />
             </div>
           </div>
-          <div>
-            <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:4px; display:block;">Kedudukan &amp; Persentase Kepemilikan BO</label>
-            <input type="text" id="mu_bo_posisi" class="cakra-form-control" value="${cakraEsc(defaultBoPosisi)}" placeholder="Kedudukan / Saham BO" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:4px; display:block;">Kedudukan &amp; Persentase Kepemilikan BO</label>
+              <input type="text" id="mu_bo_posisi" class="cakra-form-control" value="${cakraEsc(defaultBoPosisi)}" placeholder="Kedudukan / Saham BO" />
+            </div>
+            <div>
+              <label style="font-size:11px; font-weight:700; color:#1e40af; margin-bottom:4px; display:block;">Sumber / Bukti Pelaporan BO (Opsional — Dok. II)</label>
+              <input type="text" id="mu_t10_sumber_bukti_bo" class="cakra-form-control" value="${cakraEsc(defaultSumberBo)}" placeholder="Tanda terima bo.ahu.go.id &amp; Akta Perubahan Terakhir" />
+            </div>
           </div>
         </div>
 
@@ -13910,11 +14037,11 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             ⚙️ 4. Evaluasi Mutu KAK &amp; Rekomendasi PPK untuk SPPBJ
           </div>
           <div style="margin-bottom:10px;">
-            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kesesuaian Teknis &amp; SLA Garansi Purna Jual</label>
-            <input type="text" id="mu_evaluasi_spek_sla" class="cakra-form-control" value="${cakraEsc(defaultSpek)}" placeholder="Evaluasi Kepatuhan KAK & SLA Garansi" />
+            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Kesesuaian Teknis &amp; SLA Garansi Purna Jual (Tercetak di Dok. I Poin 3)</label>
+            <input type="text" id="mu_evaluasi_spek_sla" class="cakra-form-control" value="${cakraEsc(defaultSpek)}" placeholder="Evaluasi Kepatuhan KAK &amp; SLA Garansi" />
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Catatan &amp; Arahan PPK untuk Penerbitan SPPBJ (Tahap 11)</label>
+            <label style="font-size:11px; font-weight:700; color:#334155; margin-bottom:4px; display:block;">Catatan &amp; Arahan PPK untuk Penerbitan SPPBJ (Tercetak di Dok. I)</label>
             <textarea id="mu_catatan_reviu_ppk" class="cakra-form-control" rows="2" placeholder="Catatan atau instruksi khusus PPK">${cakraEsc(defaultCatatan)}</textarea>
           </div>
         </div>
@@ -14465,7 +14592,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
 
       const penyedia = CakraState.activePaketCtx?.penyedia || (CakraState.penyedias || []).find(p => String(p.id) === String(paket.id_penyedia)) || {};
       const penyediaNama = penyedia.nama_perusahaan || 'CV. GRAFIKA PRATAMA NGAWI';
-      const penyediaDirektur = penyedia.nama_direktur || 'HENDRA SURYAWAN';
+      const penyediaDirektur = penyedia.nama_direktur || 'BAMBANG SUDARMANTO';
       const penyediaJabatan = penyedia.jabatan_penandatangan || 'Direktur';
       const penyediaAlamat = penyedia.alamat || 'Jl. Ronggowarsito No. 12, Kel. Pelem, Kec. Ngawi, Kab. Ngawi';
       const penyediaNpwp = penyedia.npwp || '01.445.882.9-646.000';
@@ -15150,7 +15277,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <div>
               <span style="font-size:12px; font-weight:800; color:#1e293b;">⏱️ 4. Evaluasi Kepatuhan Waktu &amp; Denda Keterlambatan Per Item Barang:</span>
-              <div style="font-size:10px; color:#64748b; margin-top:2px;">Sesuai Pasal 79 ayat (4) huruf b Perpres 12/2021: Denda 1‰ per hari dikenakan atas Bagian Kontrak (item barang) yang terlambat jika item lain dapat berfungsi.</div>
+              <div style="font-size:10px; color:#64748b; margin-top:2px;">Sesuai Pasal 79 ayat (4) huruf b Perpres 46/2025 jo. PMK 84/2025: Denda 1‰ per hari dikenakan atas Bagian Kontrak (item barang) yang terlambat jika item lain dapat berfungsi.</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <button type="button" class="cakra-btn cakra-btn-outline" style="font-size:10.5px; padding:3px 9px; background:#f0fdf4; border:1.5px solid #86efac; color:#15803d; font-weight:800; cursor:pointer; border-radius:6px;" onclick="window.openSttbsModal(${paket.id})" title="Add-On Print: Cetak Surat Tanda Terima Barang Sementara untuk barang yang tiba lebih awal (parsial)">
@@ -15215,7 +15342,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
           <div id="bast_denda_rumus_info" style="margin-top:6px;">
             ${hariTerlambat > 0 ? `
               <div style="font-size:10px; color:#991b1b; line-height:1.45; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:8px 10px;">
-                ⚖️ <strong>Dasar Regulasi Denda Bagian Kontrak (Pasal 79 ayat 4 huruf b Perpres 12/2021 &amp; SSKK):</strong><br/>
+                ⚖️ <strong>Dasar Regulasi Denda Bagian Kontrak (Pasal 79 ayat 4 huruf b Perpres 46/2025 jo. PMK 84/2025 &amp; SSKK):</strong><br/>
                 Denda dihitung <strong>1‰ (satu permil) per hari dari Harga Bagian Kontrak Sebelum PPN (DPP)</strong> atas item yang terlambat diserahkan, karena item barang lainnya telah diserahkan tepat waktu dan dapat berfungsi secara mandiri.<br/>
                 • Tanggal Serah Terima Lengkap 100% (BAST): <strong>${tglRealSelesai}</strong> (mengikuti kedatangan barang terakhir).<br/>
                 • Total Denda yang Dikenakan: <strong style="color:#b91c1c; font-size:11px;">Rp ${new Intl.NumberFormat('id-ID').format(dendaRp)},-</strong> (Akan dipotong langsung pada pembayaran SPP/SPM-LS Tahap 17).
@@ -15401,7 +15528,7 @@ function generateUniversalModalFields(num, paket, activeTRow) {
             </div>
           </div>
           <div style="font-size:10.5px; color:#475569; line-height:1.4; background:#f1f5f9; padding:6px 10px; border-radius:5px;">
-            ℹ️ <strong>Alur Pencatatan BMN:</strong> PPK menyerahkan barang kepada KPA sesuai Pasal 57 Perpres 16/2018 jo. Perpres 12/2021. Selanjutnya KPA menerbitkan Nota Dinas kepada Kasubbag KUL / Pengurus Barang untuk perekaman Modul Aset Tetap SAKTI guna penerbitan Nomor Urut Pendaftaran (NUP) definitif dan pencetakan Label Barcode BMN.
+            ℹ️ <strong>Alur Pencatatan BMN:</strong> PPK menyerahkan barang kepada KPA sesuai Pasal 57 Perpres 16/2018 jo. Perpres 46/2025. Selanjutnya KPA menerbitkan Nota Dinas kepada Kasubbag KUL / Pengurus Barang untuk perekaman Modul Aset Tetap SAKTI guna penerbitan Nomor Urut Pendaftaran (NUP) definitif dan pencetakan Label Barcode BMN.
           </div>
         </div>
 
@@ -16042,8 +16169,8 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
       evaluasi: getStr(`mu_t9_kand_eval_${idx}`) || ''
     })).filter(k => k.nama);
   } else if (num === 10) {
-    extraPaketFields.no_ba_reviu_ppk = getStr('mu_no_ba_reviu_ppk') || paket.no_ba_reviu_ppk;
-    extraPaketFields.tgl_reviu_ppk = getStr('mu_tgl_reviu_ppk') || paket.tgl_reviu_ppk;
+    extraPaketFields.no_ba_reviu_ppk = nomorDokumen || paket.no_ba_reviu_ppk;
+    extraPaketFields.tgl_reviu_ppk = tanggalDokumen || paket.tgl_reviu_ppk;
     extraPaketFields.kesimpulan_reviu_ppk = getStr('mu_kesimpulan_reviu_ppk') || paket.kesimpulan_reviu_ppk;
     extraPaketFields.status_kswp = getStr('mu_status_kswp') || paket.status_kswp;
     extraPaketFields.status_daftar_hitam = getStr('mu_status_daftar_hitam') || paket.status_daftar_hitam;
@@ -16052,14 +16179,11 @@ async function submitModalTahapUniversal(isSelesaiAction = false) {
     extraPaketFields.bo_posisi = getStr('mu_bo_posisi') || paket.bo_posisi;
     extraPaketFields.bo_benturan_kepentingan = getStr('mu_bo_benturan_kepentingan') || paket.bo_benturan_kepentingan;
     extraPaketFields.evaluasi_spek_sla = getStr('mu_evaluasi_spek_sla') || paket.evaluasi_spek_sla;
-    extraPaketFields.catatan_reviu_ppk = getStr('mu_catatan_reviu_ppk') || paket.catatan_reviu_ppk;
+    extraPaketFields.catatan_reviu_ppk = getStr('mu_catatan_reviu_ppk');
 
-    if (extraPaketFields.no_ba_reviu_ppk) {
-      nomorDokumen = extraPaketFields.no_ba_reviu_ppk;
-    }
-    if (extraPaketFields.tgl_reviu_ppk) {
-      tanggalDokumen = extraPaketFields.tgl_reviu_ppk;
-    }
+    tahapData.no_lut_bo = getStr('mu_t10_no_lut_bo') || '';
+    tahapData.no_st_rev = getStr('mu_t10_no_st_rev') || '';
+    tahapData.sumber_bukti_bo = getStr('mu_t10_sumber_bukti_bo') || '';
   } else if (num === 11) {
     extraPaketFields.no_sppbj = getStr('mu_no_sppbj') || paket.no_sppbj;
     extraPaketFields.tgl_sppbj = getStr('mu_tgl_sppbj') || paket.tgl_sppbj;
